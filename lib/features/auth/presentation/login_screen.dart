@@ -1,24 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/services/auth_service.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _isOfflineMode = false;
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -26,13 +29,32 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
-      
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 2));
-      
+
+      final authService = ref.read(authServiceProvider);
+      final result = await authService.login(
+        _usernameController.text,
+        _passwordController.text,
+        _isOfflineMode,
+      );
+
       if (mounted) {
         setState(() => _isLoading = false);
-        context.go('/home');
+
+        if (result['success']) {
+          // Update current user provider
+          ref.read(currentUserProvider.notifier).setUser(result['data']);
+
+          // Navigate based on roles (simplified for now)
+          // You can add more complex logic here based on 'roles' in result['data']
+          context.go('/home');
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result['message'] ?? 'فشل تسجيل الدخول'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     }
   }
@@ -52,17 +74,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 40),
                 _buildHeader(),
                 const SizedBox(height: 48),
-                _buildPhoneField(),
+                _buildUsernameField(),
                 const SizedBox(height: 20),
                 _buildPasswordField(),
                 const SizedBox(height: 12),
-                _buildForgotPassword(),
+                _buildOfflineModeCheckbox(),
                 const SizedBox(height: 32),
                 _buildLoginButton(),
-                const SizedBox(height: 24),
-                _buildDivider(),
-                const SizedBox(height: 24),
-                _buildQuickLoginButton(),
               ],
             ),
           ),
@@ -84,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: Image.asset(
-              'assets/images/login.png',
+              'assets/images/icon.png',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return const Icon(
@@ -108,33 +126,25 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 8),
         const Text(
           'سجل دخولك للمتابعة',
-          style: TextStyle(
-            fontSize: 14,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
       ],
     );
   }
 
-  Widget _buildPhoneField() {
+  Widget _buildUsernameField() {
     return TextFormField(
-      controller: _phoneController,
-      keyboardType: TextInputType.phone,
+      controller: _usernameController,
+      keyboardType: TextInputType.text,
       decoration: InputDecoration(
-        labelText: 'رقم الهاتف',
-        hintText: '777123456',
-        prefixIcon: const Icon(Icons.phone_outlined),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        labelText: 'اسم المستخدم',
+        hintText: 'user123',
+        prefixIcon: const Icon(Icons.person_outline),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
       validator: (value) {
         if (value == null || value.isEmpty) {
-          return 'الرجاء إدخال رقم الهاتف';
-        }
-        if (value.length < 9) {
-          return 'رقم الهاتف غير صحيح';
+          return 'الرجاء إدخال اسم المستخدم';
         }
         return null;
       },
@@ -150,32 +160,36 @@ class _LoginScreenState extends State<LoginScreen> {
         hintText: '••••••••',
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
-          icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+          icon: Icon(
+            _obscurePassword ? Icons.visibility_off : Icons.visibility,
+          ),
           onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
       validator: (value) {
         if (value == null || value.isEmpty) {
           return 'الرجاء إدخال كلمة المرور';
-        }
-        if (value.length < 6) {
-          return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
         }
         return null;
       },
     );
   }
 
-  Widget _buildForgotPassword() {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton(
-        onPressed: () {},
-        child: const Text('نسيت كلمة المرور؟'),
-      ),
+  Widget _buildOfflineModeCheckbox() {
+    return Row(
+      children: [
+        Checkbox(
+          value: _isOfflineMode,
+          onChanged: (value) {
+            setState(() {
+              _isOfflineMode = value ?? false;
+            });
+          },
+          activeColor: AppColors.jabaliBlue,
+        ),
+        const Text('تسجيل دخول بدون إنترنت (Offline Mode)'),
+      ],
     );
   }
 
@@ -203,40 +217,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 'تسجيل الدخول',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
-      ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Row(
-      children: [
-        Expanded(child: Divider(color: Colors.grey.shade300)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'أو',
-            style: TextStyle(color: Colors.grey.shade600),
-          ),
-        ),
-        Expanded(child: Divider(color: Colors.grey.shade300)),
-      ],
-    );
-  }
-
-  Widget _buildQuickLoginButton() {
-    return OutlinedButton.icon(
-      onPressed: () => context.go('/home'),
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        side: BorderSide(color: AppColors.jabaliBlue.withValues(alpha: 0.3)),
-      ),
-      icon: const Icon(Icons.person_outline, color: AppColors.jabaliBlue),
-      label: const Text(
-        'دخول سريع كمسوق ميداني',
-        style: TextStyle(color: AppColors.jabaliBlue),
       ),
     );
   }

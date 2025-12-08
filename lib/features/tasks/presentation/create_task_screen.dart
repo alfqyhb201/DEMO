@@ -20,7 +20,7 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
-  
+
   DateTime _dueDate = DateTime.now().add(const Duration(days: 1));
   TimeOfDay _dueTime = const TimeOfDay(hour: 9, minute: 0);
   String _priority = 'medium';
@@ -93,20 +93,24 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
 
       final task = TasksCompanion(
         title: drift.Value(_titleController.text),
-        description: drift.Value(_descriptionController.text.isEmpty ? null : _descriptionController.text),
-        dueDate: drift.Value(dueDateTime),
+        description: drift.Value(
+          _descriptionController.text.isEmpty
+              ? null
+              : _descriptionController.text,
+        ),
+        dueAt: drift.Value(dueDateTime),
         priority: drift.Value(_priority),
         clientId: drift.Value(_selectedClientId),
         campaignId: drift.Value(_selectedCampaignId),
         status: const drift.Value('pending'),
-        progress: const drift.Value(0.0),
+        progressPercentage: const drift.Value(0),
       );
 
       await ref.read(tasksControllerProvider).addTask(task);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم إضافة المهمة بنجاح')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('تم إضافة المهمة بنجاح')));
         context.pop();
       }
     }
@@ -138,11 +142,15 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
               decoration: InputDecoration(
                 labelText: 'عنوان المهمة',
                 prefixIcon: const Icon(Icons.title),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 filled: true,
                 fillColor: Colors.white,
               ),
-              validator: (value) => value == null || value.isEmpty ? 'الرجاء إدخال عنوان المهمة' : null,
+              validator: (value) => value == null || value.isEmpty
+                  ? 'الرجاء إدخال عنوان المهمة'
+                  : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -151,7 +159,9 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
               decoration: InputDecoration(
                 labelText: 'الوصف',
                 prefixIcon: const Icon(Icons.description),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 filled: true,
                 fillColor: Colors.white,
               ),
@@ -169,7 +179,9 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                       decoration: InputDecoration(
                         labelText: 'التاريخ',
                         prefixIcon: const Icon(Icons.calendar_today),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         filled: true,
                         fillColor: Colors.white,
                       ),
@@ -185,7 +197,9 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                       decoration: InputDecoration(
                         labelText: 'الوقت',
                         prefixIcon: const Icon(Icons.access_time),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         filled: true,
                         fillColor: Colors.white,
                       ),
@@ -197,11 +211,13 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _priority,
+              initialValue: _priority,
               decoration: InputDecoration(
                 labelText: 'الأولوية',
                 prefixIcon: const Icon(Icons.flag),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 filled: true,
                 fillColor: Colors.white,
               ),
@@ -216,15 +232,20 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
 
             _buildSectionTitle('الارتباط (اختياري)'),
             const SizedBox(height: 16),
-            
+
             // Client Selector
             clientsAsync.when(
               data: (clients) {
-                final selectedClient = clients.where((c) => c.id == _selectedClientId).firstOrNull;
+                final selectedClient = clients
+                    .where((c) => c.id == _selectedClientId)
+                    .firstOrNull;
                 return InkWell(
                   onTap: () => _showClientSelector(context, clients),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 16,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
@@ -239,14 +260,17 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                             selectedClient?.name ?? 'ربط بعميل (اختياري)',
                             style: TextStyle(
                               fontSize: 16,
-                              color: selectedClient != null ? Colors.black : Colors.grey.shade600,
+                              color: selectedClient != null
+                                  ? Colors.black
+                                  : Colors.grey.shade600,
                             ),
                           ),
                         ),
                         if (_selectedClientId != null)
                           IconButton(
                             icon: const Icon(Icons.clear, size: 20),
-                            onPressed: () => setState(() => _selectedClientId = null),
+                            onPressed: () =>
+                                setState(() => _selectedClientId = null),
                           )
                         else
                           const Icon(Icons.arrow_drop_down, color: Colors.grey),
@@ -264,19 +288,26 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
             campaignsAsync.when(
               data: (campaigns) {
                 return DropdownButtonFormField<int>(
-                  value: _selectedCampaignId,
+                  initialValue: _selectedCampaignId,
                   decoration: InputDecoration(
                     labelText: 'ربط بحملة (اختياري)',
                     prefixIcon: const Icon(Icons.campaign),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     filled: true,
                     fillColor: Colors.white,
                   ),
-                  items: campaigns.map((c) => DropdownMenuItem(
-                    value: c.id,
-                    child: Text(c.title, overflow: TextOverflow.ellipsis),
-                  )).toList(),
-                  onChanged: (value) => setState(() => _selectedCampaignId = value),
+                  items: campaigns
+                      .map(
+                        (c) => DropdownMenuItem(
+                          value: c.id,
+                          child: Text(c.title, overflow: TextOverflow.ellipsis),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) =>
+                      setState(() => _selectedCampaignId = value),
                 );
               },
               loading: () => const LinearProgressIndicator(),
@@ -292,9 +323,14 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.jabaliBlue,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                child: const Text('حفظ المهمة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'حفظ المهمة',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
               ),
             ),
           ],

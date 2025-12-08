@@ -7,9 +7,7 @@ class ActivityLogScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('سجل النشاطات'),
-      ),
+      appBar: AppBar(title: const Text('سجل النشاطات')),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: _activities.length,
@@ -52,18 +50,12 @@ class ActivityLogScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     activity.description,
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 13,
-                    ),
+                    style: const TextStyle(color: Colors.grey, fontSize: 13),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     activity.time,
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                 ],
               ),
@@ -94,14 +86,14 @@ class ActivityItem {
 final List<ActivityItem> _activities = [
   ActivityItem(
     title: 'تم إضافة عميل جديد',
-    description: 'سوبر ماركت الخير - حدة، صنعاء',
+    description: 'الجبلي - حدة، صنعاء',
     time: 'منذ 30 دقيقة',
     icon: Icons.person_add,
     color: AppColors.success,
   ),
   ActivityItem(
     title: 'تم إكمال مهمة',
-    description: 'زيارة ميدانية - صيدلية النور',
+    description: 'الجبلي ',
     time: 'منذ ساعة',
     icon: Icons.check_circle,
     color: AppColors.jabaliBlue,
@@ -115,7 +107,7 @@ final List<ActivityItem> _activities = [
   ),
   ActivityItem(
     title: 'تحديث بيانات عميل',
-    description: 'مطعم الوليمة - شميلة',
+    description: 'الجبلي - حدة، صنعاء',
     time: 'منذ 3 ساعات',
     icon: Icons.edit,
     color: AppColors.jabaliRed,

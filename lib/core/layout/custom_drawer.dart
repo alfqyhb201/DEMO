@@ -1,37 +1,64 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../constants/app_colors.dart';
+import '../providers/theme_provider.dart';
 
-class CustomDrawer extends StatelessWidget {
+class CustomDrawer extends ConsumerWidget {
   const CustomDrawer({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeProvider);
+    final isDark = themeMode == ThemeMode.dark;
+
     return Drawer(
       child: Column(
         children: [
           _buildHeader(context),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.zero,
+              padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
                 _buildDrawerItem(
                   context,
-                  icon: Icons.person_outline,
-                  title: 'الملف الشخصي',
+                  icon: Icons.dashboard_outlined,
+                  title: 'الرئيسية',
                   onTap: () {
                     Navigator.pop(context);
-                    context.push('/profile');
+                    context.go('/home');
                   },
                 ),
                 _buildDrawerItem(
                   context,
-                  icon: Icons.campaign,
-                  title: 'الحملات',
+                  icon: Icons.store_outlined,
+                  title: 'العملاء',
                   onTap: () {
                     Navigator.pop(context);
-                    context.push('/campaigns');
+                    context.push('/clients');
                   },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: Icons.task_alt_outlined,
+                  title: 'المهام',
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push('/tasks');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: Icons.analytics_outlined,
+                  title: 'التقارير',
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push('/reports');
+                  },
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Divider(),
                 ),
                 _buildDrawerItem(
                   context,
@@ -44,12 +71,45 @@ class CustomDrawer extends StatelessWidget {
                 ),
                 _buildDrawerItem(
                   context,
-                  icon: Icons.history,
-                  title: 'سجل النشاطات',
+                  icon: Icons.admin_panel_settings_outlined,
+                  title: 'لوحة المدير',
                   onTap: () {
                     Navigator.pop(context);
-                    context.push('/activity-log');
+                    context.push('/manager-login');
                   },
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Divider(),
+                ),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : Colors.grey.shade100,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      isDark ? Icons.dark_mode : Icons.light_mode,
+                      color: Theme.of(context).iconTheme.color,
+                      size: 20,
+                    ),
+                  ),
+                  title: Text(
+                    'الوضع الليلي',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  trailing: Switch(
+                    value: isDark,
+                    onChanged: (value) {
+                      ref.read(themeProvider.notifier).toggleTheme();
+                    },
+                    activeColor: AppColors.jabaliGold,
+                  ),
                 ),
                 _buildDrawerItem(
                   context,
@@ -57,15 +117,19 @@ class CustomDrawer extends StatelessWidget {
                   title: 'المساعدة والدعم',
                   onTap: () {
                     Navigator.pop(context);
-                    context.push('/help');
+                    // context.push('/help');
                   },
                 ),
-                const Divider(),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Divider(),
+                ),
                 _buildDrawerItem(
                   context,
-                  icon: Icons.logout,
+                  icon: Icons.logout_rounded,
                   title: 'تسجيل الخروج',
                   textColor: AppColors.danger,
+                  iconColor: AppColors.danger,
                   onTap: () {
                     Navigator.pop(context);
                     _showLogoutDialog(context);
@@ -74,7 +138,7 @@ class CustomDrawer extends StatelessWidget {
               ],
             ),
           ),
-          _buildFooter(),
+          _buildFooter(context),
         ],
       ),
     );
@@ -83,40 +147,63 @@ class CustomDrawer extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(20, 60, 20, 30),
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
             AppColors.jabaliBlue,
-            AppColors.jabaliBlue.withValues(alpha: 0.8),
+            Color(0xFF1A237E), // Darker shade
           ],
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CircleAvatar(
-            radius: 40,
-            backgroundColor: Colors.white,
-            backgroundImage: AssetImage('assets/images/Obito.jpg'),
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const CircleAvatar(
+              radius: 35,
+              backgroundColor: AppColors.background,
+              child: Icon(Icons.person, size: 40, color: AppColors.jabaliBlue),
+            ),
           ),
           const SizedBox(height: 16),
           const Text(
-            'أحمد المسوق',
+            'أحمد محمد',
             style: TextStyle(
               color: Colors.white,
               fontSize: 20,
               fontWeight: FontWeight.bold,
+              letterSpacing: 0.5,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'ahmed@aljabali.com',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 14,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'مندوب مبيعات',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],
@@ -130,55 +217,66 @@ class CustomDrawer extends StatelessWidget {
     required String title,
     required VoidCallback onTap,
     Color? textColor,
+    Color? iconColor,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return ListTile(
-      leading: Icon(icon, color: textColor ?? AppColors.textPrimary),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          icon,
+          color: iconColor ?? Theme.of(context).iconTheme.color,
+          size: 20,
+        ),
+      ),
       title: Text(
         title,
         style: TextStyle(
-          color: textColor ?? AppColors.textPrimary,
-          fontWeight: FontWeight.w500,
+          color: textColor ?? Theme.of(context).textTheme.bodyMedium?.color,
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
         ),
       ),
       onTap: onTap,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+      ),
       child: Column(
         children: [
-          const Divider(),
-          const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset(
-                'assets/images/Logo.jpg',
-                width: 24,
-                height: 24,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Icon(Icons.business, size: 24);
-                },
-              ),
+              const Icon(Icons.business, size: 20, color: Colors.grey),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'نظام الجبلي الميداني',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.grey,
+                  color: Colors.grey.shade600,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          const Text(
+          const SizedBox(height: 8),
+          Text(
             'الإصدار 1.0.0',
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.grey,
-            ),
+            style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
           ),
         ],
       ),
@@ -190,8 +288,17 @@ class CustomDrawer extends StatelessWidget {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('تسجيل الخروج'),
-          content: const Text('هل أنت متأكد من تسجيل الخروج؟'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Row(
+            children: [
+              Icon(Icons.logout, color: AppColors.danger),
+              SizedBox(width: 8),
+              Text('تسجيل الخروج'),
+            ],
+          ),
+          content: const Text('هل أنت متأكد من رغبتك في تسجيل الخروج؟'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -204,6 +311,10 @@ class CustomDrawer extends StatelessWidget {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.danger,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               child: const Text('تسجيل الخروج'),
             ),

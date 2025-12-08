@@ -39,11 +39,11 @@
 final customers = await database.getAllCustomers();
 
 // البحث عن عملاء
-final results = await database.searchCustomers('سوبر ماركت');
+final results = await database.searchCustomers('الجبلي');
 
 // إضافة عميل جديد
 await database.insertCustomer(CustomersCompanion(
-  name: Value('سوبر ماركت الخير'),
+  name: Value('الجبلي'),
   type: Value('supermarket'),
   // ... المزيد من البيانات
 ));
@@ -121,7 +121,7 @@ database.watchAllCampaigns().listen((campaigns) {
 Future<void> seedDatabase(AppDatabase database) async {
   // إضافة عملاء
   await database.insertCustomer(CustomersCompanion(
-    name: const Value('سوبر ماركت الخير'),
+    name: const Value('الجبلي'),
     type: const Value('supermarket'),
     phone: const Value('777123456'),
     province: const Value('صنعاء'),
@@ -136,7 +136,7 @@ Future<void> seedDatabase(AppDatabase database) async {
   await database.insertTask(TasksCompanion(
     title: const Value('زيارة ميدانية'),
     campaignName: const Value('حملة الترويج'),
-    customerName: const Value('سوبر ماركت الخير'),
+    customerName: const Value('الجبلي'),
     location: const Value('حدة، صنعاء'),
     dueDate: Value(DateTime.now().add(const Duration(days: 1))),
     status: const Value('pending'),

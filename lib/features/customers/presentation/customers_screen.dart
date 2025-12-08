@@ -1,61 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
-import '../domain/customer_model.dart';
+import '../../../core/database/app_database.dart';
+import '../../../core/providers/clients_provider.dart';
 import 'package:intl/intl.dart' as intl;
 
-class CustomersScreen extends StatefulWidget {
+class CustomersScreen extends ConsumerStatefulWidget {
   const CustomersScreen({super.key});
 
   @override
-  State<CustomersScreen> createState() => _CustomersScreenState();
+  ConsumerState<CustomersScreen> createState() => _CustomersScreenState();
 }
 
-class _CustomersScreenState extends State<CustomersScreen> {
+class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   String _selectedFilter = 'الكل';
   String _searchQuery = '';
 
-  List<Customer> get filteredCustomers {
-    var customers = dummyCustomers;
-    
-    // Apply search filter
-    if (_searchQuery.isNotEmpty) {
-      customers = customers.where((c) => 
-        c.name.contains(_searchQuery) || 
-        c.address.contains(_searchQuery)
-      ).toList();
-    }
-    
-    // Apply category filter
-    if (_selectedFilter != 'الكل') {
-      customers = customers.where((c) => c.type == _selectedFilter).toList();
-    }
-    
-    return customers;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final clientsAsync = ref.watch(
+      filteredClientsProvider(
+        ClientFilter(query: _searchQuery, category: _selectedFilter),
+      ),
+    );
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('قائمة العملاء'),
-      ),
+      appBar: AppBar(title: const Text('قائمة العملاء')),
       body: Column(
         children: [
           _buildSearchBar(),
           _buildFilterChips(),
           Expanded(
-            child: filteredCustomers.isEmpty
-                ? const Center(child: Text('لا توجد نتائج'))
-                : ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: filteredCustomers.length,
-                    separatorBuilder: (context, index) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      return _buildCustomerCard(filteredCustomers[index]);
-                    },
-                  ),
+            child: clientsAsync.when(
+              data: (clients) {
+                if (clients.isEmpty) {
+                  return const Center(child: Text('لا توجد نتائج'));
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: clients.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    return _buildCustomerCard(clients[index]);
+                  },
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, stack) => Center(child: Text('حدث خطأ: $err')),
+            ),
           ),
         ],
       ),
@@ -91,8 +87,16 @@ class _CustomersScreenState extends State<CustomersScreen> {
   }
 
   Widget _buildFilterChips() {
-    final filters = ['الكل', 'سوبر ماركت', 'صيدلية', 'مطعم', 'بقالة', 'مخبز'];
-    
+    final filters = [
+      'الكل',
+      'تاجر دراجات نارية',
+      'تاجر قطع غيار',
+      'تاجر زيوت',
+      'متجر متخصص',
+      'تاجر جملة',
+      'ورشة / ميكانيكي',
+    ];
+
     return Container(
       height: 60,
       color: Colors.white,
@@ -103,7 +107,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         itemBuilder: (context, index) {
           final filter = filters[index];
           final isSelected = _selectedFilter == filter;
-          
+
           return Padding(
             padding: const EdgeInsets.only(left: 8),
             child: FilterChip(
@@ -125,11 +129,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
     );
   }
 
-  Widget _buildCustomerCard(Customer customer) {
+  Widget _buildCustomerCard(Client client) {
     final dateFormat = intl.DateFormat('d MMM yyyy', 'ar');
-    
+
     Color loyaltyColor;
-    switch (customer.loyaltyLevel) {
+    switch (client.loyaltyLevel) {
       case 'high':
         loyaltyColor = AppColors.success;
         break;
@@ -146,6 +150,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
       child: InkWell(
         onTap: () {
           // Navigate to customer details
+          // context.push('/customer-details', extra: client);
         },
         borderRadius: BorderRadius.circular(16),
         child: Padding(
@@ -169,7 +174,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          customer.name,
+                          client.name,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -178,33 +183,41 @@ class _CustomersScreenState extends State<CustomersScreen> {
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                customer.type,
-                                style: const TextStyle(fontSize: 11),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: loyaltyColor.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                customer.importance,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: loyaltyColor,
-                                  fontWeight: FontWeight.bold,
+                            if (client.category != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade200,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  client.category!,
+                                  style: const TextStyle(fontSize: 11),
                                 ),
                               ),
-                            ),
+                            const SizedBox(width: 8),
+                            if (client.importance != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: loyaltyColor.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  client.importance!,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: loyaltyColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ],
@@ -212,34 +225,70 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.phone, color: AppColors.jabaliBlue),
-                    onPressed: () {},
+                    onPressed: () async {
+                      if (client.phone != null && client.phone!.isNotEmpty) {
+                        final phoneNumber = client.phone!.first;
+                        final Uri launchUri = Uri(
+                          scheme: 'tel',
+                          path: phoneNumber,
+                        );
+                        if (await canLaunchUrl(launchUri)) {
+                          await launchUrl(launchUri);
+                        } else {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('لا يمكن إجراء المكالمة'),
+                              ),
+                            );
+                          }
+                        }
+                      } else {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('لا يوجد رقم هاتف لهذا العميل'),
+                            ),
+                          );
+                        }
+                      }
+                    },
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Icon(Icons.location_on_outlined, size: 16, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      customer.address,
-                      style: const TextStyle(fontSize: 13, color: Colors.grey),
+              if (client.address != null)
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 16,
+                      color: Colors.grey,
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        client.address!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(Icons.access_time, size: 16, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Text(
-                    'آخر زيارة: ${dateFormat.format(customer.lastVisit)}',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ],
-              ),
+              if (client.lastVisit != null)
+                Row(
+                  children: [
+                    const Icon(Icons.access_time, size: 16, color: Colors.grey),
+                    const SizedBox(width: 4),
+                    Text(
+                      'آخر زيارة: ${dateFormat.format(client.lastVisit!)}',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

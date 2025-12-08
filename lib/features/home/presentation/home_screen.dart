@@ -6,6 +6,7 @@ import '../../../core/layout/custom_drawer.dart';
 import '../../campaigns/domain/campaign_model.dart';
 import '../../campaigns/presentation/widgets/campaign_card.dart';
 import 'widgets/recent_tasks_list.dart';
+import '../../../core/services/auth_service.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -22,11 +23,14 @@ class HomeScreen extends ConsumerWidget {
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 16.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(scaffoldKey),
+                _buildHeader(scaffoldKey, ref),
                 const SizedBox(height: 24),
                 _buildSummaryCard(),
                 const SizedBox(height: 24),
@@ -50,7 +54,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _buildQuickActions(context),
+                _buildQuickActions(context, ref),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -63,10 +67,7 @@ class HomeScreen extends ConsumerWidget {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    TextButton(
-                      onPressed: () {},
-                      child: const Text('عرض الكل'),
-                    ),
+                    TextButton(onPressed: () {}, child: const Text('عرض الكل')),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -86,9 +87,9 @@ class HomeScreen extends ConsumerWidget {
         child: Center(child: Text('لا توجد حملات حالياً')),
       );
     }
-    
+
     return SizedBox(
-      height: 220, // Increased height to accommodate content
+      height: 220,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -109,7 +110,10 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(GlobalKey<ScaffoldState> scaffoldKey) {
+  Widget _buildHeader(GlobalKey<ScaffoldState> scaffoldKey, WidgetRef ref) {
+    final currentUser = ref.watch(currentUserProvider);
+    final userName = currentUser?['user']?['name'] ?? 'المستخدم';
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -141,19 +145,23 @@ class HomeScreen extends ConsumerWidget {
                 Row(
                   children: [
                     const Text(
-                      'صباح الخير',
+                      'مرحباً بك',
                       style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.wb_sunny_rounded, color: Colors.orange, size: 16),
+                    const Icon(
+                      Icons.wb_sunny_rounded,
+                      color: Colors.orange,
+                      size: 16,
+                    ),
                   ],
                 ),
-                const Text(
-                  'أحمد المسوق',
-                  style: TextStyle(
+                Text(
+                  userName,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
@@ -164,7 +172,7 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(width: 12),
             const CircleAvatar(
               radius: 24,
-              backgroundImage: AssetImage('assets/images/profile.jpg'),
+              backgroundImage: AssetImage('assets/images/icon.png'),
             ),
           ],
         ),
@@ -180,7 +188,7 @@ class HomeScreen extends ConsumerWidget {
         color: const Color(0xFF0F172A), // Dark Blue
         borderRadius: BorderRadius.circular(24),
         image: const DecorationImage(
-          image: AssetImage('assets/images/banner_card.png'), // Subtle background pattern if available
+          image: AssetImage('assets/images/banner_card.png'),
           opacity: 0.05,
           fit: BoxFit.cover,
         ),
@@ -199,17 +207,17 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Text(
                   '15 أغسطس',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 12),
                 ),
               ),
             ],
@@ -255,7 +263,12 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildQuickActions(BuildContext context) {
+  Widget _buildQuickActions(BuildContext context, WidgetRef ref) {
+    final currentUser = ref.watch(currentUserProvider);
+    final permissions = List<String>.from(currentUser?['permissions'] ?? []);
+    final hasReportsPermission =
+        permissions.contains('view_reports') || permissions.isEmpty;
+
     return Row(
       children: [
         Expanded(
@@ -272,13 +285,26 @@ class HomeScreen extends ConsumerWidget {
         Expanded(
           child: _buildActionCard(
             title: 'مهامي',
-            subtitle: 'عرض المهام الحالية',
+            subtitle: 'المهام الحالية',
             icon: Icons.flash_on_rounded,
             color: const Color(0xFFEFF6FF),
             iconColor: const Color(0xFF2563EB),
             onTap: () => context.go('/tasks'),
           ),
         ),
+        if (hasReportsPermission) ...[
+          const SizedBox(width: 16),
+          Expanded(
+            child: _buildActionCard(
+              title: 'التقارير',
+              subtitle: 'عرض الإحصائيات',
+              icon: Icons.bar_chart_rounded,
+              color: const Color(0xFFECFDF5),
+              iconColor: const Color(0xFF059669),
+              onTap: () => context.go('/reports'),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -313,10 +339,7 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               child: Icon(icon, color: iconColor, size: 24),
             ),
             const SizedBox(height: 12),

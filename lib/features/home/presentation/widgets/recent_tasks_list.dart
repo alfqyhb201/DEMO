@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 
@@ -41,7 +40,10 @@ class RecentTasksList extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
@@ -57,7 +59,11 @@ class RecentTasksList extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    const Icon(Icons.access_time, size: 14, color: AppColors.textSecondary),
+                    const Icon(
+                      Icons.access_time,
+                      size: 14,
+                      color: AppColors.textSecondary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '10:30 ص',
@@ -72,7 +78,7 @@ class RecentTasksList extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const Text(
-              'زيارة ميدانية - سوبر ماركت الخير',
+              'زيارة ميدانية - الجبلي',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -82,11 +88,18 @@ class RecentTasksList extends StatelessWidget {
             const SizedBox(height: 8),
             const Row(
               children: [
-                Icon(Icons.location_on_outlined, size: 16, color: AppColors.textSecondary),
+                Icon(
+                  Icons.location_on_outlined,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
                 SizedBox(width: 4),
                 Text(
                   'شارع الستين، صنعاء',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),

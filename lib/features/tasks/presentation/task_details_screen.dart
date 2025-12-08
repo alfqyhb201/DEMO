@@ -8,7 +8,7 @@ import '../../../core/providers/tasks_provider.dart';
 import '../../../core/providers/clients_provider.dart';
 
 class TaskDetailsScreen extends ConsumerWidget {
-  final int taskId;
+  final String taskId;
 
   const TaskDetailsScreen({super.key, required this.taskId});
 
@@ -102,7 +102,10 @@ class TaskDetailsScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
@@ -158,13 +161,20 @@ class TaskDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoSection(BuildContext context, WidgetRef ref, Task task, DateFormat dateFormat) {
+  Widget _buildInfoSection(
+    BuildContext context,
+    WidgetRef ref,
+    Task task,
+    DateFormat dateFormat,
+  ) {
     return Column(
       children: [
         _buildInfoTile(
           icon: Icons.access_time,
           title: 'تاريخ الاستحقاق',
-          value: dateFormat.format(task.dueDate),
+          value: task.dueAt != null
+              ? dateFormat.format(task.dueAt!)
+              : 'غير محدد',
           valueColor: task.status == 'overdue' ? AppColors.danger : null,
         ),
         if (task.clientId != null)
@@ -186,7 +196,9 @@ class TaskDetailsScreen extends ConsumerWidget {
         if (task.campaignId != null)
           Consumer(
             builder: (context, ref, child) {
-              final campaignAsync = ref.watch(campaignByIdProvider(task.campaignId!));
+              final campaignAsync = ref.watch(
+                campaignByIdProvider(task.campaignId!),
+              );
               return campaignAsync.when(
                 data: (campaign) => _buildInfoTile(
                   icon: Icons.campaign,
@@ -225,7 +237,10 @@ class TaskDetailsScreen extends ConsumerWidget {
           ),
           child: Icon(icon, color: Colors.grey.shade700, size: 20),
         ),
-        title: Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        title: Text(
+          title,
+          style: const TextStyle(fontSize: 12, color: Colors.grey),
+        ),
         subtitle: Text(
           value,
           style: TextStyle(
@@ -234,7 +249,9 @@ class TaskDetailsScreen extends ConsumerWidget {
             color: valueColor ?? AppColors.textPrimary,
           ),
         ),
-        trailing: onTap != null ? const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey) : null,
+        trailing: onTap != null
+            ? const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey)
+            : null,
         onTap: onTap,
       ),
     );
@@ -258,7 +275,7 @@ class TaskDetailsScreen extends ConsumerWidget {
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               Text(
-                '${(task.progress * 100).toInt()}%',
+                '${task.progressPercentage}%',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -278,15 +295,26 @@ class TaskDetailsScreen extends ConsumerWidget {
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
             ),
             child: Slider(
-              value: task.progress,
+              value: task.progressPercentage.toDouble(),
+              min: 0,
+              max: 100,
               onChanged: (value) {
-                ref.read(tasksControllerProvider).updateTaskProgress(task, value);
-                if (value == 1.0 && task.status != 'completed') {
-                  ref.read(tasksControllerProvider).updateTaskStatus(task, 'completed');
-                } else if (value < 1.0 && task.status == 'completed') {
-                  ref.read(tasksControllerProvider).updateTaskStatus(task, 'in_progress');
-                } else if (value > 0 && task.status == 'pending') {
-                  ref.read(tasksControllerProvider).updateTaskStatus(task, 'in_progress');
+                ref
+                    .read(tasksControllerProvider)
+                    .updateTaskProgress(task, value.toInt());
+                if (value == 100.0 && task.status != 'completed') {
+                  ref
+                      .read(tasksControllerProvider)
+                      .updateTaskStatus(task, 'completed');
+                } else if (value < 100.0 && task.status == 'completed') {
+                  ref
+                      .read(tasksControllerProvider)
+                      .updateTaskStatus(task, 'in_progress');
+                } else if (value > 0 && task.status == 'todo') {
+                  // Changed pending to todo
+                  ref
+                      .read(tasksControllerProvider)
+                      .updateTaskStatus(task, 'in_progress');
                 }
               },
             ),
@@ -302,8 +330,10 @@ class TaskDetailsScreen extends ConsumerWidget {
         width: double.infinity,
         child: ElevatedButton.icon(
           onPressed: () {
-            ref.read(tasksControllerProvider).updateTaskStatus(task, 'in_progress');
-            ref.read(tasksControllerProvider).updateTaskProgress(task, 0.5);
+            ref
+                .read(tasksControllerProvider)
+                .updateTaskStatus(task, 'in_progress');
+            ref.read(tasksControllerProvider).updateTaskProgress(task, 50);
           },
           icon: const Icon(Icons.refresh),
           label: const Text('إعادة فتح المهمة'),
@@ -319,11 +349,13 @@ class TaskDetailsScreen extends ConsumerWidget {
 
     return Row(
       children: [
-        if (task.status == 'pending')
+        if (task.status == 'todo')
           Expanded(
             child: ElevatedButton.icon(
               onPressed: () {
-                ref.read(tasksControllerProvider).updateTaskStatus(task, 'in_progress');
+                ref
+                    .read(tasksControllerProvider)
+                    .updateTaskStatus(task, 'in_progress');
               },
               icon: const Icon(Icons.play_arrow),
               label: const Text('بدء المهمة'),
@@ -338,8 +370,10 @@ class TaskDetailsScreen extends ConsumerWidget {
           Expanded(
             child: ElevatedButton.icon(
               onPressed: () {
-                ref.read(tasksControllerProvider).updateTaskStatus(task, 'completed');
-                ref.read(tasksControllerProvider).updateTaskProgress(task, 1.0);
+                ref
+                    .read(tasksControllerProvider)
+                    .updateTaskStatus(task, 'completed');
+                ref.read(tasksControllerProvider).updateTaskProgress(task, 100);
               },
               icon: const Icon(Icons.check),
               label: const Text('إكمال المهمة'),

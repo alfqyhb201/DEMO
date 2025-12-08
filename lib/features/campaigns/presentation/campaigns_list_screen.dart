@@ -15,9 +15,7 @@ class CampaignsListScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('الحملات'),
-      ),
+      appBar: AppBar(title: const Text('الحملات')),
       body: campaignsAsync.when(
         data: (campaigns) {
           if (campaigns.isEmpty) {
@@ -27,7 +25,10 @@ class CampaignsListScreen extends ConsumerWidget {
                 children: [
                   Icon(Icons.campaign_outlined, size: 80, color: Colors.grey),
                   SizedBox(height: 16),
-                  Text('لا توجد حملات حالياً', style: TextStyle(color: Colors.grey, fontSize: 18)),
+                  Text(
+                    'لا توجد حملات حالياً',
+                    style: TextStyle(color: Colors.grey, fontSize: 18),
+                  ),
                 ],
               ),
             );
@@ -36,7 +37,8 @@ class CampaignsListScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             itemCount: campaigns.length,
             separatorBuilder: (context, index) => const SizedBox(height: 16),
-            itemBuilder: (context, index) => _CampaignCard(campaign: campaigns[index]),
+            itemBuilder: (context, index) =>
+                _CampaignCard(campaign: campaigns[index]),
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -55,10 +57,11 @@ class CampaignsListScreen extends ConsumerWidget {
     );
   }
 
+  /*
   void _showAddCampaignDialog(BuildContext context, WidgetRef ref) {
     final titleController = TextEditingController();
     final descriptionController = TextEditingController();
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -95,7 +98,9 @@ class CampaignsListScreen extends ConsumerWidget {
               */
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('سيتم إضافة شاشة إنشاء الحملة قريباً')),
+                const SnackBar(
+                  content: Text('سيتم إضافة شاشة إنشاء الحملة قريباً'),
+                ),
               );
             },
             child: const Text('إضافة'),
@@ -104,6 +109,7 @@ class CampaignsListScreen extends ConsumerWidget {
       ),
     );
   }
+  */
 }
 
 class _CampaignCard extends ConsumerWidget {
@@ -135,7 +141,11 @@ class _CampaignCard extends ConsumerWidget {
                       color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.campaign, color: AppColors.primary, size: 24),
+                    child: const Icon(
+                      Icons.campaign,
+                      color: AppColors.primary,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -151,16 +161,22 @@ class _CampaignCard extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${dateFormat.format(campaign.startDate)} - ${dateFormat.format(campaign.endDate)}',
-                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                          '${campaign.startDate != null ? dateFormat.format(campaign.startDate!) : 'غير محدد'} - ${campaign.endDate != null ? dateFormat.format(campaign.endDate!) : 'غير محدد'}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: campaign.status == 'active' 
+                      color: campaign.status == 'active'
                           ? AppColors.success.withValues(alpha: 0.1)
                           : Colors.grey.shade200,
                       borderRadius: BorderRadius.circular(12),
@@ -170,7 +186,9 @@ class _CampaignCard extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: campaign.status == 'active' ? AppColors.success : Colors.grey,
+                        color: campaign.status == 'active'
+                            ? AppColors.success
+                            : Colors.grey,
                       ),
                     ),
                   ),
@@ -180,8 +198,12 @@ class _CampaignCard extends ConsumerWidget {
               tasksAsync.when(
                 data: (tasks) {
                   final totalTasks = tasks.length;
-                  final completedTasks = tasks.where((t) => t.status == 'completed').length;
-                  final progress = totalTasks > 0 ? completedTasks / totalTasks : 0.0;
+                  final completedTasks = tasks
+                      .where((t) => t.status == 'completed')
+                      .length;
+                  final progress = totalTasks > 0
+                      ? completedTasks / totalTasks
+                      : 0.0;
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +213,10 @@ class _CampaignCard extends ConsumerWidget {
                         children: [
                           Text(
                             'الإنجاز ($completedTasks من $totalTasks مهمة)',
-                            style: const TextStyle(fontSize: 12, color: Colors.grey),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey,
+                            ),
                           ),
                           Text(
                             '${(progress * 100).toInt()}%',
@@ -209,7 +234,9 @@ class _CampaignCard extends ConsumerWidget {
                         child: LinearProgressIndicator(
                           value: progress,
                           backgroundColor: Colors.grey.shade100,
-                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.primary,
+                          ),
                           minHeight: 6,
                         ),
                       ),

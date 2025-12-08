@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/client_classifications.dart';
 import '../../../core/widgets/speed_dial_fab.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../customers/presentation/customer_form_screen.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/providers/clients_provider.dart';
@@ -15,7 +16,8 @@ class ClientsListScreen extends ConsumerStatefulWidget {
   ConsumerState<ClientsListScreen> createState() => _ClientsListScreenState();
 }
 
-class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with SingleTickerProviderStateMixin {
+class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   String _selectedFilter = 'الكل';
   String _searchQuery = '';
@@ -23,7 +25,7 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 2, vsync: this); // Reduced to 2 tabs
     _tabController.addListener(() {
       if (_tabController.indexIsChanging) {
         setState(() {
@@ -44,34 +46,136 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('إدارة العملاء والموظفين'),
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
-          indicatorColor: Colors.white,
-          tabs: const [
-            Tab(text: 'العملاء'),
-            Tab(text: 'الوكلاء'),
-            Tab(text: 'الموظفين'),
-          ],
-        ),
-      ),
-      body: Column(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Stack(
         children: [
-          _buildSearchBar(),
-          _buildFilterChips(),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildClientsList(isAgent: false),
-                _buildClientsList(isAgent: true),
-                _buildEmployeesList(),
-              ],
+          // Dark Header Background
+          Container(
+            height: 240,
+            decoration: const BoxDecoration(
+              color: AppColors.jabaliBlue,
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(30),
+                bottomRight: Radius.circular(30),
+              ),
             ),
+          ),
+
+          Column(
+            children: [
+              // Custom AppBar
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.menu, color: Colors.white),
+                        onPressed: () {
+                          // Open drawer or handle menu
+                          Scaffold.of(context).openDrawer();
+                        },
+                      ),
+                      const Expanded(
+                        child: Text(
+                          'إدارة العملاء',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 48), // Balance for menu icon
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Tabs
+              Container(
+                height: 40,
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildTabItem('العملاء', 0),
+                    _buildTabItem('الوكلاء', 1),
+                    // _buildTabItem('الموظفين', 2), // Removed
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 32),
+
+              // Search Bar (Floating)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: TextField(
+                    onChanged: (value) => setState(() => _searchQuery = value),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: 'بحث باسم التاجر أو المنطقة...',
+                      hintStyle: TextStyle(color: Theme.of(context).hintColor),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: Theme.of(context).hintColor,
+                      ),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear, color: Colors.grey),
+                              onPressed: () =>
+                                  setState(() => _searchQuery = ''),
+                            )
+                          : null,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Filter Chips
+              _buildFilterChips(),
+
+              // Content
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildClientsList(isAgent: false),
+                    _buildClientsList(isAgent: true),
+                    // _buildEmployeesList(), // Removed
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -79,16 +183,32 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
     );
   }
 
-  Widget _buildFab() {
-    if (_tabController.index == 2) {
-      return FloatingActionButton.extended(
-        onPressed: () => context.push('/add-employee'),
-        label: const Text('إضافة موظف'),
-        icon: const Icon(Icons.person_add),
-        backgroundColor: AppColors.jabaliBlue,
-      );
-    }
+  Widget _buildTabItem(String title, int index) {
+    final isSelected = _tabController.index == index;
+    return GestureDetector(
+      onTap: () {
+        _tabController.animateTo(index);
+        setState(() {});
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.background : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          border: isSelected ? null : Border.all(color: Colors.white30),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            color: isSelected ? Colors.black : Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
 
+  Widget _buildFab() {
     return SpeedDialFAB(
       children: [
         SpeedDialChild(
@@ -119,46 +239,15 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
     );
   }
 
-  Widget _buildSearchBar() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      color: Colors.white,
-      child: TextField(
-        onChanged: (value) => setState(() => _searchQuery = value),
-        decoration: InputDecoration(
-          hintText: _tabController.index == 2 ? 'بحث باسم الموظف...' : 'بحث باسم التاجر أو المنطقة...',
-          prefixIcon: const Icon(Icons.search),
-          suffixIcon: _searchQuery.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed: () => setState(() => _searchQuery = ''),
-                )
-              : null,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          filled: true,
-          fillColor: Colors.grey.shade100,
-        ),
-      ),
-    );
-  }
-
   Widget _buildFilterChips() {
-    List<String> filters;
-    if (_tabController.index == 2) {
-      filters = ['الكل', 'مدير', 'محاسب', 'مهندس', 'فني', 'مبيعات', 'عامل', 'أخرى'];
-    } else {
-      filters = ['الكل', ...ClientClassifications.types];
-    }
+    List<String> filters = ['الكل', ...ClientClassifications.types];
 
     return Container(
-      height: 60,
-      color: Colors.white,
+      height: 40,
+      margin: const EdgeInsets.only(bottom: 8),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: filters.length,
         itemBuilder: (context, index) {
           final filter = filters[index];
@@ -172,12 +261,23 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
               onSelected: (selected) {
                 setState(() => _selectedFilter = filter);
               },
-              backgroundColor: Colors.grey.shade100,
-              selectedColor: AppColors.jabaliBlue.withValues(alpha: 0.2),
+              backgroundColor: Theme.of(context).cardColor,
+              selectedColor: AppColors.jabaliBlue,
+              checkmarkColor: Colors.white,
               labelStyle: TextStyle(
-                color: isSelected ? AppColors.jabaliBlue : Colors.black87,
+                color: isSelected
+                    ? Colors.white
+                    : Theme.of(context).textTheme.bodyMedium?.color,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontSize: 12,
               ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(
+                  color: isSelected ? AppColors.jabaliBlue : Colors.transparent,
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
             ),
           );
         },
@@ -186,15 +286,16 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
   }
 
   Widget _buildClientsList({required bool isAgent}) {
-    final clientsAsync = ref.watch(filteredClientsProvider(
-      ClientFilter(query: _searchQuery, type: _selectedFilter)
-    ));
-    final classificationMapAsync = ref.watch(classificationMapProvider);
+    final clientsAsync = ref.watch(
+      filteredClientsProvider(
+        ClientFilter(query: _searchQuery, category: _selectedFilter),
+      ),
+    );
 
     return clientsAsync.when(
       data: (clients) {
         final filtered = clients.where((c) => c.isAgent == isAgent).toList();
-        
+
         if (filtered.isEmpty) {
           return _buildEmptyState(isAgent ? 'لا يوجد وكلاء' : 'لا يوجد عملاء');
         }
@@ -203,7 +304,7 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
           itemCount: filtered.length,
           separatorBuilder: (context, index) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
-            return _buildClientCard(filtered[index], classificationMapAsync);
+            return _buildClientCard(filtered[index]);
           },
         );
       },
@@ -212,35 +313,7 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
     );
   }
 
-  Widget _buildEmployeesList() {
-    final employeesAsync = ref.watch(filteredEmployeesProvider(_searchQuery));
-    
-    return employeesAsync.when(
-      data: (employees) {
-        var filtered = employees;
-        if (_selectedFilter != 'الكل') {
-          filtered = filtered.where((e) => e.empRole == _selectedFilter).toList();
-        }
-
-        if (filtered.isEmpty) {
-          return _buildEmptyState('لا يوجد موظفين');
-        }
-
-        return ListView.separated(
-          padding: const EdgeInsets.all(16),
-          itemCount: filtered.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            return _buildEmployeeCard(filtered[index]);
-          },
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Center(child: Text('Error: $error')),
-    );
-  }
-
-  Widget _buildClientCard(Client client, AsyncValue<Map<int, String>> classificationMapAsync) {
+  Widget _buildClientCard(Client client) {
     Color importanceColor;
     final importance = client.importance ?? 'C';
     switch (importance) {
@@ -253,188 +326,146 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
       default:
         importanceColor = AppColors.danger;
     }
-    
-    final daysSinceVisit = DateTime.now().difference(client.updatedAt).inDays;
-        
-    String typeName = 'غير محدد';
-    if (client.classificationId != null) {
-      classificationMapAsync.whenData((map) {
-        typeName = map[client.classificationId] ?? 'غير محدد';
-      });
-    }
 
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        onTap: () {
-          context.push('/client-details/${client.id}');
-        },
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final daysSinceVisit = DateTime.now().difference(client.updatedAt).inDays;
+    final typeName = client.category ?? 'غير محدد';
+
+    return AppCard(
+      onTap: () {
+        context.push('/client-details/${client.id}');
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: client.isAgent 
-                          ? AppColors.jabaliGold.withValues(alpha: 0.1)
-                          : AppColors.jabaliBlue.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: client.isAgent
+                      ? AppColors.jabaliGold.withValues(alpha: 0.1)
+                      : AppColors.jabaliBlue.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  client.isAgent ? Icons.business : Icons.store,
+                  color: client.isAgent
+                      ? AppColors.jabaliGold
+                      : AppColors.jabaliBlue,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      client.name,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    child: Icon(
-                      client.isAgent ? Icons.business : Icons.store,
-                      color: client.isAgent ? AppColors.jabaliGold : AppColors.jabaliBlue,
-                      size: 24
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 4),
+                    Row(
                       children: [
-                        Text(
-                          client.name,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Theme.of(
+                              context,
+                            ).dividerColor.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            typeName,
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                typeName,
-                                style: const TextStyle(fontSize: 11),
-                              ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: importanceColor.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: importanceColor,
+                              width: 1.5,
                             ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: importanceColor.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: importanceColor, width: 1.5),
-                              ),
-                              child: Text(
-                                importance,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: importanceColor,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                          ),
+                          child: Text(
+                            importance,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: importanceColor,
+                              fontWeight: FontWeight.bold,
                             ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Icon(Icons.location_on_outlined, size: 16, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      client.address,
-                      style: const TextStyle(fontSize: 13, color: Colors.grey),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.access_time, size: 16, color: Colors.grey),
-                      const SizedBox(width: 4),
-                      Text(
-                        'آخر زيارة: منذ $daysSinceVisit ${daysSinceVisit == 1 ? 'يوم' : 'أيام'}',
-                        style: const TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                  TextButton.icon(
-                    onPressed: () => context.push('/client-details/${client.id}'),
-                    icon: const Icon(Icons.arrow_forward, size: 16),
-                    label: const Text('التفاصيل'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.jabaliBlue,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmployeeCard(ClientEmployee employee) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.purple.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(
+                Icons.location_on_outlined,
+                size: 16,
+                color: Theme.of(context).hintColor,
               ),
-              child: const Icon(Icons.person, color: Colors.purple, size: 24),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    employee.name,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  client.address ?? 'لا يوجد عنوان',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).hintColor,
                   ),
-                  const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      employee.empRole,
-                      style: const TextStyle(fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.access_time,
+                    size: 16,
+                    color: Theme.of(context).hintColor,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'آخر زيارة: منذ $daysSinceVisit ${daysSinceVisit == 1 ? 'يوم' : 'أيام'}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).hintColor,
                     ),
                   ),
                 ],
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.phone, color: AppColors.jabaliBlue),
-              onPressed: () {
-                // Call employee
-              },
-            ),
-          ],
-        ),
+              TextButton.icon(
+                onPressed: () => context.push('/client-details/${client.id}'),
+                icon: const Icon(Icons.arrow_forward, size: 16),
+                label: const Text('التفاصيل'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.jabaliBlue,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -444,14 +475,16 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> with Sing
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.search_off, size: 80, color: Colors.grey.shade300),
+          Icon(Icons.search_off, size: 80, color: Colors.grey.shade400),
           const SizedBox(height: 16),
-          Text(message,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
-              )),
+          Text(
+            message,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey,
+            ),
+          ),
         ],
       ),
     );

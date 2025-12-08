@@ -8,41 +8,53 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/yemen_locations.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/providers/clients_provider.dart';
+import '../../../core/providers/database_provider.dart';
 
 class CustomerFormScreen extends ConsumerStatefulWidget {
   final String clientType;
-  
-  const CustomerFormScreen({super.key, this.clientType = 'client'});
+  final ClientsCompanion? clientToEdit; // Added for editing
+  final int? clientId; // Added for editing
+
+  const CustomerFormScreen({
+    super.key,
+    this.clientType = 'client',
+    this.clientToEdit,
+    this.clientId,
+  });
 
   @override
   ConsumerState<CustomerFormScreen> createState() => _CustomerFormScreenState();
 }
 
-class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with SingleTickerProviderStateMixin {
+class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _formKey = GlobalKey<FormState>();
-  
+
   // Controllers
-  final _nameController = TextEditingController();
-  final _addressController = TextEditingController();
-  final _notesController = TextEditingController();
-  
+  late final TextEditingController _nameController;
+  late final TextEditingController _emailController;
+  late final TextEditingController _addressController;
+  late final TextEditingController _notesController;
+
   // Phone numbers list
-  final List<TextEditingController> _phoneControllers = [TextEditingController()];
-  
+  final List<TextEditingController> _phoneControllers = [];
+
   // Dropdowns
   String? _selectedType;
   String? _selectedProvince;
   String? _selectedDistrict;
   String? _selectedImportance;
-  bool _isAgent = false; // هل العميل وكيل أيضاً؟
-  
+  String? _selectedLoyaltyLevel;
+  bool _isAgent = false;
+
   // GPS and Images
   String? _gpsLocation;
   bool _isLoadingLocation = false;
+  DateTime? _lastVisit;
   final List<String> _imagePaths = [];
   final ImagePicker _imagePicker = ImagePicker();
-  
+
   final List<String> _customerTypes = [
     'تاجر دراجات نارية',
     'تاجر قطع غيار',
@@ -51,16 +63,43 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
     'تاجر جملة',
     'ورشة / ميكانيكي',
   ];
-  
+
   final List<String> _importanceLevels = ['A', 'B', 'C'];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    // Set initial agent status based on passed type
-    if (widget.clientType == 'agent') {
-      _isAgent = true;
+
+    // Initialize with existing data if editing
+    final client = widget.clientToEdit;
+
+    _nameController = TextEditingController(text: client?.name.value);
+    _emailController = TextEditingController(text: client?.email.value);
+    _addressController = TextEditingController(text: client?.address.value);
+    _notesController = TextEditingController(text: client?.notes.value);
+
+    _selectedType = client?.category.value;
+    _selectedProvince = client?.province.value;
+    _selectedDistrict = client?.district.value;
+    _selectedImportance = client?.importance.value;
+    _selectedLoyaltyLevel = client?.loyaltyLevel.value;
+    _isAgent = client?.isAgent.value ?? (widget.clientType == 'agent');
+    _gpsLocation = client?.gpsLocation.value;
+    _lastVisit = client?.lastVisit.value ?? DateTime.now();
+
+    // Initialize phone controllers
+    if (client != null && client.phone.value != null) {
+      for (final phone in client.phone.value!) {
+        _phoneControllers.add(TextEditingController(text: phone));
+      }
+    } else {
+      _phoneControllers.add(TextEditingController());
+    }
+
+    // Initialize images
+    if (client != null && client.images.value != null) {
+      _imagePaths.addAll(client.images.value!);
     }
   }
 
@@ -95,6 +134,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
 
   @override
   Widget build(BuildContext context) {
+    final citiesAsync = ref.watch(watchCitiesProvider);
+    final classificationsAsync = ref.watch(watchClassificationsProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -102,9 +144,15 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
         elevation: 0,
         bottom: TabBar(
           controller: _tabController,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
-          indicatorColor: Colors.white,
+          labelColor: AppColors.jabaliBlue,
+          unselectedLabelColor: const Color.fromARGB(
+            255,
+            0,
+            0,
+            0,
+          ), // A slightly faded version of the brand color
+          indicatorColor:
+              AppColors.jabaliBlue, // The main brand color for the indicator
           tabs: const [
             Tab(text: 'البيانات الأساسية'),
             Tab(text: 'التقييم'),
@@ -120,7 +168,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildBasicInfoTab(),
+                  _buildBasicInfoTab(citiesAsync, classificationsAsync),
                   _buildEvaluationTab(),
                   _buildNotesTab(),
                 ],
@@ -133,7 +181,10 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
     );
   }
 
-  Widget _buildBasicInfoTab() {
+  Widget _buildBasicInfoTab(
+    AsyncValue<List<City>> citiesAsync,
+    AsyncValue<List<Classification>> classificationsAsync,
+  ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -141,12 +192,12 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
         children: [
           _buildSectionTitle('معلومات العميل'),
           const SizedBox(height: 16),
-          
+
           // اسم العميل
           _buildTextField(
             controller: _nameController,
             label: 'اسم العميل',
-            hint: 'مثال: سوبر ماركت الخير',
+            hint: 'مثال: الجبلي',
             icon: Icons.store,
             validator: (value) {
               if (value == null || value.isEmpty) {
@@ -156,21 +207,52 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
             },
           ),
           const SizedBox(height: 16),
-          
+
           // نوع العميل
-          _buildDropdown(
-            label: 'نوع العميل',
-            value: _selectedType,
-            items: _customerTypes,
-            icon: Icons.category,
-            onChanged: (value) => setState(() => _selectedType = value),
+          classificationsAsync.when(
+            data: (classifications) {
+              final types = classifications
+                  .where((c) => c.type == 'client' || c.type == null)
+                  .map((c) => c.name)
+                  .toList();
+
+              // Fallback if empty (e.g. before first sync)
+              if (types.isEmpty) {
+                types.addAll(_customerTypes);
+              }
+
+              return _buildDropdown(
+                label: 'نوع العميل',
+                value: _selectedType,
+                items: types,
+                icon: Icons.category,
+                onChanged: (value) => setState(() => _selectedType = value),
+                validator: (value) {
+                  if (value == null) return 'الرجاء اختيار نوع العميل';
+                  return null;
+                },
+              );
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, s) => Text('Error: $e'),
+          ),
+          const SizedBox(height: 16),
+
+          // البريد الإلكتروني
+          _buildTextField(
+            controller: _emailController,
+            label: 'البريد الإلكتروني',
+            hint: 'example@domain.com',
+            icon: Icons.email,
             validator: (value) {
-              if (value == null) return 'الرجاء اختيار نوع العميل';
+              if (value != null && value.isNotEmpty) {
+                if (!value.contains('@')) return 'بريد إلكتروني غير صحيح';
+              }
               return null;
             },
           ),
           const SizedBox(height: 24),
-          
+
           // أرقام الهاتف
           _buildSectionTitle('أرقام الهاتف'),
           const SizedBox(height: 12),
@@ -185,47 +267,83 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
               ),
             ),
           const SizedBox(height: 24),
-          
+
           // الموقع
           _buildSectionTitle('الموقع'),
           const SizedBox(height: 16),
-          
-          // المحافظة
-          _buildDropdown(
-            label: 'المحافظة',
-            value: _selectedProvince,
-            items: YemenLocations.getProvinces(),
-            icon: Icons.location_city,
-            onChanged: (value) {
-              setState(() {
-                _selectedProvince = value;
-                _selectedDistrict = null; // Reset district when province changes
-              });
+
+          citiesAsync.when(
+            data: (cities) {
+              final provinces = cities
+                  .map((c) => c.governorate)
+                  .where((g) => g != null)
+                  .toSet()
+                  .cast<String>()
+                  .toList();
+
+              // Fallback
+              if (provinces.isEmpty) {
+                provinces.addAll(YemenLocations.getProvinces());
+              }
+
+              return Column(
+                children: [
+                  // المحافظة
+                  _buildDropdown(
+                    label: 'المحافظة',
+                    value: _selectedProvince,
+                    items: provinces,
+                    icon: Icons.location_city,
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedProvince = value;
+                        _selectedDistrict = null;
+                      });
+                    },
+                    validator: (value) {
+                      if (value == null) return 'الرجاء اختيار المحافظة';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // المديرية
+                  _buildDropdown(
+                    label: 'المديرية',
+                    value: _selectedDistrict,
+                    items: _selectedProvince != null
+                        ? (() {
+                            final districts = cities
+                                .where(
+                                  (c) => c.governorate == _selectedProvince,
+                                )
+                                .map((c) => c.name)
+                                .toList();
+                            if (districts.isEmpty) {
+                              return YemenLocations.getDistricts(
+                                _selectedProvince!,
+                              );
+                            }
+                            return districts;
+                          })()
+                        : [],
+                    icon: Icons.location_on,
+                    enabled: _selectedProvince != null,
+                    onChanged: (value) =>
+                        setState(() => _selectedDistrict = value),
+                    validator: (value) {
+                      if (value == null) return 'الرجاء اختيار المديرية';
+                      return null;
+                    },
+                  ),
+                ],
+              );
             },
-            validator: (value) {
-              if (value == null) return 'الرجاء اختيار المحافظة';
-              return null;
-            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, s) => Text('Error: $e'),
           ),
           const SizedBox(height: 16),
-          
-          // المديرية
-          _buildDropdown(
-            label: 'المديرية',
-            value: _selectedDistrict,
-            items: _selectedProvince != null 
-                ? YemenLocations.getDistricts(_selectedProvince!)
-                : [],
-            icon: Icons.location_on,
-            enabled: _selectedProvince != null,
-            onChanged: (value) => setState(() => _selectedDistrict = value),
-            validator: (value) {
-              if (value == null) return 'الرجاء اختيار المديرية';
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-          
+
           // العنوان التفصيلي
           _buildTextField(
             controller: _addressController,
@@ -241,7 +359,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
             },
           ),
           const SizedBox(height: 16),
-          
+
           // الموقع الجغرافي
           _buildLocationButton(),
         ],
@@ -257,7 +375,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
         children: [
           _buildSectionTitle('تقييم العميل'),
           const SizedBox(height: 16),
-          
+
           _buildDropdown(
             label: 'درجة الأهمية',
             value: _selectedImportance,
@@ -266,8 +384,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
             onChanged: (value) => setState(() => _selectedImportance = value),
             hint: 'A: عميل مهم جداً، B: عميل مهم، C: عميل عادي',
           ),
-          const SizedBox(height: 24),
-          
+
           // خيار: هل هو وكيل؟
           Container(
             padding: const EdgeInsets.all(16),
@@ -304,10 +421,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
                       SizedBox(height: 4),
                       Text(
                         'الوكلاء لديهم صلاحيات ومميزات إضافية',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey,
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                     ],
                   ),
@@ -321,15 +435,75 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
             ),
           ),
           const SizedBox(height: 24),
-          
+
           _buildInfoCard(
             'معلومات التقييم',
             'سيتم تحديث تقييم العميل تلقائياً بناءً على:\n'
-            '• حجم المشتريات\n'
-            '• انتظام الزيارات\n'
-            '• الالتزام بالدفع',
+                '• حجم المشتريات\n'
+                '• انتظام الزيارات\n'
+                '• الالتزام بالدفع',
+          ),
+          const SizedBox(height: 16),
+
+          // تاريخ آخر زيارة
+          _buildDatePicker(
+            label: 'تاريخ آخر زيارة',
+            selectedDate: _lastVisit,
+            onChanged: (date) => setState(() => _lastVisit = date),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDatePicker({
+    required String label,
+    required DateTime? selectedDate,
+    required ValueChanged<DateTime> onChanged,
+  }) {
+    return InkWell(
+      onTap: () async {
+        final DateTime? picked = await showDatePicker(
+          context: context,
+          initialDate: selectedDate ?? DateTime.now(),
+          firstDate: DateTime(2000),
+          lastDate: DateTime.now(),
+        );
+        if (picked != null && picked != selectedDate) {
+          onChanged(picked);
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey),
+          borderRadius: BorderRadius.circular(12),
+          color: Colors.white,
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.calendar_today, color: Colors.grey),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    selectedDate != null
+                        ? '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}'
+                        : 'اضغط لاختيار التاريخ',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -342,7 +516,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
         children: [
           _buildSectionTitle('ملاحظات إضافية'),
           const SizedBox(height: 16),
-          
+
           _buildTextField(
             controller: _notesController,
             label: 'الملاحظات',
@@ -351,7 +525,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
             maxLines: 8,
           ),
           const SizedBox(height: 16),
-          
+
           _buildImageUploadSection(),
         ],
       ),
@@ -424,9 +598,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
         labelText: label,
         hintText: hint,
         prefixIcon: Icon(icon),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
         fillColor: Colors.white,
       ),
@@ -445,22 +617,17 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
     bool enabled = true,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
         fillColor: enabled ? Colors.white : Colors.grey.shade100,
         hintText: hint,
       ),
       items: items.map((item) {
-        return DropdownMenuItem(
-          value: item,
-          child: Text(item),
-        );
+        return DropdownMenuItem(value: item, child: Text(item));
       }).toList(),
       onChanged: enabled ? onChanged : null,
       validator: validator,
@@ -493,7 +660,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
 
   Future<void> _getCurrentLocation() async {
     setState(() => _isLoadingLocation = true);
-    
+
     try {
       // Check if location services are enabled
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -521,11 +688,15 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
           return;
         }
       }
-      
+
       if (permission == LocationPermission.deniedForever) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('صلاحية الموقع مرفوضة بشكل دائم. الرجاء تفعيلها من الإعدادات')),
+            const SnackBar(
+              content: Text(
+                'صلاحية الموقع مرفوضة بشكل دائم. الرجاء تفعيلها من الإعدادات',
+              ),
+            ),
           );
         }
         setState(() => _isLoadingLocation = false);
@@ -534,14 +705,16 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
 
       // Get current position
       Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
       );
-      
+
       setState(() {
         _gpsLocation = '${position.latitude},${position.longitude}';
         _isLoadingLocation = false;
       });
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -553,9 +726,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
     } catch (e) {
       setState(() => _isLoadingLocation = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('خطأ في تحديد الموقع: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('خطأ في تحديد الموقع: $e')));
       }
     }
   }
@@ -578,10 +751,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
                 color: AppColors.jabaliBlue.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
-                Icons.my_location,
-                color: AppColors.jabaliBlue,
-              ),
+              child: const Icon(Icons.my_location, color: AppColors.jabaliBlue),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -590,18 +760,19 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
                 children: [
                   const Text(
                     'تحديد الموقع الجغرافي (GPS)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     _gpsLocation ?? 'اضغط لتحديد الموقع الحالي',
                     style: TextStyle(
                       fontSize: 12,
-                      color: _gpsLocation != null ? AppColors.success : Colors.grey,
-                      fontWeight: _gpsLocation != null ? FontWeight.bold : FontWeight.normal,
+                      color: _gpsLocation != null
+                          ? AppColors.success
+                          : Colors.grey,
+                      fontWeight: _gpsLocation != null
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                 ],
@@ -615,7 +786,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
               )
             else
               Icon(
-                _gpsLocation != null ? Icons.check_circle : Icons.arrow_forward_ios,
+                _gpsLocation != null
+                    ? Icons.check_circle
+                    : Icons.arrow_forward_ios,
                 size: 16,
                 color: _gpsLocation != null ? AppColors.success : Colors.grey,
               ),
@@ -633,12 +806,12 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
         maxHeight: 1080,
         imageQuality: 85,
       );
-      
+
       if (photo != null) {
         setState(() {
           _imagePaths.add(photo.path);
         });
-        
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -650,9 +823,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('خطأ في فتح الكاميرا: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('خطأ في فتح الكاميرا: $e')));
       }
     }
   }
@@ -732,7 +905,10 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade300, style: BorderStyle.solid),
+              border: Border.all(
+                color: Colors.grey.shade300,
+                style: BorderStyle.solid,
+              ),
             ),
             child: Column(
               children: [
@@ -758,13 +934,17 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _imagePaths.isEmpty 
+                  _imagePaths.isEmpty
                       ? 'اضغط لالتقاط صورة للمحل'
                       : '${_imagePaths.length} صور مضافة',
                   style: TextStyle(
                     fontSize: 12,
-                    color: _imagePaths.isNotEmpty ? AppColors.success : Colors.grey,
-                    fontWeight: _imagePaths.isNotEmpty ? FontWeight.bold : FontWeight.normal,
+                    color: _imagePaths.isNotEmpty
+                        ? AppColors.success
+                        : Colors.grey,
+                    fontWeight: _imagePaths.isNotEmpty
+                        ? FontWeight.bold
+                        : FontWeight.normal,
                   ),
                 ),
               ],
@@ -781,9 +961,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
       decoration: BoxDecoration(
         color: AppColors.jabaliBlue.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.jabaliBlue.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: AppColors.jabaliBlue.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -796,11 +974,13 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.jabaliBlue,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.jabaliBlue,
+                  ),
                 ),
               ),
             ],
@@ -847,7 +1027,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                side: BorderSide(color: AppColors.jabaliBlue.withValues(alpha: 0.3)),
+                side: BorderSide(
+                  color: AppColors.jabaliBlue.withValues(alpha: 0.3),
+                ),
               ),
               child: const Text('حفظ كمسودة'),
             ),
@@ -858,36 +1040,60 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
             child: ElevatedButton(
               onPressed: () async {
                 if (_formKey.currentState!.validate()) {
-                  final controller = ref.read(clientControllerProvider.notifier);
-                  
-                  // Get classification ID
-                  final classificationId = await controller.getOrCreateClassificationId(_selectedType!);
-                  
+                  final controller = ref.read(
+                    clientControllerProvider.notifier,
+                  );
+
                   // Create client companion
                   final client = ClientsCompanion(
+                    id: widget.clientId != null
+                        ? drift.Value(widget.clientId!)
+                        : const drift.Value.absent(),
                     name: drift.Value(_nameController.text),
-                    classificationId: drift.Value(classificationId),
-                    cityId: const drift.Value(null), // TODO: Handle city ID
+                    category: drift.Value(_selectedType),
+                    phone: drift.Value(
+                      _phoneControllers.map((c) => c.text).toList(),
+                    ),
                     address: drift.Value(_addressController.text),
                     gpsLocation: drift.Value(_gpsLocation),
-                    shopPhoneNumbers: drift.Value(_phoneControllers.map((c) => c.text).toList()),
-                    ownerPhoneNumbers: const drift.Value([]),
                     images: drift.Value(_imagePaths),
-                    createdByUser: const drift.Value(1), // Dummy user ID
-                    isDraft: const drift.Value(false),
                     importance: drift.Value(_selectedImportance),
+                    province: drift.Value(_selectedProvince),
+                    district: drift.Value(_selectedDistrict),
+                    notes: drift.Value(_notesController.text),
                     isAgent: drift.Value(_isAgent),
+                    loyaltyLevel: drift.Value(
+                      _selectedLoyaltyLevel ?? 'medium',
+                    ),
+                    lastVisit: drift.Value(_lastVisit),
+                    email: drift.Value(_emailController.text),
                   );
-                  
-                  await controller.addClient(client);
-                  
+
+                  if (widget.clientId != null) {
+                    // Update existing
+                    await controller.updateClient(client);
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('تم تحديث بيانات العميل بنجاح'),
+                          backgroundColor: AppColors.success,
+                        ),
+                      );
+                    }
+                  } else {
+                    // Add new
+                    await controller.addClient(client);
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('تم إضافة العميل بنجاح'),
+                          backgroundColor: AppColors.success,
+                        ),
+                      );
+                    }
+                  }
+
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('تم إضافة العميل بنجاح'),
-                        backgroundColor: AppColors.success,
-                      ),
-                    );
                     Navigator.pop(context);
                   }
                 }
@@ -901,10 +1107,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> with Si
               ),
               child: const Text(
                 'حفظ وإرسال',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ),

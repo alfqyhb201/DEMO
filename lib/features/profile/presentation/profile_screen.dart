@@ -17,7 +17,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 50,
-                    backgroundImage: AssetImage('assets/images/profile.jpg'),
+                    backgroundImage: AssetImage('assets/images/icon.png'),
                   ),
                   SizedBox(height: 16),
                   Text(
@@ -33,8 +33,16 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 32),
             _buildInfoTile('رقم الهاتف', '780828695', Icons.phone),
-            _buildInfoTile('البريد الإلكتروني', 'ahmed@aljabali.com', Icons.email),
-            _buildInfoTile('تاريخ الانضمام', '01/01/2024', Icons.calendar_today),
+            _buildInfoTile(
+              'البريد الإلكتروني',
+              'ahmed@aljabali.com',
+              Icons.email,
+            ),
+            _buildInfoTile(
+              'تاريخ الانضمام',
+              '01/01/2024',
+              Icons.calendar_today,
+            ),
             _buildInfoTile('المنطقة', 'صنعاء - حدة', Icons.location_on),
           ],
         ),
@@ -47,8 +55,14 @@ class ProfileScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       child: ListTile(
         leading: Icon(icon, color: AppColors.primary),
-        title: Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        subtitle: Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        title: Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        subtitle: Text(
+          value,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }

@@ -17,7 +17,6 @@ class ClientSelectorSheet extends StatefulWidget {
 }
 
 class _ClientSelectorSheetState extends State<ClientSelectorSheet> {
-  String _searchQuery = '';
   late List<Client> _filteredClients;
 
   @override
@@ -28,13 +27,17 @@ class _ClientSelectorSheetState extends State<ClientSelectorSheet> {
 
   void _filterClients(String query) {
     setState(() {
-      _searchQuery = query;
       if (query.isEmpty) {
         _filteredClients = widget.clients;
       } else {
-        _filteredClients = widget.clients.where((c) =>
-            c.name.toLowerCase().contains(query.toLowerCase()) ||
-            c.address.toLowerCase().contains(query.toLowerCase())).toList();
+        _filteredClients = widget.clients
+            .where(
+              (c) =>
+                  c.name.toLowerCase().contains(query.toLowerCase()) ||
+                  (c.address?.toLowerCase().contains(query.toLowerCase()) ??
+                      false),
+            )
+            .toList();
       }
     });
   }
@@ -92,11 +95,23 @@ class _ClientSelectorSheetState extends State<ClientSelectorSheet> {
                     final client = _filteredClients[index];
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: AppColors.jabaliBlue.withValues(alpha: 0.1),
-                        child: const Icon(Icons.store, color: AppColors.jabaliBlue),
+                        backgroundColor: AppColors.jabaliBlue.withValues(
+                          alpha: 0.1,
+                        ),
+                        child: const Icon(
+                          Icons.store,
+                          color: AppColors.jabaliBlue,
+                        ),
                       ),
-                      title: Text(client.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text(client.address, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      title: Text(
+                        client.name,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        client.address ?? 'لا يوجد عنوان',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       onTap: () => widget.onSelect(client),
                     );
                   },

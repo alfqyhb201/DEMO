@@ -80,7 +80,11 @@ class CampaignDetailsScreen extends ConsumerWidget {
                   color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.campaign, color: AppColors.primary, size: 28),
+                child: const Icon(
+                  Icons.campaign,
+                  color: AppColors.primary,
+                  size: 28,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -100,7 +104,9 @@ class CampaignDetailsScreen extends ConsumerWidget {
                       campaign.status == 'active' ? 'نشطة حالياً' : 'غير نشطة',
                       style: TextStyle(
                         fontSize: 12,
-                        color: campaign.status == 'active' ? AppColors.success : AppColors.textSecondary,
+                        color: campaign.status == 'active'
+                            ? AppColors.success
+                            : AppColors.textSecondary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -116,7 +122,7 @@ class CampaignDetailsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            campaign.description,
+            campaign.description ?? 'لا يوجد وصف',
             style: const TextStyle(color: AppColors.textSecondary, height: 1.5),
           ),
           const SizedBox(height: 16),
@@ -125,7 +131,7 @@ class CampaignDetailsScreen extends ConsumerWidget {
               const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
               const SizedBox(width: 8),
               Text(
-                '${dateFormat.format(campaign.startDate)} - ${dateFormat.format(campaign.endDate)}',
+                '${campaign.startDate != null ? dateFormat.format(campaign.startDate!) : 'غير محدد'} - ${campaign.endDate != null ? dateFormat.format(campaign.endDate!) : 'غير محدد'}',
                 style: const TextStyle(color: Colors.grey, fontSize: 13),
               ),
             ],
@@ -141,7 +147,9 @@ class CampaignDetailsScreen extends ConsumerWidget {
     return tasksAsync.when(
       data: (tasks) {
         final totalTasks = tasks.length;
-        final completedTasks = tasks.where((t) => t.status == 'completed').length;
+        final completedTasks = tasks
+            .where((t) => t.status == 'completed')
+            .length;
         final remainingTasks = totalTasks - completedTasks;
 
         return Row(
@@ -166,12 +174,20 @@ class CampaignDetailsScreen extends ConsumerWidget {
           ],
         );
       },
-      loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+      loading: () => const SizedBox(
+        height: 100,
+        child: Center(child: CircularProgressIndicator()),
+      ),
       error: (_, __) => const SizedBox(),
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -204,7 +220,11 @@ class CampaignDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildAssignedTasks(BuildContext context, WidgetRef ref, Campaign campaign) {
+  Widget _buildAssignedTasks(
+    BuildContext context,
+    WidgetRef ref,
+    Campaign campaign,
+  ) {
     final tasksAsync = ref.watch(tasksByCampaignProvider(campaign.id));
 
     return Column(
@@ -240,33 +260,56 @@ class CampaignDetailsScreen extends ConsumerWidget {
                   value: task.status == 'completed',
                   onChanged: (value) {
                     if (value == true) {
-                      ref.read(tasksControllerProvider).updateTaskStatus(task, 'completed');
-                      ref.read(tasksControllerProvider).updateTaskProgress(task, 1.0);
+                      ref
+                          .read(tasksControllerProvider)
+                          .updateTaskStatus(task, 'completed');
+                      ref
+                          .read(tasksControllerProvider)
+                          .updateTaskProgress(task, 100);
                     } else {
-                      ref.read(tasksControllerProvider).updateTaskStatus(task, 'in_progress');
-                      ref.read(tasksControllerProvider).updateTaskProgress(task, 0.0);
+                      ref
+                          .read(tasksControllerProvider)
+                          .updateTaskStatus(task, 'in_progress');
+                      ref
+                          .read(tasksControllerProvider)
+                          .updateTaskProgress(task, 0);
                     }
                   },
                   title: Text(
                     task.title,
                     style: TextStyle(
-                      decoration: task.status == 'completed' ? TextDecoration.lineThrough : null,
-                      color: task.status == 'completed' ? Colors.grey : AppColors.textPrimary,
+                      decoration: task.status == 'completed'
+                          ? TextDecoration.lineThrough
+                          : null,
+                      color: task.status == 'completed'
+                          ? Colors.grey
+                          : AppColors.textPrimary,
                     ),
                   ),
-                  subtitle: task.description != null ? Text(task.description!, maxLines: 1, overflow: TextOverflow.ellipsis) : null,
+                  subtitle: task.description != null
+                      ? Text(
+                          task.description!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      : null,
                   secondary: CircleAvatar(
-                    backgroundColor: task.status == 'completed' 
+                    backgroundColor: task.status == 'completed'
                         ? AppColors.success.withValues(alpha: 0.1)
                         : Colors.blue.shade50,
                     child: Icon(
                       task.status == 'completed' ? Icons.check : Icons.task,
-                      color: task.status == 'completed' ? AppColors.success : Colors.blue,
+                      color: task.status == 'completed'
+                          ? AppColors.success
+                          : Colors.blue,
                       size: 20,
                     ),
                   ),
                   activeColor: AppColors.success,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                     side: BorderSide(color: Colors.grey.shade200),
