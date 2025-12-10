@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart' as material;
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' as drift;
@@ -9,6 +11,7 @@ import '../../../core/constants/yemen_locations.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/providers/clients_provider.dart';
 import '../../../core/providers/database_provider.dart';
+import '../../clients/presentation/client_employee_form_dialog.dart';
 
 class CustomerFormScreen extends ConsumerStatefulWidget {
   final String clientType;
@@ -703,25 +706,59 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
         return;
       }
 
-      // Get current position
-      Position position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-        ),
-      );
+      // 1. Try to get last known position first (fastest)
+      Position? position = await Geolocator.getLastKnownPosition();
 
-      setState(() {
-        _gpsLocation = '${position.latitude},${position.longitude}';
-        _isLoadingLocation = false;
-      });
+      // 2. If no last known position, request current position with timeout
+      if (position == null) {
+        try {
+          position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 10), // 10 seconds timeout
+            ),
+          );
+        } on TimeoutException catch (_) {
+          // 3. Fallback to lower accuracy if high accuracy times out
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('جاري المحاولة بدقة أقل...'),
+                duration: Duration(seconds: 1),
+              ),
+            );
+          }
+          try {
+            position = await Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.medium,
+                timeLimit: Duration(seconds: 10),
+              ),
+            );
+          } catch (e) {
+            // If even medium accuracy fails, position remains null
+          }
+        } catch (e) {
+          // Handle other errors from getCurrentPosition
+        }
+      }
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('تم تحديد الموقع بنجاح'),
-            backgroundColor: AppColors.success,
-          ),
-        );
+      if (position != null) {
+        setState(() {
+          _gpsLocation = '${position!.latitude},${position!.longitude}';
+          _isLoadingLocation = false;
+        });
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('تم تحديد الموقع بنجاح'),
+              backgroundColor: AppColors.success,
+            ),
+          );
+        }
+      } else {
+        throw Exception('تعذر تحديد الموقع');
       }
     } catch (e) {
       setState(() => _isLoadingLocation = false);
@@ -1043,6 +1080,66 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                   final controller = ref.read(
                     clientControllerProvider.notifier,
                   );
+
+                  // Check for duplicate name if adding new client
+                  if (widget.clientId == null) {
+                    final existingClients = await ref.read(
+                      clientsProvider.future,
+                    );
+
+                    try {
+                      final duplicates = existingClients.where(
+                        (c) => c.name == _nameController.text,
+                      );
+
+                      if (duplicates.isNotEmpty) {
+                        final duplicate = duplicates.first;
+                        if (mounted) {
+                          final shouldAddEmployee = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('تنبيه'),
+                              content: const Text(
+                                'هذا العميل مسجل مسبقًا، هل ترغب بإضافة فرع للعميل او موظف يعمل لدى هذا العميل؟',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, false),
+                                  child: const Text('إلغاء'),
+                                ),
+                                ElevatedButton(
+                                  onPressed: () => Navigator.pop(context, true),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.jabaliBlue,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  child: const Text('نعم، أضف موظف'),
+                                ),
+                              ],
+                            ),
+                          );
+
+                          if (shouldAddEmployee == true) {
+                            if (mounted) {
+                              Navigator.pop(context); // Close form
+                              showDialog(
+                                context: context,
+                                builder: (_) => ClientEmployeeFormDialog(
+                                  clientId: duplicate.id,
+                                ),
+                              );
+                            }
+                            return;
+                          } else {
+                            return; // Cancel save
+                          }
+                        }
+                      }
+                    } catch (e) {
+                      // No duplicate found, proceed
+                    }
+                  }
 
                   // Create client companion
                   final client = ClientsCompanion(

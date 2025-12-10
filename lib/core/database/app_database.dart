@@ -19,13 +19,14 @@ part 'app_database.g.dart';
     Branches,
     Cities,
     Classifications,
+    SubTasks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 3; // Incremented version
+  int get schemaVersion => 4; // Incremented version
 
   // --- Clients Operations ---
   Future<List<Client>> getAllClients() => select(clients).get();
@@ -85,11 +86,30 @@ class AppDatabase extends _$AppDatabase {
   Future<int> deleteTask(String id) =>
       (delete(tasks)..where((t) => t.id.equals(id))).go();
 
+  // --- SubTasks Operations ---
+  Future<List<SubTask>> getSubTasks(String taskId) =>
+      (select(subTasks)..where((s) => s.taskId.equals(taskId))).get();
+
+  Future<int> insertSubTask(SubTasksCompanion subTask) =>
+      into(subTasks).insert(subTask);
+
+  Future<bool> updateSubTask(SubTask subTask) =>
+      update(subTasks).replace(subTask);
+
+  Future<int> deleteSubTask(int id) =>
+      (delete(subTasks)..where((s) => s.id.equals(id))).go();
+
   // --- Campaigns Operations ---
   Future<List<Campaign>> getAllCampaigns() => select(campaigns).get();
 
   Future<int> insertCampaign(CampaignsCompanion campaign) =>
       into(campaigns).insert(campaign);
+
+  Future<bool> updateCampaign(Campaign campaign) =>
+      update(campaigns).replace(campaign);
+
+  Future<int> deleteCampaign(int id) =>
+      (delete(campaigns)..where((c) => c.id.equals(id))).go();
 
   // --- Sync Queue Operations ---
   Future<List<SyncQueueData>> getPendingSyncItems() =>

@@ -109,6 +109,15 @@ class FieldReports extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+// SubTasks Table (Checklist items)
+class SubTasks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get taskId => text().references(Tasks, #id)();
+  TextColumn get title => text()();
+  BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 // --- Inventory Tables ---
 
 // Ad Assets Table (Matches MySQL 'ad_assets')
@@ -148,6 +157,7 @@ class ClientEmployees extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get remoteId => integer().nullable()();
   IntColumn get clientId => integer()(); // Foreign key to Clients
+  IntColumn get previousClientId => integer().nullable()(); // History
   TextColumn get name => text()();
   TextColumn get phone => text().nullable()();
   TextColumn get role => text().nullable()(); // Manager, Accountant, etc.

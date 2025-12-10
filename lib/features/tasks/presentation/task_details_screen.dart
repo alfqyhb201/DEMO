@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:intl/intl.dart';
+import 'package:drift/drift.dart' as drift;
 import '../../../core/constants/app_colors.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/providers/tasks_provider.dart';
@@ -50,6 +53,8 @@ class TaskDetailsScreen extends ConsumerWidget {
           _buildHeader(task),
           const SizedBox(height: 24),
           _buildInfoSection(context, ref, task, dateFormat),
+          const SizedBox(height: 24),
+          _buildChecklistSection(context, ref, task),
           const SizedBox(height: 24),
           _buildProgressSection(ref, task),
           const SizedBox(height: 24),
@@ -147,13 +152,21 @@ class TaskDetailsScreen extends ConsumerWidget {
           ),
           if (task.description != null && task.description!.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(
+            HtmlWidget(
               task.description!,
-              style: const TextStyle(
+              textStyle: const TextStyle(
                 fontSize: 14,
                 color: AppColors.textSecondary,
                 height: 1.5,
               ),
+              onTapUrl: (url) async {
+                final uri = Uri.parse(url);
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri);
+                  return true;
+                }
+                return false;
+              },
             ),
           ],
         ],
@@ -257,6 +270,87 @@ class TaskDetailsScreen extends ConsumerWidget {
     );
   }
 
+  Widget _buildChecklistSection(
+    BuildContext context,
+    WidgetRef ref,
+    Task task,
+  ) {
+    final subTasksAsync = ref.watch(subTasksProvider(task.id));
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'قائمة المهام الفرعية',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+              IconButton(
+                icon: const Icon(Icons.add_circle, color: AppColors.jabaliBlue),
+                onPressed: () => _showAddSubTaskDialog(context, ref, task.id),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          subTasksAsync.when(
+            data: (subTasks) {
+              if (subTasks.isEmpty) {
+                return const Text(
+                  'لا توجد مهام فرعية',
+                  style: TextStyle(color: Colors.grey),
+                );
+              }
+              return Column(
+                children: subTasks.map((subTask) {
+                  return CheckboxListTile(
+                    title: Text(
+                      subTask.title,
+                      style: TextStyle(
+                        decoration: subTask.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                        color: subTask.isCompleted ? Colors.grey : Colors.black,
+                      ),
+                    ),
+                    value: subTask.isCompleted,
+                    onChanged: (value) {
+                      ref.read(tasksControllerProvider).toggleSubTask(subTask);
+                    },
+                    secondary: IconButton(
+                      icon: const Icon(
+                        Icons.delete,
+                        size: 20,
+                        color: Colors.grey,
+                      ),
+                      onPressed: () {
+                        ref
+                            .read(tasksControllerProvider)
+                            .deleteSubTask(subTask.id, task.id);
+                      },
+                    ),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: AppColors.jabaliBlue,
+                  );
+                }).toList(),
+              );
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, _) => Text('Error: $err'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildProgressSection(WidgetRef ref, Task task) {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -285,38 +379,15 @@ class TaskDetailsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          SliderTheme(
-            data: SliderTheme.of(ref.context).copyWith(
-              activeTrackColor: AppColors.jabaliBlue,
-              inactiveTrackColor: Colors.grey.shade200,
-              thumbColor: AppColors.jabaliBlue,
-              overlayColor: AppColors.jabaliBlue.withValues(alpha: 0.2),
-              trackHeight: 8,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
-            ),
-            child: Slider(
-              value: task.progressPercentage.toDouble(),
-              min: 0,
-              max: 100,
-              onChanged: (value) {
-                ref
-                    .read(tasksControllerProvider)
-                    .updateTaskProgress(task, value.toInt());
-                if (value == 100.0 && task.status != 'completed') {
-                  ref
-                      .read(tasksControllerProvider)
-                      .updateTaskStatus(task, 'completed');
-                } else if (value < 100.0 && task.status == 'completed') {
-                  ref
-                      .read(tasksControllerProvider)
-                      .updateTaskStatus(task, 'in_progress');
-                } else if (value > 0 && task.status == 'todo') {
-                  // Changed pending to todo
-                  ref
-                      .read(tasksControllerProvider)
-                      .updateTaskStatus(task, 'in_progress');
-                }
-              },
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: task.progressPercentage / 100,
+              minHeight: 10,
+              backgroundColor: Colors.grey.shade200,
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.jabaliBlue,
+              ),
             ),
           ),
         ],
@@ -385,6 +456,47 @@ class TaskDetailsScreen extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+
+  void _showAddSubTaskDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String taskId,
+  ) {
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('إضافة مهمة فرعية'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(hintText: 'عنوان المهمة الفرعية'),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (controller.text.isNotEmpty) {
+                ref
+                    .read(tasksControllerProvider)
+                    .addSubTask(
+                      SubTasksCompanion(
+                        taskId: drift.Value(taskId),
+                        title: drift.Value(controller.text),
+                      ),
+                    );
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('إضافة'),
+          ),
+        ],
+      ),
     );
   }
 

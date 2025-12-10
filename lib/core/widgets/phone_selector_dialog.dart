@@ -50,8 +50,14 @@ class PhoneSelectorDialog extends StatelessWidget {
           onTap: () async {
             Navigator.pop(context);
             final url = Uri.parse('tel:+967$phone');
-            if (await canLaunchUrl(url)) {
-              await launchUrl(url);
+            try {
+              if (!await launchUrl(url)) {
+                // Try to launch anyway if canLaunchUrl failed but launchUrl might work
+                // or just log failure
+                debugPrint('Could not launch $url');
+              }
+            } catch (e) {
+              debugPrint('Error launching $url: $e');
             }
           },
           child: Padding(
@@ -70,10 +76,17 @@ class PhoneSelectorDialog extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '+967 $phone',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-                const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: Colors.grey,
+                ),
               ],
             ),
           ),
@@ -84,13 +97,15 @@ class PhoneSelectorDialog extends StatelessWidget {
 
   static void show(BuildContext context, List<String> phoneNumbers) {
     if (phoneNumbers.isEmpty) return;
-    
+
     if (phoneNumbers.length == 1) {
       // Direct call if only one number
       final url = Uri.parse('tel:+967${phoneNumbers.first}');
-      canLaunchUrl(url).then((can) {
-        if (can) launchUrl(url);
-      });
+      try {
+        launchUrl(url);
+      } catch (e) {
+        debugPrint('Error launching $url: $e');
+      }
     } else {
       // Show dialog if multiple numbers
       showDialog(

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:drift/drift.dart' hide Column;
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/providers/tasks_provider.dart';
 import '../../../core/providers/clients_provider.dart';
-// import '../../core/providers/campaigns_provider.dart';
+import '../../../core/services/auth_service.dart';
+import 'campaigns_list.dart';
 
 class TasksScreen extends ConsumerStatefulWidget {
   const TasksScreen({super.key});
@@ -24,7 +26,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(() {
+      setState(() {}); // Rebuild to update FAB
+    });
   }
 
   @override
@@ -35,6 +40,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider);
+    final isManager = user?['role'] == 'manager' || user?['role'] == 'admin';
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
@@ -71,7 +79,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
                       ),
                       const Expanded(
                         child: Text(
-                          'إدارة المهام',
+                          'إدارة المهام والحملات',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
@@ -95,88 +103,57 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _buildTabItem('الكل', 0),
-                    _buildTabItem('قيد التنفيذ', 1),
-                    _buildTabItem('مكتملة', 2),
-                    _buildTabItem('مؤجلة', 3),
+                    _buildTabItem('المهام', 0),
+                    _buildTabItem('الحملات', 1),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 32),
-
-              // Search Bar (Floating)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: TextField(
-                    onChanged: (value) => setState(() => _searchQuery = value),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                    decoration: InputDecoration(
-                      hintText: 'بحث في المهام...',
-                      hintStyle: TextStyle(color: Theme.of(context).hintColor),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: Theme.of(context).hintColor,
-                      ),
-                      suffixIcon: _searchQuery.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear, color: Colors.grey),
-                              onPressed: () =>
-                                  setState(() => _searchQuery = ''),
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
 
               // Content
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
-                  children: [
-                    _buildTasksList(null), // All
-                    _buildTasksList('in_progress'),
-                    _buildTasksList('completed'),
-                    _buildTasksList(
-                      'deferred',
-                    ), // Assuming 'deferred' or 'pending'
-                  ],
+                  children: [_buildTasksTab(), const CampaignsList()],
                 ),
               ),
             ],
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: _buildFab(isManager),
+    );
+  }
+
+  Widget _buildFab(bool isManager) {
+    // If on Tasks tab (index 0), show Add Task
+    if (_tabController.index == 0) {
+      return FloatingActionButton.extended(
         onPressed: () => context.push('/create-task'),
         label: const Text('مهمة جديدة'),
         icon: const Icon(Icons.add_task),
         backgroundColor: AppColors.jabaliBlue,
         foregroundColor: Colors.white,
-      ),
-    );
+      );
+    }
+    // If on Campaigns tab (index 1), show Add Campaign ONLY if manager
+    else {
+      if (isManager) {
+        return FloatingActionButton.extended(
+          onPressed: () {
+            // Navigate to create campaign
+            _showAddCampaignDialog(context, ref);
+          },
+          label: const Text('حملة جديدة'),
+          icon: const Icon(Icons.campaign),
+          backgroundColor: AppColors.jabaliGold,
+          foregroundColor: Colors.black,
+        );
+      } else {
+        return const SizedBox(); // Hide FAB for non-managers
+      }
+    }
   }
 
   Widget _buildTabItem(String title, int index) {
@@ -189,8 +166,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.jabaliGold : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? AppColors.background : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
           border: isSelected ? null : Border.all(color: Colors.white30),
         ),
         child: Text(
@@ -204,8 +181,113 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
     );
   }
 
+  Widget _buildTasksTab() {
+    return Column(
+      children: [
+        // Search Bar (Floating)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: TextField(
+              onChanged: (value) => setState(() => _searchQuery = value),
+              style: Theme.of(context).textTheme.bodyMedium,
+              decoration: InputDecoration(
+                hintText: 'بحث في المهام...',
+                hintStyle: TextStyle(color: Theme.of(context).hintColor),
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: Theme.of(context).hintColor,
+                ),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, color: Colors.grey),
+                        onPressed: () => setState(() => _searchQuery = ''),
+                      )
+                    : null,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        // Filter Chips (Replacing old tabs)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              _buildFilterChip('الكل', null),
+              const SizedBox(width: 8),
+              _buildFilterChip('قيد التنفيذ', 'in_progress'),
+              const SizedBox(width: 8),
+              _buildFilterChip('مكتملة', 'completed'),
+              const SizedBox(width: 8),
+              _buildFilterChip('مؤجلة', 'deferred'),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        Expanded(child: _buildTasksList(_selectedStatus)),
+      ],
+    );
+  }
+
+  String? _selectedStatus;
+
+  Widget _buildFilterChip(String label, String? status) {
+    final isSelected = _selectedStatus == status;
+    return FilterChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (selected) {
+        setState(() {
+          _selectedStatus = status;
+        });
+      },
+      backgroundColor: Theme.of(context).cardColor,
+      selectedColor: AppColors.jabaliBlue,
+      checkmarkColor: Colors.white,
+      labelStyle: TextStyle(
+        color: isSelected
+            ? Colors.white
+            : Theme.of(context).textTheme.bodyMedium?.color,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        fontSize: 12,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isSelected ? AppColors.jabaliBlue : Colors.transparent,
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+    );
+  }
+
   Widget _buildTasksList(String? status) {
-    final tasksAsync = ref.watch(allTasksProvider);
+    // Use myTasksProvider to filter tasks by current user
+    final tasksAsync = ref.watch(myTasksProvider);
 
     return tasksAsync.when(
       data: (tasks) {
@@ -403,5 +485,75 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
 
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
+  }
+
+  void _showAddCampaignDialog(BuildContext context, WidgetRef ref) {
+    final titleController = TextEditingController();
+    final descriptionController = TextEditingController();
+    final typeController = TextEditingController();
+    final budgetController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('إضافة حملة جديدة'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: titleController,
+                decoration: const InputDecoration(labelText: 'عنوان الحملة'),
+              ),
+              TextField(
+                controller: descriptionController,
+                decoration: const InputDecoration(labelText: 'الوصف'),
+              ),
+              TextField(
+                controller: typeController,
+                decoration: const InputDecoration(
+                  labelText: 'النوع (email, sms, etc.)',
+                ),
+              ),
+              TextField(
+                controller: budgetController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'الميزانية'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () async {
+              if (titleController.text.isNotEmpty) {
+                final campaign = CampaignsCompanion(
+                  title: Value(titleController.text),
+                  description: Value(descriptionController.text),
+                  campaignType: Value(
+                    typeController.text.isEmpty
+                        ? 'general'
+                        : typeController.text,
+                  ),
+                  budget: Value(double.tryParse(budgetController.text) ?? 0.0),
+                  startDate: Value(DateTime.now()),
+                  endDate: Value(DateTime.now().add(const Duration(days: 30))),
+                  status: const Value('active'),
+                );
+                await ref
+                    .read(campaignsControllerProvider)
+                    .addCampaign(campaign);
+                if (context.mounted) Navigator.pop(context);
+              }
+            },
+            child: const Text('إضافة'),
+          ),
+        ],
+      ),
+    );
   }
 }

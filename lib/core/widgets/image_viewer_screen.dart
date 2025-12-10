@@ -1,4 +1,5 @@
 ﻿import 'dart:io';
+import '../constants/api_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
@@ -44,13 +45,17 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
             scrollPhysics: const BouncingScrollPhysics(),
             builder: (BuildContext context, int index) {
               return PhotoViewGalleryPageOptions(
-                imageProvider: FileImage(File(widget.imagePaths[index])),
+                imageProvider: _getImageProvider(widget.imagePaths[index]),
                 initialScale: PhotoViewComputedScale.contained,
                 minScale: PhotoViewComputedScale.contained,
                 maxScale: PhotoViewComputedScale.covered * 2,
                 errorBuilder: (context, error, stackTrace) {
                   return const Center(
-                    child: Icon(Icons.broken_image, size: 80, color: Colors.white54),
+                    child: Icon(
+                      Icons.broken_image,
+                      size: 80,
+                      color: Colors.white54,
+                    ),
                   );
                 },
               );
@@ -76,18 +81,29 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.close, color: Colors.white, size: 30),
+                        icon: const Icon(
+                          Icons.close,
+                          color: Colors.white,
+                          size: 30,
+                        ),
                         onPressed: () => Navigator.pop(context),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black54,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           '${_currentIndex + 1} / ${widget.imagePaths.length}',
-                          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -99,5 +115,15 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
         ],
       ),
     );
+  }
+
+  ImageProvider _getImageProvider(String path) {
+    if (path.startsWith('http')) {
+      return NetworkImage(path);
+    } else if (File(path).existsSync()) {
+      return FileImage(File(path));
+    } else {
+      return NetworkImage('${ApiConstants.storageUrl}/$path');
+    }
   }
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import '../database/app_database.dart';
 import '../providers/database_provider.dart';
+import '../constants/api_constants.dart';
 import 'auth_service.dart';
 
 final syncServiceProvider = Provider<SyncService>((ref) {
@@ -18,8 +19,8 @@ final syncServiceProvider = Provider<SyncService>((ref) {
 class SyncService {
   final AppDatabase _db;
   final AuthService _authService;
-  // Use 10.0.2.2 for Android emulator to access localhost
-  static const String _baseUrl = 'http://10.0.2.2:8000/api';
+
+  static const String _baseUrl = ApiConstants.baseUrl;
 
   Timer? _timer;
   bool _isSyncing = false;
@@ -91,6 +92,9 @@ class SyncService {
   }
 
   Future<bool> _processSyncItem(SyncQueueData item) async {
+    print(
+      'Processing sync item: ${item.entity} - ${item.operation} (ID: ${item.id})',
+    );
     final token = await _authService.getToken();
     if (token == null) {
       print('Sync skipped: No auth token');
@@ -120,23 +124,50 @@ class SyncService {
         );
         if (response.statusCode >= 200 && response.statusCode < 300) {
           // Success! Parse ID and update local record
+          print('Insert success: ${response.body}');
           try {
             final responseData = jsonDecode(response.body);
-            final remoteId =
-                responseData['data']['id']; // Adjusted for standard API response
+            // Try multiple paths for ID
+            var remoteId = responseData['data']?['id'];
+            if (remoteId == null && responseData['data'] is Map) {
+              // Check if it's nested under entity name (e.g. data['client']['id'])
+              final entityData =
+                  responseData['data'][item.entity.substring(
+                    0,
+                    item.entity.length - 1,
+                  )]; // client from clients
+              if (entityData != null && entityData is Map) {
+                remoteId = entityData['id'];
+              }
+            }
+            if (remoteId == null) {
+              remoteId = responseData['id']; // Check root
+            }
             final payloadMap = jsonDecode(item.payload ?? '{}');
             final localId = payloadMap['id'];
 
             if (remoteId != null && localId != null) {
               await _updateLocalRemoteId(item.entity, localId, remoteId);
+              // Update local paths with server paths (from payloadMap)
+              await _updateLocalPaths(item.entity, localId, payloadMap);
+            } else {
+              print(
+                'Insert warning: remoteId ($remoteId) or localId ($localId) is null',
+              );
             }
           } catch (e) {
             print('Error updating remote ID: $e');
           }
+        } else {
+          print('Insert failed: ${response.statusCode} - ${response.body}');
         }
         break;
       case 'update':
-        final payloadMap = jsonDecode(item.payload ?? '{}');
+        // Handle file uploads for update as well
+        var payloadMap = jsonDecode(item.payload ?? '{}');
+        payloadMap = await _handleFileUploads(payloadMap);
+        final processedPayload = jsonEncode(payloadMap);
+
         final localId = payloadMap['id'];
 
         // We need the remote ID for the URL
@@ -153,8 +184,13 @@ class SyncService {
         response = await http.put(
           updateUrl,
           headers: headers,
-          body: item.payload,
+          body: processedPayload,
         );
+
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          // Update local paths with server paths
+          await _updateLocalPaths(item.entity, localId, payloadMap);
+        }
         break;
       case 'delete':
         final payloadMap = jsonDecode(item.payload ?? '{}');
@@ -262,13 +298,15 @@ class SyncService {
     await pullCities();
     await pullClassifications();
     await pullClientEmployees();
+    await pullTasks();
+    await pullCampaigns();
     await syncPendingItems();
   }
 
   // Pull clients from server
   Future<void> pullClients() async {
     await _pullEntity('clients', (item) async {
-      final remoteId = item['id'];
+      final remoteId = int.tryParse(item['id'].toString());
       if (remoteId == null) return;
 
       final existing = await (_db.select(
@@ -278,11 +316,7 @@ class SyncService {
       final companion = ClientsCompanion(
         remoteId: drift.Value(remoteId),
         name: drift.Value(item['name'] ?? ''),
-        phone: drift.Value(
-          item['phone'] is List
-              ? item['phone']
-              : (item['phone'] != null ? [item['phone']] : null),
-        ),
+        phone: drift.Value(_parsePhone(item['phone'])),
         email: drift.Value(item['email']),
         category: drift.Value(item['category']),
         province: drift.Value(item['province']),
@@ -305,9 +339,97 @@ class SyncService {
     });
   }
 
+  Future<void> pullTasks() async {
+    await _pullEntity('tasks', (item) async {
+      final id = item['id']?.toString(); // UUID should be string
+      if (id == null) return;
+
+      final existing = await (_db.select(
+        _db.tasks,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+
+      final companion = TasksCompanion(
+        id: drift.Value(id),
+        title: drift.Value(item['title'] ?? ''),
+        description: drift.Value(item['description']),
+        status: drift.Value(item['status'] ?? 'todo'),
+        priority: drift.Value(item['priority'] ?? 'medium'),
+        startAt: drift.Value(
+          item['start_at'] != null ? DateTime.parse(item['start_at']) : null,
+        ),
+        dueAt: drift.Value(
+          item['due_at'] != null ? DateTime.parse(item['due_at']) : null,
+        ),
+        location: drift.Value(item['location']),
+        progressPercentage: drift.Value(
+          int.tryParse(item['progress_percentage']?.toString() ?? '0') ?? 0,
+        ),
+        campaignId: drift.Value(
+          int.tryParse(item['campaign_id']?.toString() ?? ''),
+        ),
+        clientId: drift.Value(
+          int.tryParse(item['client_id']?.toString() ?? ''),
+        ),
+        assigneeId: drift.Value(
+          int.tryParse(item['assignee_id']?.toString() ?? ''),
+        ),
+        syncStatus: const drift.Value('synced'),
+      );
+
+      if (existing != null) {
+        await (_db.update(
+          _db.tasks,
+        )..where((t) => t.id.equals(id))).write(companion);
+      } else {
+        await _db.into(_db.tasks).insert(companion);
+      }
+    });
+  }
+
+  Future<void> pullCampaigns() async {
+    await _pullEntity('campaigns', (item) async {
+      final id = int.tryParse(item['id'].toString());
+      if (id == null) return;
+
+      final existing = await (_db.select(
+        _db.campaigns,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+
+      final companion = CampaignsCompanion(
+        id: drift.Value(id),
+        title: drift.Value(item['title'] ?? ''),
+        description: drift.Value(item['description']),
+        campaignType: drift.Value(item['campaign_type'] ?? 'general'),
+        status: drift.Value(item['status'] ?? 'draft'),
+        startDate: drift.Value(
+          item['start_date'] != null
+              ? DateTime.parse(item['start_date'])
+              : null,
+        ),
+        endDate: drift.Value(
+          item['end_date'] != null ? DateTime.parse(item['end_date']) : null,
+        ),
+        objective: drift.Value(item['objective']),
+        budget: drift.Value(
+          item['budget'] != null
+              ? double.tryParse(item['budget'].toString()) ?? 0.0
+              : 0.0,
+        ),
+      );
+
+      if (existing != null) {
+        await (_db.update(
+          _db.campaigns,
+        )..where((t) => t.id.equals(id))).write(companion);
+      } else {
+        await _db.into(_db.campaigns).insert(companion);
+      }
+    });
+  }
+
   Future<void> pullBranches() async {
     await _pullEntity('branches', (item) async {
-      final remoteId = item['id'];
+      final remoteId = int.tryParse(item['id'].toString());
       if (remoteId == null) return;
 
       final existing = await (_db.select(
@@ -334,7 +456,7 @@ class SyncService {
 
   Future<void> pullCities() async {
     await _pullEntity('cities', (item) async {
-      final remoteId = item['id'];
+      final remoteId = int.tryParse(item['id'].toString());
       if (remoteId == null) return;
 
       final existing = await (_db.select(
@@ -359,7 +481,7 @@ class SyncService {
 
   Future<void> pullClassifications() async {
     await _pullEntity('classifications', (item) async {
-      final remoteId = item['id'];
+      final remoteId = int.tryParse(item['id'].toString());
       if (remoteId == null) return;
 
       final existing = await (_db.select(
@@ -384,7 +506,7 @@ class SyncService {
 
   Future<void> pullClientEmployees() async {
     await _pullEntity('client_employees', (item) async {
-      final remoteId = item['id'];
+      final remoteId = int.tryParse(item['id'].toString());
       if (remoteId == null) return;
 
       final existing = await (_db.select(
@@ -394,10 +516,14 @@ class SyncService {
       final companion = ClientEmployeesCompanion(
         remoteId: drift.Value(remoteId),
         clientId: drift.Value(
-          item['client_id'] ?? 0,
+          int.tryParse(item['client_id']?.toString() ?? '0') ?? 0,
         ), // Ensure client_id is handled
         name: drift.Value(item['name'] ?? ''),
-        phone: drift.Value(item['phone']),
+        phone: drift.Value(
+          item['phone'] is List
+              ? (item['phone'] as List).join(', ')
+              : item['phone']?.toString(),
+        ),
         role: drift.Value(item['role']),
         isDecisionMaker: drift.Value(
           item['is_decision_maker'] == 1 || item['is_decision_maker'] == true,
@@ -449,6 +575,15 @@ class SyncService {
         print('Pull $entity successful: ${data.length} items synced.');
       } else {
         print('Pull $entity failed: ${response.statusCode}');
+        print('Response length: ${response.body.length}');
+        if (response.body.length > 100) {
+          print('Response start: ${response.body.substring(0, 100)}');
+          print(
+            'Response end: ${response.body.substring(response.body.length - 100)}',
+          );
+        } else {
+          print('Response body: ${response.body}');
+        }
       }
     } catch (e) {
       print('Pull $entity error: $e');
@@ -514,6 +649,7 @@ class SyncService {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
+        print('Upload successful: ${data['path']}');
         return data['path']; // Server returns relative path
       } else {
         print('Upload failed: ${response.statusCode} - ${response.body}');
@@ -523,5 +659,57 @@ class SyncService {
       print('Upload error: $e');
       return null;
     }
+  }
+
+  Future<void> _updateLocalPaths(
+    String entity,
+    int localId,
+    Map<String, dynamic> payload,
+  ) async {
+    if (entity != 'clients') return; // Only clients have images for now
+
+    final companion = ClientsCompanion(
+      profileImage: payload.containsKey('profile_image')
+          ? drift.Value(payload['profile_image'])
+          : const drift.Value.absent(),
+      images: payload.containsKey('images')
+          ? drift.Value((payload['images'] as List).cast<String>())
+          : const drift.Value.absent(),
+    );
+
+    await (_db.update(
+      _db.clients,
+    )..where((t) => t.id.equals(localId))).write(companion);
+  }
+
+  List<String>? _parsePhone(dynamic rawPhone) {
+    if (rawPhone == null) return null;
+
+    if (rawPhone is List) {
+      return rawPhone.map((e) => e.toString()).toList();
+    }
+
+    if (rawPhone is String) {
+      String p = rawPhone.trim();
+
+      // Attempt to decode JSON recursively
+      if (p.startsWith('[') || p.startsWith('"')) {
+        try {
+          final decoded = jsonDecode(p);
+          return _parsePhone(decoded);
+        } catch (_) {
+          // Decoding failed, treat as raw string
+        }
+      }
+
+      // Clean up artifacts like `["` or `"]` or `\`
+      // Remove backslashes, brackets, quotes
+      p = p.replaceAll(RegExp(r'[\\\[\]"]'), '');
+
+      if (p.isEmpty) return [];
+      return [p];
+    }
+
+    return [rawPhone.toString()];
   }
 }

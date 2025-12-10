@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/drift.dart';
 import '../database/app_database.dart';
 import '../services/sync_service.dart';
 import 'database_provider.dart';
@@ -156,3 +157,102 @@ class ClientController extends Notifier<AsyncValue<void>> {
 
 final clientControllerProvider =
     NotifierProvider<ClientController, AsyncValue<void>>(ClientController.new);
+
+// --- Client Employees Providers ---
+
+final clientEmployeesProvider =
+    StreamProvider.family<List<ClientEmployee>, int>((ref, clientId) {
+      final db = ref.watch(appDatabaseProvider);
+      return (db.select(
+        db.clientEmployees,
+      )..where((e) => e.clientId.equals(clientId))).watch();
+    });
+
+class EmployeeWithClient {
+  final ClientEmployee employee;
+  final Client? client;
+  final Client? previousClient;
+
+  EmployeeWithClient({
+    required this.employee,
+    this.client,
+    this.previousClient,
+  });
+}
+
+final allEmployeesProvider = StreamProvider<List<EmployeeWithClient>>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return db.select(db.clientEmployees).watch().asyncMap((employees) async {
+    final clients = await db.select(db.clients).get();
+    return employees.map((employee) {
+      final client = clients.cast<Client?>().firstWhere(
+        (c) => c?.id == employee.clientId,
+        orElse: () => null,
+      );
+      final previousClient = clients.cast<Client?>().firstWhere(
+        (c) => c?.id == employee.previousClientId,
+        orElse: () => null,
+      );
+      return EmployeeWithClient(
+        employee: employee,
+        client: client,
+        previousClient: previousClient,
+      );
+    }).toList();
+  });
+});
+
+class ClientEmployeesController extends Notifier<AsyncValue<void>> {
+  late final AppDatabase _db;
+
+  @override
+  AsyncValue<void> build() {
+    _db = ref.watch(appDatabaseProvider);
+    return const AsyncValue.data(null);
+  }
+
+  Future<void> addEmployee(ClientEmployeesCompanion employee) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      await _db.insertClientEmployee(employee);
+    });
+  }
+
+  Future<void> updateEmployee(ClientEmployeesCompanion employee) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      // Fetch existing to check for client change
+      final existing = await (_db.select(
+        _db.clientEmployees,
+      )..where((e) => e.id.equals(employee.id.value))).getSingle();
+
+      var finalEmployee = employee;
+
+      if (employee.clientId.present &&
+          employee.clientId.value != existing.clientId) {
+        // Client changed, update previousClientId
+        finalEmployee = employee.copyWith(
+          previousClientId: Value(existing.clientId),
+        );
+      }
+
+      await (_db.update(
+        _db.clientEmployees,
+      )..where((e) => e.id.equals(employee.id.value))).write(finalEmployee);
+    });
+  }
+
+  Future<void> deleteEmployee(int id) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      await (_db.delete(
+        _db.clientEmployees,
+      )..where((e) => e.id.equals(id))).go();
+    });
+  }
+}
+
+final clientEmployeesControllerProvider =
+    NotifierProvider<ClientEmployeesController, AsyncValue<void>>(
+      ClientEmployeesController.new,
+    );

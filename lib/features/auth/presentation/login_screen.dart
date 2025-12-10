@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/sync_service.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -44,9 +45,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           // Update current user provider
           ref.read(currentUserProvider.notifier).setUser(result['data']);
 
+          // Trigger initial sync
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('جاري مزامنة البيانات...'),
+                duration: Duration(seconds: 2),
+              ),
+            );
+          }
+          await ref.read(syncServiceProvider).syncAll();
+
           // Navigate based on roles (simplified for now)
           // You can add more complex logic here based on 'roles' in result['data']
-          context.go('/home');
+          if (mounted) {
+            context.go('/home');
+          }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
