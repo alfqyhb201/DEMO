@@ -10,13 +10,13 @@ class ClientController extends Controller
 {
     public function index()
     {
-        $user = auth()->user();
+        // $user = auth()->user();
 
         // If user is admin (you might want to check role here), return all
         // For now, let's assume if they have a specific permission or role they see all
         // But based on request "clients associated with the employee", we filter:
 
-        return Client::where('created_by', $user->id)->get();
+        return Client::all();
     }
 
     public function store(Request $request)
@@ -38,6 +38,8 @@ class ClientController extends Controller
             'type' => 'nullable|string',
             'status' => 'nullable|string',
             'classification_id' => 'nullable|integer',
+            'images' => 'nullable', // Can be array or string
+            'profile_image' => 'nullable|string',
         ]);
 
         // Handle phone if it comes as array from Flutter
@@ -45,7 +47,7 @@ class ClientController extends Controller
             $validated['phone'] = json_encode($validated['phone']);
         }
 
-        $validated['created_by'] = auth()->id();
+        $validated['created_by'] = $request->user()->id;
         $client = Client::create($validated);
 
         return response()->json($client, 201);
@@ -75,6 +77,8 @@ class ClientController extends Controller
             'type' => 'nullable|string',
             'status' => 'nullable|string',
             'classification_id' => 'nullable|integer',
+            'images' => 'sometimes|nullable',
+            'profile_image' => 'sometimes|nullable|string',
         ]);
 
         if (isset($validated['phone']) && is_array($validated['phone'])) {

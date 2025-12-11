@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:convert';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/drift.dart'; // For OrderingTerm
@@ -114,7 +115,7 @@ class SyncService {
       case 'insert':
         // Handle file uploads before sending payload
         var payloadMap = jsonDecode(item.payload ?? '{}');
-        payloadMap = await _handleFileUploads(payloadMap);
+        payloadMap = await _handleFileUploads(payloadMap, item.entity);
         final processedPayload = jsonEncode(payloadMap);
 
         response = await http.post(
@@ -165,7 +166,7 @@ class SyncService {
       case 'update':
         // Handle file uploads for update as well
         var payloadMap = jsonDecode(item.payload ?? '{}');
-        payloadMap = await _handleFileUploads(payloadMap);
+        payloadMap = await _handleFileUploads(payloadMap, item.entity);
         final processedPayload = jsonEncode(payloadMap);
 
         final localId = payloadMap['id'];
@@ -300,6 +301,7 @@ class SyncService {
     await pullClientEmployees();
     await pullTasks();
     await pullCampaigns();
+    await pullFieldReports();
     await syncPendingItems();
   }
 
@@ -327,6 +329,14 @@ class SyncService {
         isAgent: drift.Value(item['is_agent'] == 1 || item['is_agent'] == true),
         loyaltyLevel: drift.Value(item['loyalty_level']),
         notes: drift.Value(item['notes']),
+        profileImage: drift.Value(item['profile_image']),
+        images: drift.Value(
+          item['images'] is List
+              ? (item['images'] as List).cast<String>()
+              : (item['images'] != null
+                    ? List<String>.from(jsonDecode(item['images']))
+                    : []),
+        ),
       );
 
       if (existing != null) {
@@ -335,6 +345,43 @@ class SyncService {
         )..where((t) => t.remoteId.equals(remoteId))).write(companion);
       } else {
         await _db.into(_db.clients).insert(companion);
+      }
+    });
+  }
+
+  Future<void> pullFieldReports() async {
+    await _pullEntity('field_reports', (item) async {
+      final id = item['id']?.toString();
+      if (id == null) return;
+
+      final existing = await (_db.select(
+        _db.fieldReports,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+
+      final companion = FieldReportsCompanion(
+        id: drift.Value(id),
+        notes: drift.Value(item['notes']),
+        location: drift.Value(item['location']),
+        taskId: drift.Value(item['task_id']?.toString()),
+        reporterId: drift.Value(
+          int.tryParse(item['reporter_id']?.toString() ?? ''),
+        ),
+        photos: drift.Value(
+          item['photos'] is List
+              ? (item['photos'] as List).cast<String>()
+              : (item['photos'] != null
+                    ? List<String>.from(jsonDecode(item['photos']))
+                    : []),
+        ),
+        syncStatus: const drift.Value('synced'),
+      );
+
+      if (existing != null) {
+        await (_db.update(
+          _db.fieldReports,
+        )..where((t) => t.id.equals(id))).write(companion);
+      } else {
+        await _db.into(_db.fieldReports).insert(companion);
       }
     });
   }
@@ -592,35 +639,78 @@ class SyncService {
 
   Future<Map<String, dynamic>> _handleFileUploads(
     Map<String, dynamic> payload,
+    String entity,
   ) async {
     final newPayload = Map<String, dynamic>.from(payload);
 
-    // Check profile_image
+    // Determine base naming components
+    String safeName = 'unknown';
+    String date = DateTime.now().toIso8601String().split('T')[0];
+
+    if (entity == 'clients') {
+      final name = payload['name']?.toString() ?? 'unknown';
+      // Sanitize name: remove everything except a-z, A-Z, 0-9, and _
+      safeName = name
+          .replaceAll(
+            RegExp(r'[^\w\s]'),
+            '',
+          ) // Remove non-word chars (removes Arabic)
+          .trim()
+          .replaceAll(RegExp(r'\s+'), '_');
+
+      // If name became empty (e.g. was all Arabic), use a generic name with timestamp
+      if (safeName.isEmpty) {
+        safeName = 'client_${DateTime.now().millisecondsSinceEpoch}';
+      }
+    } else if (entity == 'field_reports') {
+      safeName = 'report_${payload['id'] ?? 'new'}';
+    }
+
+    // Check profile_image (Clients)
     if (newPayload.containsKey('profile_image') &&
         newPayload['profile_image'] != null) {
       final path = newPayload['profile_image'] as String;
-      if (path.isNotEmpty && !path.startsWith('http')) {
-        final serverPath = await _uploadFile(path);
+      if (path.isNotEmpty &&
+          !path.startsWith('http') &&
+          File(path).existsSync()) {
+        final ext = path.split('.').last;
+        final filename = '${safeName}_${date}_profile.$ext';
+        // Align with Filament: clients/profiles/{date}_{name}
+        final folder = 'clients/profiles/${date}_$safeName';
+        print('Uploading profile to: $folder');
+
+        final serverPath = await _uploadFile(path, folder, filename);
         if (serverPath != null) {
           newPayload['profile_image'] = serverPath;
         }
       }
     }
 
-    // Check images list
+    // Check images list (Clients)
     if (newPayload.containsKey('images') && newPayload['images'] != null) {
       final images = newPayload['images'];
       if (images is List) {
         final newImages = <String>[];
+        int index = 1;
         for (final img in images) {
           final path = img as String;
-          if (path.isNotEmpty && !path.startsWith('http')) {
-            final serverPath = await _uploadFile(path);
+          if (path.isNotEmpty &&
+              !path.startsWith('http') &&
+              File(path).existsSync()) {
+            final ext = path.split('.').last;
+            final timestamp = DateTime.now().millisecondsSinceEpoch;
+            final filename =
+                '${safeName}_${date}_gallery_${timestamp}_$index.$ext';
+            // Align with Filament: clients/galleries/{date}_{name}
+            final folder = 'clients/galleries/${date}_$safeName';
+
+            final serverPath = await _uploadFile(path, folder, filename);
             if (serverPath != null) {
               newImages.add(serverPath);
             } else {
               newImages.add(path); // Keep original if upload fails?
             }
+            index++;
           } else {
             newImages.add(path);
           }
@@ -629,10 +719,46 @@ class SyncService {
       }
     }
 
+    // Check photos list (Field Reports)
+    if (newPayload.containsKey('photos') && newPayload['photos'] != null) {
+      final photos = newPayload['photos'];
+      if (photos is List) {
+        final newPhotos = <String>[];
+        int index = 1;
+        for (final img in photos) {
+          final path = img as String;
+          if (path.isNotEmpty &&
+              !path.startsWith('http') &&
+              File(path).existsSync()) {
+            final ext = path.split('.').last;
+            final timestamp = DateTime.now().millisecondsSinceEpoch;
+            final filename =
+                '${safeName}_${date}_photo_${timestamp}_$index.$ext';
+            final folder = 'field_reports/${date}_$safeName';
+
+            final serverPath = await _uploadFile(path, folder, filename);
+            if (serverPath != null) {
+              newPhotos.add(serverPath);
+            } else {
+              newPhotos.add(path);
+            }
+            index++;
+          } else {
+            newPhotos.add(path);
+          }
+        }
+        newPayload['photos'] = newPhotos;
+      }
+    }
+
     return newPayload;
   }
 
-  Future<String?> _uploadFile(String localPath) async {
+  Future<String?> _uploadFile(
+    String localPath,
+    String folder, [
+    String? filename,
+  ]) async {
     try {
       final token = await _authService.getToken();
       if (token == null) return null;
@@ -643,6 +769,10 @@ class SyncService {
       request.headers['Accept'] = 'application/json';
 
       request.files.add(await http.MultipartFile.fromPath('file', localPath));
+      request.fields['folder'] = folder;
+      if (filename != null) {
+        request.fields['filename'] = filename;
+      }
 
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);

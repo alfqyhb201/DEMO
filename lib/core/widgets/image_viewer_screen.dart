@@ -123,7 +123,12 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
     } else if (File(path).existsSync()) {
       return FileImage(File(path));
     } else {
-      return NetworkImage('${ApiConstants.storageUrl}/$path');
+      String cleanPath = path.replaceAll('\\', '/');
+      if (cleanPath.startsWith('/')) {
+        cleanPath = cleanPath.substring(1);
+      }
+      final url = '${ApiConstants.storageUrl}/$cleanPath';
+      return NetworkImage(Uri.encodeFull(url));
     }
   }
 }

@@ -35,6 +35,10 @@ class ClientDetailsScreen extends ConsumerWidget {
             return const Center(child: Text('العميل غير موجود'));
           }
 
+          debugPrint(
+            'DEBUG: ClientDetailsScreen build - Client: ${client.name}, ProfileImage: ${client.profileImage}',
+          );
+
           return CustomScrollView(
             slivers: [
               _buildSliverAppBar(context, ref, client),
@@ -64,6 +68,7 @@ class ClientDetailsScreen extends ConsumerWidget {
                         4,
                         _buildImagesSection(context, client),
                       ),
+                    _buildAnimatedItem(5, _buildDebugSection(context, client)),
                   ]),
                 ),
               ),
@@ -238,6 +243,9 @@ class ClientDetailsScreen extends ConsumerWidget {
                             backgroundImage: client.profileImage != null
                                 ? _getImageProvider(client.profileImage!)
                                 : null,
+                            onBackgroundImageError: (exception, stackTrace) {
+                              debugPrint('DEBUG: Image load error: $exception');
+                            },
                             child: client.profileImage == null
                                 ? const Icon(
                                     Icons.store,
@@ -484,7 +492,7 @@ class ClientDetailsScreen extends ConsumerWidget {
       icon: Icons.map_outlined,
       children: [
         GestureDetector(
-          onTap: () => _openInMaps(client.gpsLocation!),
+          onTap: () => _openInMaps(context, client.gpsLocation!),
           child: Container(
             height: 160,
             decoration: BoxDecoration(
@@ -710,6 +718,73 @@ class ClientDetailsScreen extends ConsumerWidget {
     );
   }
 
+  Widget _buildDebugSection(BuildContext context, Client client) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: 20),
+      color: Colors.grey.shade200,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Debug Info (For Troubleshooting)',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text('ID: ${client.id}'),
+          Text('Remote ID: ${client.remoteId}'),
+          Text('Profile Image Path: ${client.profileImage}'),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () async {
+              if (client.profileImage == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('No profile image path')),
+                );
+                return;
+              }
+
+              final path = client.profileImage!;
+              String cleanPath = path.replaceAll('\\', '/');
+              if (cleanPath.startsWith('/')) cleanPath = cleanPath.substring(1);
+              final url = '${ApiConstants.storageUrl}/$cleanPath';
+              final encodedUrl = Uri.encodeFull(url);
+
+              debugPrint('Testing connection to: $encodedUrl');
+
+              try {
+                final response = await HttpClient()
+                    .getUrl(Uri.parse(encodedUrl))
+                    .then((request) => request.close());
+
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Status: ${response.statusCode}'),
+                      backgroundColor: response.statusCode == 200
+                          ? Colors.green
+                          : Colors.red,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Error: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Test Image Connection'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildEmployeesSection(BuildContext context, Client client) {
     return GestureDetector(
       onTap: () {
@@ -875,14 +950,14 @@ class ClientDetailsScreen extends ConsumerWidget {
     );
   }
 
-  void _openInMaps(String gpsLocation) async {
+  void _openInMaps(BuildContext context, String gpsLocation) async {
     final coords = gpsLocation.split(',');
     if (coords.length == 2) {
       final lat = coords[0];
       final lng = coords[1];
 
-      // Try native Google Maps intent first (Android)
-      final googleMapsUrl = Uri.parse('google.navigation:q=$lat,$lng');
+      // Use geo: scheme for showing location with a marker
+      final geoUrl = Uri.parse('geo:$lat,$lng?q=$lat,$lng');
 
       // Fallback web URL
       final webUrl = Uri.parse(
@@ -890,8 +965,8 @@ class ClientDetailsScreen extends ConsumerWidget {
       );
 
       try {
-        if (await canLaunchUrl(googleMapsUrl)) {
-          await launchUrl(googleMapsUrl);
+        if (await canLaunchUrl(geoUrl)) {
+          await launchUrl(geoUrl);
         } else if (await canLaunchUrl(webUrl)) {
           await launchUrl(webUrl, mode: LaunchMode.externalApplication);
         } else {
@@ -899,20 +974,42 @@ class ClientDetailsScreen extends ConsumerWidget {
         }
       } catch (e) {
         debugPrint('Error launching maps: $e');
+        if (context.mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('تعذر فتح الخرائط')));
+        }
       }
     }
   }
 
   ImageProvider _getImageProvider(String path) {
+    debugPrint('DEBUG: _getImageProvider called with path: $path');
     if (path.startsWith('http')) {
+      debugPrint('DEBUG: Returning NetworkImage: $path');
       return NetworkImage(path);
     } else if (File(path).existsSync()) {
+      debugPrint('DEBUG: Returning FileImage: $path');
       return FileImage(File(path));
     } else {
       // Assume it's a relative path from server storage
-      // Remove leading slash if present to avoid double slashes
-      final cleanPath = path.startsWith('/') ? path.substring(1) : path;
-      return NetworkImage('${ApiConstants.storageUrl}/$cleanPath');
+      // 1. Replace backslashes with forward slashes (Windows fix)
+      String cleanPath = path.replaceAll('\\', '/');
+
+      // 2. Remove leading slash if present
+      if (cleanPath.startsWith('/')) {
+        cleanPath = cleanPath.substring(1);
+      }
+
+      // 3. Construct URL
+      final url = '${ApiConstants.storageUrl}/$cleanPath';
+      final encodedUrl = Uri.encodeFull(url);
+
+      debugPrint('DEBUG: Constructed URL: $url');
+      debugPrint('DEBUG: Encoded URL: $encodedUrl');
+
+      // 4. Encode URL to handle Arabic characters and spaces
+      return NetworkImage(encodedUrl);
     }
   }
 

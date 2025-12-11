@@ -21,6 +21,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Clients
     Route::apiResource('clients', ClientController::class);
+    Route::apiResource('client_employees', \App\Http\Controllers\Api\ClientEmployeeController::class);
+
 
     // Campaigns
     Route::apiResource('campaigns', CampaignController::class);

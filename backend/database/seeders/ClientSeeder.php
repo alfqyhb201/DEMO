@@ -157,10 +157,10 @@ class ClientSeeder extends Seeder
                 'notes' => 'تاجر جملة وتجزئة',
             ],
             [
-                'name' => 'محل الفارس للإكسسوارات',
+                'name' => 'ورشة ميكانيكي',
                 'phone' => ['777890123'],
                 'email' => 'alfaress.accessories@example.com',
-                'category' => 'تاجر إكسسوارات',
+                'category' => 'ورشة / ميكانيكي',
                 'agent_id' => $agent1->id,
                 'branch_id' => $branch1->id,
                 'address' => 'سوق باب اليمن',
@@ -170,7 +170,7 @@ class ClientSeeder extends Seeder
                 'importance' => 'C',
                 'is_agent' => false,
                 'loyalty_level' => 'low',
-                'notes' => 'متخصص في الإكسسوارات',
+                'notes' => 'ورشة ميكانيكي',
             ],
         ];
 

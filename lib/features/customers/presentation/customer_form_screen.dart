@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart' as material;
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' as drift;
@@ -56,6 +56,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
   bool _isLoadingLocation = false;
   DateTime? _lastVisit;
   final List<String> _imagePaths = [];
+  String? _profileImagePath; // Added for profile image
   final ImagePicker _imagePicker = ImagePicker();
 
   final List<String> _customerTypes = [
@@ -90,6 +91,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
     _isAgent = client?.isAgent.value ?? (widget.clientType == 'agent');
     _gpsLocation = client?.gpsLocation.value;
     _lastVisit = client?.lastVisit.value ?? DateTime.now();
+    _profileImagePath = client?.profileImage.value; // Load profile image
 
     // Initialize phone controllers
     if (client != null && client.phone.value != null) {
@@ -116,6 +118,29 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
       controller.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _pickProfileImage() async {
+    try {
+      final XFile? photo = await _imagePicker.pickImage(
+        source: ImageSource.gallery, // Or show dialog for camera/gallery
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+
+      if (photo != null) {
+        setState(() {
+          _profileImagePath = photo.path;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('خطأ في اختيار الصورة: $e')));
+      }
+    }
   }
 
   void _addPhoneField() {
@@ -193,6 +218,58 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Profile Image Section
+          Center(
+            child: Stack(
+              children: [
+                GestureDetector(
+                  onTap: _pickProfileImage,
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.grey.shade200,
+                      border: Border.all(color: AppColors.jabaliBlue, width: 2),
+                      image: _profileImagePath != null
+                          ? DecorationImage(
+                              image: _profileImagePath!.startsWith('http')
+                                  ? NetworkImage(_profileImagePath!)
+                                  : FileImage(File(_profileImagePath!))
+                                        as ImageProvider,
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    child: _profileImagePath == null
+                        ? const Icon(Icons.person, size: 50, color: Colors.grey)
+                        : null,
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: GestureDetector(
+                    onTap: _pickProfileImage,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: const BoxDecoration(
+                        color: AppColors.jabaliBlue,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+
           _buildSectionTitle('معلومات العميل'),
           const SizedBox(height: 16),
 
@@ -289,6 +366,12 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                 provinces.addAll(YemenLocations.getProvinces());
               }
 
+              // Ensure selected province is in the list
+              if (_selectedProvince != null &&
+                  !provinces.contains(_selectedProvince)) {
+                provinces.add(_selectedProvince!);
+              }
+
               return Column(
                 children: [
                   // المحافظة
@@ -323,9 +406,21 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                                 .map((c) => c.name)
                                 .toList();
                             if (districts.isEmpty) {
-                              return YemenLocations.getDistricts(
-                                _selectedProvince!,
+                              final defaultDistricts = List<String>.from(
+                                YemenLocations.getDistricts(_selectedProvince!),
                               );
+                              if (_selectedDistrict != null &&
+                                  !defaultDistricts.contains(
+                                    _selectedDistrict,
+                                  )) {
+                                defaultDistricts.add(_selectedDistrict!);
+                              }
+                              return defaultDistricts;
+                            }
+
+                            if (_selectedDistrict != null &&
+                                !districts.contains(_selectedDistrict)) {
+                              districts.add(_selectedDistrict!);
                             }
                             return districts;
                           })()
@@ -385,7 +480,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
             items: _importanceLevels,
             icon: Icons.star,
             onChanged: (value) => setState(() => _selectedImportance = value),
-            hint: 'A: عميل مهم جداً، B: عميل مهم، C: عميل عادي',
+            hint: 'A: عميل مهم جداً، B: عميل مهم...',
           ),
 
           // خيار: هل هو وكيل؟
@@ -712,34 +807,41 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
       // 2. If no last known position, request current position with timeout
       if (position == null) {
         try {
+          // Use a shorter timeout and lower accuracy initially for speed
           position = await Geolocator.getCurrentPosition(
             locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.high,
-              timeLimit: Duration(seconds: 10), // 10 seconds timeout
+              accuracy: LocationAccuracy.medium, // Reduced from high to medium
+              timeLimit: Duration(seconds: 5), // Reduced timeout
             ),
           );
         } on TimeoutException catch (_) {
-          // 3. Fallback to lower accuracy if high accuracy times out
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('جاري المحاولة بدقة أقل...'),
-                duration: Duration(seconds: 1),
-              ),
-            );
-          }
+          // If timeout, try one last time with low accuracy
           try {
             position = await Geolocator.getCurrentPosition(
               locationSettings: const LocationSettings(
-                accuracy: LocationAccuracy.medium,
-                timeLimit: Duration(seconds: 10),
+                accuracy: LocationAccuracy.low,
+                timeLimit: Duration(seconds: 5),
               ),
             );
           } catch (e) {
-            // If even medium accuracy fails, position remains null
+            // Ignore second failure
           }
         } catch (e) {
-          // Handle other errors from getCurrentPosition
+          // Handle other errors
+        }
+      }
+
+      // 3. Last resort: Request with low accuracy if still null
+      if (position == null) {
+        try {
+          position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.low,
+              timeLimit: Duration(seconds: 5),
+            ),
+          );
+        } catch (e) {
+          // Ignore
         }
       }
 
@@ -758,7 +860,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
           );
         }
       } else {
-        throw Exception('تعذر تحديد الموقع');
+        throw Exception('تعذر تحديد الموقع، يرجى المحاولة مرة أخرى');
       }
     } catch (e) {
       setState(() => _isLoadingLocation = false);
@@ -1154,6 +1256,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                     address: drift.Value(_addressController.text),
                     gpsLocation: drift.Value(_gpsLocation),
                     images: drift.Value(_imagePaths),
+                    profileImage: drift.Value(
+                      _profileImagePath,
+                    ), // Save profile image
                     importance: drift.Value(_selectedImportance),
                     province: drift.Value(_selectedProvince),
                     district: drift.Value(_selectedDistrict),

@@ -204,17 +204,32 @@ final allEmployeesProvider = StreamProvider<List<EmployeeWithClient>>((ref) {
 
 class ClientEmployeesController extends Notifier<AsyncValue<void>> {
   late final AppDatabase _db;
+  late final SyncService _syncService;
 
   @override
   AsyncValue<void> build() {
     _db = ref.watch(appDatabaseProvider);
+    _syncService = ref.watch(syncServiceProvider);
     return const AsyncValue.data(null);
   }
 
   Future<void> addEmployee(ClientEmployeesCompanion employee) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      await _db.insertClientEmployee(employee);
+      final id = await _db.insertClientEmployee(employee);
+
+      // Queue for sync
+      final data = {
+        'id': id,
+        'client_id': employee.clientId.value,
+        'name': employee.name.value,
+        'phone': employee.phone.value,
+        'role': employee.role.value,
+        'is_decision_maker': employee.isDecisionMaker.value,
+        'notes': employee.notes.value,
+      };
+
+      await _syncService.queueOperation('client_employees', 'insert', data);
     });
   }
 
@@ -239,6 +254,19 @@ class ClientEmployeesController extends Notifier<AsyncValue<void>> {
       await (_db.update(
         _db.clientEmployees,
       )..where((e) => e.id.equals(employee.id.value))).write(finalEmployee);
+
+      // Queue for sync
+      final data = {
+        'id': employee.id.value,
+        'client_id': employee.clientId.value,
+        'name': employee.name.value,
+        'phone': employee.phone.value,
+        'role': employee.role.value,
+        'is_decision_maker': employee.isDecisionMaker.value,
+        'notes': employee.notes.value,
+      };
+
+      await _syncService.queueOperation('client_employees', 'update', data);
     });
   }
 
@@ -248,6 +276,10 @@ class ClientEmployeesController extends Notifier<AsyncValue<void>> {
       await (_db.delete(
         _db.clientEmployees,
       )..where((e) => e.id.equals(id))).go();
+
+      await _syncService.queueOperation('client_employees', 'delete', {
+        'id': id,
+      });
     });
   }
 }
