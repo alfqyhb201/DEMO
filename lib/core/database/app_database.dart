@@ -131,12 +131,21 @@ class AppDatabase extends _$AppDatabase {
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 5) {
-          // Assuming profileImage and images were added recently.
-          // We can try to add them if they don't exist, or just recreate the table in dev.
-          // For a robust app, we'd use m.addColumn.
-          // Since we are in dev and want to ensure consistency:
-          await m.addColumn(clients, clients.profileImage);
-          await m.addColumn(clients, clients.images);
+          // Wrap in try-catch to prevent crash if columns already exist
+          // This handles the case where the user didn't uninstall the app
+          try {
+            await m.addColumn(clients, clients.profileImage);
+          } catch (e) {
+            print(
+              'Migration warning: profileImage column might already exist: $e',
+            );
+          }
+
+          try {
+            await m.addColumn(clients, clients.images);
+          } catch (e) {
+            print('Migration warning: images column might already exist: $e');
+          }
         }
       },
     );

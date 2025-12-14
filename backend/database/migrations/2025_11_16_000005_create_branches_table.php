@@ -9,8 +9,8 @@ class CreateBranchesTable extends Migration
     public function up()
     {
         Schema::create('branches', function (Blueprint $table) {
-
-            //## Basic fields - الحقول الأساسية
+/**/
+            // Basic fields - الحقول الأساسية
             //## Basic fields - الحقول الأساسية
             $table->id();
             $table->string('name'); //green Branch name - اسم الفرع

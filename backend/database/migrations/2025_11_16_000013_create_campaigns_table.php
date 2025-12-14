@@ -35,7 +35,7 @@ class CreateCampaignsTable extends Migration
             //ref Foreign key relations - علاقات المفتاح الخارجي
             $table->foreign('owner_id')->references('id')->on('users')->onDelete('set null');
 
-            //idx Indexes for performance - فهارس لتحسين الأداء
+            //glass Indexes for performance - فهارس لتحسين الأداء
             $table->index(['status', 'start_date']);
         });
     }

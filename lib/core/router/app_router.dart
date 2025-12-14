@@ -37,9 +37,12 @@ final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
 @riverpod
 GoRouter goRouter(Ref ref) {
+  // Watch the auth state to force a refresh when it changes
+  final authState = ref.watch(currentUserProvider);
+
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/home', // Changed to home, redirect will handle login
+    initialLocation: '/', // Start with Splash Screen
     redirect: (context, state) async {
       final authService = ref.read(authServiceProvider);
       final isLoggedIn = await authService.isLoggedIn();

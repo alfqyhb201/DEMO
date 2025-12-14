@@ -96,7 +96,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
     // Initialize phone controllers
     if (client != null && client.phone.value != null) {
       for (final phone in client.phone.value!) {
-        _phoneControllers.add(TextEditingController(text: phone));
+        _phoneControllers.add(
+          TextEditingController(text: _sanitizePhoneNumber(phone)),
+        );
       }
     } else {
       _phoneControllers.add(TextEditingController());
@@ -106,6 +108,11 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
     if (client != null && client.images.value != null) {
       _imagePaths.addAll(client.images.value!);
     }
+  }
+
+  String _sanitizePhoneNumber(String phone) {
+    // Remove brackets, quotes, and backslashes
+    return phone.replaceAll(RegExp(r'[\\\[\]"]'), '').trim();
   }
 
   @override
@@ -299,6 +306,11 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
               // Fallback if empty (e.g. before first sync)
               if (types.isEmpty) {
                 types.addAll(_customerTypes);
+              }
+
+              // Ensure selected value is in the list
+              if (_selectedType != null && !types.contains(_selectedType)) {
+                types.add(_selectedType!);
               }
 
               return _buildDropdown(

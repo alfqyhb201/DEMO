@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +13,8 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -20,16 +22,44 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isLoading = false;
   bool _isOfflineMode = false;
 
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+    );
+
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.1), end: Offset.zero).animate(
+          CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+        );
+
+    _animationController.forward();
+  }
+
   @override
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+    _animationController.dispose();
     super.dispose();
   }
 
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
+
+      // Simulate network delay for better UX
+      await Future.delayed(const Duration(milliseconds: 800));
 
       final authService = ref.read(authServiceProvider);
       final result = await authService.login(
@@ -42,57 +72,256 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         setState(() => _isLoading = false);
 
         if (result['success']) {
-          // Update current user provider
-          ref.read(currentUserProvider.notifier).setUser(result['data']);
-
-          // Trigger initial sync
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('جاري مزامنة البيانات...'),
-                duration: Duration(seconds: 2),
-              ),
-            );
-          }
-          await ref.read(syncServiceProvider).syncAll();
-
-          // Navigate based on roles (simplified for now)
-          // You can add more complex logic here based on 'roles' in result['data']
-          if (mounted) {
-            context.go('/home');
-          }
+          _onLoginSuccess(result['data']);
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result['message'] ?? 'فشل تسجيل الدخول'),
-              backgroundColor: Colors.red,
-            ),
-          );
+          _showErrorSnackBar(result['message'] ?? 'فشل تسجيل الدخول');
         }
       }
     }
   }
 
+  Future<void> _handleDemoLogin() async {
+    setState(() => _isLoading = true);
+
+    // Simulate setup delay
+    await Future.delayed(const Duration(milliseconds: 1500));
+
+    // Persist demo token so router allows navigation
+    await ref.read(authServiceProvider).loginAsDemo();
+
+    if (mounted) {
+      setState(() => _isLoading = false);
+
+      // Create a dummy demo user
+      final demoUser = {
+        'id': 999,
+        'username': 'demo_user',
+        'name': 'مستخدم تجريبي',
+        'role': 'admin', // Give admin access for full demo
+        'token': 'demo_token',
+      };
+
+      // Show persistent warning
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            '⚠️ تنبيه: أنت الآن في الوضع التجريبي. البيانات لن يتم حفظها.',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          backgroundColor: Colors.orange,
+          duration: Duration(seconds: 5),
+        ),
+      );
+
+      _onLoginSuccess(demoUser, isDemo: true);
+    }
+  }
+
+  Future<void> _onLoginSuccess(
+    Map<String, dynamic> userData, {
+    bool isDemo = false,
+  }) async {
+    // Update current user provider
+    ref.read(currentUserProvider.notifier).setUser(userData);
+
+    if (!isDemo) {
+      // Trigger initial sync only for real users
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('جاري مزامنة البيانات...'),
+            duration: Duration(seconds: 2),
+            backgroundColor: AppColors.jabaliBlue,
+          ),
+        );
+      }
+      await ref.read(syncServiceProvider).syncAll();
+    }
+
+    if (mounted) {
+      context.go('/home');
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white),
+            const SizedBox(width: 8),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: Colors.red.shade700,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+      body: Stack(
+        children: [
+          // Background
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF1A237E), // Dark Blue
+                  AppColors.jabaliBlue, // Primary Blue
+                  Color(0xFF0D47A1), // Deep Blue
+                ],
+              ),
+            ),
+          ),
+
+          // Decorative Circles
+          Positioned(
+            top: -100,
+            right: -100,
+            child: Container(
+              width: 300,
+              height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.05),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -50,
+            left: -50,
+            child: Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.05),
+              ),
+            ),
+          ),
+
+          // Content
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildLogo(),
+                        const SizedBox(height: 40),
+                        _buildLoginForm(),
+                        const SizedBox(height: 24),
+                        _buildDemoButton(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLogo() {
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.1),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.2),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: ClipOval(
+            child: Image.asset(
+              'assets/images/icon.png',
+              width: 80,
+              height: 80,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) =>
+                  const Icon(Icons.business, size: 50, color: Colors.white),
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'مرحباً بك',
+          style: TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            letterSpacing: 1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'سجل دخولك للمتابعة',
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLoginForm() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.2),
+              width: 1,
+            ),
+          ),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 40),
-                _buildHeader(),
-                const SizedBox(height: 48),
-                _buildUsernameField(),
+                _buildTextField(
+                  controller: _usernameController,
+                  label: 'اسم المستخدم',
+                  icon: Icons.person_outline,
+                ),
                 const SizedBox(height: 20),
-                _buildPasswordField(),
-                const SizedBox(height: 12),
-                _buildOfflineModeCheckbox(),
+                _buildTextField(
+                  controller: _passwordController,
+                  label: 'كلمة المرور',
+                  icon: Icons.lock_outline,
+                  isPassword: true,
+                ),
+                const SizedBox(height: 16),
+                _buildOfflineCheckbox(),
                 const SizedBox(height: 32),
                 _buildLoginButton(),
               ],
@@ -103,134 +332,120 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Column(
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    bool isPassword = false,
+  }) {
+    return TextFormField(
+      controller: controller,
+      obscureText: isPassword && _obscurePassword,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+        prefixIcon: Icon(icon, color: Colors.white.withValues(alpha: 0.7)),
+        suffixIcon: isPassword
+            ? IconButton(
+                icon: Icon(
+                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                  color: Colors.white.withValues(alpha: 0.7),
+                ),
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
+              )
+            : null,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Colors.white),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Colors.redAccent),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Colors.redAccent),
+        ),
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: 0.05),
+      ),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return 'هذا الحقل مطلوب';
+        }
+        return null;
+      },
+    );
+  }
+
+  Widget _buildOfflineCheckbox() {
+    return Row(
       children: [
-        Container(
-          width: 100,
-          height: 100,
-          decoration: BoxDecoration(
-            color: AppColors.jabaliBlue.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Image.asset(
-              'assets/images/icon.png',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return const Icon(
-                  Icons.business,
-                  size: 50,
-                  color: AppColors.jabaliBlue,
-                );
-              },
+        SizedBox(
+          height: 24,
+          width: 24,
+          child: Checkbox(
+            value: _isOfflineMode,
+            onChanged: (value) => setState(() => _isOfflineMode = value!),
+            activeColor: AppColors.jabaliGold,
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
             ),
           ),
         ),
-        const SizedBox(height: 24),
-        const Text(
-          'مرحباً بك',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+        const SizedBox(width: 12),
+        Text(
+          'دخول بدون إنترنت (Offline)',
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
         ),
-        const SizedBox(height: 8),
-        const Text(
-          'سجل دخولك للمتابعة',
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildUsernameField() {
-    return TextFormField(
-      controller: _usernameController,
-      keyboardType: TextInputType.text,
-      decoration: InputDecoration(
-        labelText: 'اسم المستخدم',
-        hintText: 'user123',
-        prefixIcon: const Icon(Icons.person_outline),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'الرجاء إدخال اسم المستخدم';
-        }
-        return null;
-      },
-    );
-  }
-
-  Widget _buildPasswordField() {
-    return TextFormField(
-      controller: _passwordController,
-      obscureText: _obscurePassword,
-      decoration: InputDecoration(
-        labelText: 'كلمة المرور',
-        hintText: '••••••••',
-        prefixIcon: const Icon(Icons.lock_outline),
-        suffixIcon: IconButton(
-          icon: Icon(
-            _obscurePassword ? Icons.visibility_off : Icons.visibility,
-          ),
-          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-        ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'الرجاء إدخال كلمة المرور';
-        }
-        return null;
-      },
-    );
-  }
-
-  Widget _buildOfflineModeCheckbox() {
-    return Row(
-      children: [
-        Checkbox(
-          value: _isOfflineMode,
-          onChanged: (value) {
-            setState(() {
-              _isOfflineMode = value ?? false;
-            });
-          },
-          activeColor: AppColors.jabaliBlue,
-        ),
-        const Text('تسجيل دخول بدون إنترنت (Offline Mode)'),
       ],
     );
   }
 
   Widget _buildLoginButton() {
-    return SizedBox(
-      height: 56,
-      child: ElevatedButton(
-        onPressed: _isLoading ? null : _handleLogin,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.jabaliBlue,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+    return ElevatedButton(
+      onPressed: _isLoading ? null : _handleLogin,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.jabaliGold,
+        foregroundColor: Colors.black87,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 0,
+      ),
+      child: _isLoading
+          ? const SizedBox(
+              height: 24,
+              width: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Text(
+              'تسجيل الدخول',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+    );
+  }
+
+  Widget _buildDemoButton() {
+    return TextButton.icon(
+      onPressed: _isLoading ? null : _handleDemoLogin,
+      icon: const Icon(Icons.play_circle_outline, color: Colors.white70),
+      label: const Text(
+        'الدخول في الوضع التجريبي (Demo)',
+        style: TextStyle(color: Colors.white70),
+      ),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
         ),
-        child: _isLoading
-            ? const SizedBox(
-                height: 24,
-                width: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-            : const Text(
-                'تسجيل الدخول',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
       ),
     );
   }

@@ -115,6 +115,31 @@ class SyncService {
       case 'insert':
         // Handle file uploads before sending payload
         var payloadMap = jsonDecode(item.payload ?? '{}');
+
+        // Resolve Foreign Keys (Local ID -> Remote ID)
+        if (item.entity == 'client_employees') {
+          final localClientId = payloadMap['client_id'];
+          print(
+            'DEBUG: Resolving client_id for employee. Local ID: $localClientId',
+          );
+
+          if (localClientId != null && localClientId is int) {
+            final remoteClientId = await _getRemoteId('clients', localClientId);
+            print('DEBUG: Found Remote Client ID: $remoteClientId');
+
+            if (remoteClientId != null) {
+              payloadMap['client_id'] = remoteClientId;
+            } else {
+              print(
+                'Sync Skipped: Remote Client ID not found for employee (Local Client ID: $localClientId)',
+              );
+              return false; // Retry later when client is synced
+            }
+          } else {
+            print('DEBUG: localClientId is null or not int: $localClientId');
+          }
+        }
+
         payloadMap = await _handleFileUploads(payloadMap, item.entity);
         final processedPayload = jsonEncode(payloadMap);
 
@@ -556,15 +581,28 @@ class SyncService {
       final remoteId = int.tryParse(item['id'].toString());
       if (remoteId == null) return;
 
+      // Resolve Local Client ID from Remote Client ID
+      final remoteClientId = int.tryParse(item['client_id']?.toString() ?? '0');
+      if (remoteClientId == null || remoteClientId == 0) return;
+
+      final client = await (_db.select(
+        _db.clients,
+      )..where((t) => t.remoteId.equals(remoteClientId))).getSingleOrNull();
+
+      if (client == null) {
+        print(
+          'Skipping employee pull: Local client not found for remote client ID $remoteClientId',
+        );
+        return;
+      }
+
       final existing = await (_db.select(
         _db.clientEmployees,
       )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
 
       final companion = ClientEmployeesCompanion(
         remoteId: drift.Value(remoteId),
-        clientId: drift.Value(
-          int.tryParse(item['client_id']?.toString() ?? '0') ?? 0,
-        ), // Ensure client_id is handled
+        clientId: drift.Value(client.id), // Use Local Client ID
         name: drift.Value(item['name'] ?? ''),
         phone: drift.Value(
           item['phone'] is List
@@ -816,7 +854,28 @@ class SyncService {
     if (rawPhone == null) return null;
 
     if (rawPhone is List) {
-      return rawPhone.map((e) => e.toString()).toList();
+      return rawPhone
+          .expand((e) {
+            final str = e.toString();
+            // If the element itself is a JSON array string
+            if (str.trim().startsWith('[')) {
+              try {
+                final decoded = jsonDecode(str);
+                if (decoded is List) {
+                  return decoded
+                      .map(
+                        (d) =>
+                            d.toString().replaceAll(RegExp(r'[\\\[\]"]'), ''),
+                      )
+                      .toList();
+                }
+              } catch (_) {}
+            }
+            // Sanitize the string directly
+            return [str.replaceAll(RegExp(r'[\\\[\]"]'), '')];
+          })
+          .cast<String>()
+          .toList();
     }
 
     if (rawPhone is String) {

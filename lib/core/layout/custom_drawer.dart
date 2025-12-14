@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../constants/app_colors.dart';
 import '../providers/theme_provider.dart';
+import '../services/auth_service.dart';
 
 class CustomDrawer extends ConsumerWidget {
   const CustomDrawer({super.key});
@@ -13,43 +14,53 @@ class CustomDrawer extends ConsumerWidget {
     final isDark = themeMode == ThemeMode.dark;
 
     return Drawer(
+      elevation: 20,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(30),
+          bottomLeft: Radius.circular(30),
+        ),
+      ),
       child: Column(
         children: [
-          _buildHeader(context),
+          _buildHeader(context, ref),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
               children: [
                 _buildDrawerItem(
                   context,
-                  icon: Icons.dashboard_outlined,
+                  icon: Icons.dashboard_rounded,
                   title: 'الرئيسية',
                   onTap: () {
                     Navigator.pop(context);
                     context.go('/home');
                   },
                 ),
+                const SizedBox(height: 8),
                 _buildDrawerItem(
                   context,
-                  icon: Icons.store_outlined,
+                  icon: Icons.store_rounded,
                   title: 'العملاء',
                   onTap: () {
                     Navigator.pop(context);
                     context.push('/clients');
                   },
                 ),
+                const SizedBox(height: 8),
                 _buildDrawerItem(
                   context,
-                  icon: Icons.task_alt_outlined,
+                  icon: Icons.task_alt_rounded,
                   title: 'المهام',
                   onTap: () {
                     Navigator.pop(context);
                     context.push('/tasks');
                   },
                 ),
+                const SizedBox(height: 8),
                 _buildDrawerItem(
                   context,
-                  icon: Icons.analytics_outlined,
+                  icon: Icons.analytics_rounded,
                   title: 'التقارير',
                   onTap: () {
                     Navigator.pop(context);
@@ -57,21 +68,22 @@ class CustomDrawer extends ConsumerWidget {
                   },
                 ),
                 const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Divider(),
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  child: Divider(height: 1),
                 ),
                 _buildDrawerItem(
                   context,
-                  icon: Icons.settings_outlined,
+                  icon: Icons.settings_rounded,
                   title: 'الإعدادات',
                   onTap: () {
                     Navigator.pop(context);
                     context.push('/settings');
                   },
                 ),
+                const SizedBox(height: 8),
                 _buildDrawerItem(
                   context,
-                  icon: Icons.admin_panel_settings_outlined,
+                  icon: Icons.admin_panel_settings_rounded,
                   title: 'لوحة المدير',
                   onTap: () {
                     Navigator.pop(context);
@@ -79,60 +91,31 @@ class CustomDrawer extends ConsumerWidget {
                   },
                 ),
                 const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Divider(),
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  child: Divider(height: 1),
                 ),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.1)
-                          : Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      isDark ? Icons.dark_mode : Icons.light_mode,
-                      color: Theme.of(context).iconTheme.color,
-                      size: 20,
-                    ),
-                  ),
-                  title: Text(
-                    'الوضع الليلي',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  trailing: Switch(
-                    value: isDark,
-                    onChanged: (value) {
-                      ref.read(themeProvider.notifier).toggleTheme();
-                    },
-                    activeColor: AppColors.jabaliGold,
-                  ),
-                ),
+                _buildThemeSwitch(context, isDark, ref),
+                const SizedBox(height: 8),
                 _buildDrawerItem(
                   context,
-                  icon: Icons.help_outline,
+                  icon: Icons.help_rounded,
                   title: 'المساعدة والدعم',
                   onTap: () {
                     Navigator.pop(context);
                     // context.push('/help');
                   },
                 ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Divider(),
-                ),
+                const SizedBox(height: 24),
                 _buildDrawerItem(
                   context,
                   icon: Icons.logout_rounded,
                   title: 'تسجيل الخروج',
                   textColor: AppColors.danger,
                   iconColor: AppColors.danger,
+                  isDestructive: true,
                   onTap: () {
                     Navigator.pop(context);
-                    _showLogoutDialog(context);
+                    _showLogoutDialog(context, ref);
                   },
                 ),
               ],
@@ -144,62 +127,86 @@ class CustomDrawer extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, WidgetRef ref) {
+    final userData = ref.watch(currentUserProvider);
+    final user = (userData != null && userData.containsKey('user'))
+        ? userData['user']
+        : userData;
+
+    final name = user?['name'] ?? 'مستخدم';
+    // Handle roles
+    String role = 'موظف';
+    if (user?['roles'] != null) {
+      final roles = user!['roles'];
+      if (roles is List && roles.isNotEmpty) {
+        if (roles.first is Map) {
+          role = roles.first['name'] ?? 'موظف';
+        } else if (roles.first is String) {
+          role = roles.first;
+        }
+      }
+    }
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 60, 20, 30),
+      padding: const EdgeInsets.fromLTRB(24, 60, 24, 32),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppColors.jabaliBlue,
-            Color(0xFF1A237E), // Darker shade
-          ],
+          colors: [AppColors.jabaliBlue, AppColors.jabaliBlueDark],
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(3),
+            padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Colors.white.withValues(alpha: 0.2),
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
-            child: const CircleAvatar(
-              radius: 35,
-              backgroundColor: AppColors.background,
-              child: Icon(Icons.person, size: 40, color: AppColors.jabaliBlue),
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const CircleAvatar(
+                radius: 36,
+                backgroundColor: AppColors.background,
+                child: Icon(
+                  Icons.person,
+                  size: 40,
+                  color: AppColors.jabaliBlue,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 16),
-          const Text(
-            'أحمد محمد',
-            style: TextStyle(
+          const SizedBox(height: 20),
+          Text(
+            name,
+            style: const TextStyle(
               color: Colors.white,
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: Colors.white.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.2),
+                width: 1,
+              ),
             ),
-            child: const Text(
-              'مندوب مبيعات',
-              style: TextStyle(
+            child: Text(
+              role,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -218,109 +225,271 @@ class CustomDrawer extends ConsumerWidget {
     required VoidCallback onTap,
     Color? textColor,
     Color? iconColor,
+    bool isDestructive = false,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final defaultColor = isDark ? Colors.white : AppColors.textPrimary;
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(
-          icon,
-          color: iconColor ?? Theme.of(context).iconTheme.color,
-          size: 20,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: isDestructive
+                ? AppColors.danger.withValues(alpha: 0.05)
+                : Colors.transparent,
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isDestructive
+                      ? AppColors.danger.withValues(alpha: 0.1)
+                      : (isDark
+                            ? Colors.white.withValues(alpha: 0.05)
+                            : AppColors.jabaliBlue.withValues(alpha: 0.05)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  color:
+                      iconColor ??
+                      (isDark ? Colors.white70 : AppColors.jabaliBlue),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: textColor ?? defaultColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              if (!isDestructive)
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: isDark ? Colors.white30 : Colors.grey.shade300,
+                ),
+            ],
+          ),
         ),
       ),
-      title: Text(
-        title,
-        style: TextStyle(
-          color: textColor ?? Theme.of(context).textTheme.bodyMedium?.color,
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-        ),
-      ),
-      onTap: onTap,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     );
   }
 
-  Widget _buildFooter(BuildContext context) {
+  Widget _buildThemeSwitch(BuildContext context, bool isDark, WidgetRef ref) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? Colors.white10 : Colors.grey.shade200,
+        ),
       ),
-      child: Column(
+      child: Row(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.business, size: 20, color: Colors.grey),
-              const SizedBox(width: 8),
-              Text(
-                'نظام الجبلي الميداني',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: isDark ? Colors.black26 : Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                if (!isDark)
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                  ),
+              ],
+            ),
+            child: Icon(
+              isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+              color: isDark ? AppColors.jabaliGold : AppColors.warning,
+              size: 20,
+            ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'الإصدار 1.0.0',
-            style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              'الوضع الليلي',
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Switch.adaptive(
+            value: isDark,
+            onChanged: (value) {
+              ref.read(themeProvider.notifier).toggleTheme();
+            },
+            activeColor: AppColors.jabaliGold,
           ),
         ],
       ),
     );
   }
 
-  void _showLogoutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Row(
+  Widget _buildFooter(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.logout, color: AppColors.danger),
-              SizedBox(width: 8),
-              Text('تسجيل الخروج'),
-            ],
-          ),
-          content: const Text('هل أنت متأكد من رغبتك في تسجيل الخروج؟'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('إلغاء'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                context.go('/login');
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.danger,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+              Icon(
+                Icons.verified_user_rounded,
+                size: 16,
+                color: AppColors.jabaliBlue.withValues(alpha: 0.5),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'نظام الجبلي الميداني',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade500,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
                 ),
               ),
-              child: const Text('تسجيل الخروج'),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'v1.0.0',
+            style: TextStyle(
+              fontSize: 10,
+              color: Colors.grey.shade400,
+              fontFamily: 'monospace',
             ),
-          ],
-        );
-      },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            shape: BoxShape.rectangle,
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black26,
+                blurRadius: 10,
+                offset: Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.danger.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.logout_rounded,
+                  size: 32,
+                  color: AppColors.danger,
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'تسجيل الخروج',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'هل أنت متأكد من رغبتك في تسجيل الخروج من التطبيق؟',
+                style: TextStyle(fontSize: 14, color: Colors.grey),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'إلغاء',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        // 1. Close the dialog
+                        Navigator.of(context).pop();
+
+                        // 2. Logout logic matching ProfileScreen
+                        await ref.read(authServiceProvider).logout();
+                        ref.read(currentUserProvider.notifier).clear();
+
+                        // 3. Navigate to login
+                        if (context.mounted) {
+                          context.go('/login');
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.danger,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'تسجيل الخروج',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

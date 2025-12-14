@@ -14,6 +14,7 @@ import '../../../core/extensions/client_extensions.dart';
 import 'client_employees_screen.dart';
 import 'client_employee_form_dialog.dart';
 import 'all_employees_list_screen.dart';
+import '../../../core/layout/custom_drawer.dart';
 
 class ClientsListScreen extends ConsumerStatefulWidget {
   const ClientsListScreen({super.key});
@@ -55,6 +56,7 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      drawer: const CustomDrawer(),
       body: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) {
           return [
@@ -107,9 +109,18 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
                 ),
                 centerTitle: true,
               ),
-              leading: IconButton(
-                icon: const Icon(Icons.menu, color: Colors.white),
-                onPressed: () => Scaffold.of(context).openDrawer(),
+              leading: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.menu_rounded, color: Colors.white),
+                    onPressed: () => Scaffold.of(context).openDrawer(),
+                  ),
+                ),
               ),
             ),
             SliverPersistentHeader(

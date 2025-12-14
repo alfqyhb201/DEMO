@@ -111,20 +111,22 @@ class SyncController extends Controller
 
         if (in_array('clients', $entities)) {
             $query = Client::where('updated_at', '>', $lastSync);
-            if (!$user->hasRole(['super_admin', 'manager'])) {
-                $query->where(function ($q) use ($user) {
-                    $q->where('created_by', $user->id)
-                        ->orWhere('agent_id', $user->id);
-                });
-            }
+            // TEMPORARY: Disable scoping to allow all users to see all clients
+            // if (!$user->hasRole(['super_admin', 'manager'])) {
+            //     $query->where(function ($q) use ($user) {
+            //         $q->where('created_by', $user->id)
+            //             ->orWhere('agent_id', $user->id);
+            //     });
+            // }
             $data['clients'] = $query->get();
         }
 
         if (in_array('tasks', $entities)) {
             $query = Task::where('updated_at', '>', $lastSync);
-            if (!$user->hasRole(['super_admin', 'manager'])) {
-                $query->where('assignee_id', $user->id);
-            }
+            // TEMPORARY: Disable scoping
+            // if (!$user->hasRole(['super_admin', 'manager'])) {
+            //     $query->where('assignee_id', $user->id);
+            // }
             $data['tasks'] = $query->get();
         }
 
@@ -138,9 +140,10 @@ class SyncController extends Controller
 
         if (in_array('field_reports', $entities)) {
             $query = FieldReport::where('updated_at', '>', $lastSync);
-            if (!$user->hasRole(['super_admin', 'manager'])) {
-                $query->where('reporter_id', $user->id);
-            }
+            // TEMPORARY: Disable scoping
+            // if (!$user->hasRole(['super_admin', 'manager'])) {
+            //     $query->where('reporter_id', $user->id);
+            // }
             $data['field_reports'] = $query->get();
         }
 
@@ -150,12 +153,13 @@ class SyncController extends Controller
             // For simplicity/performance, maybe we just return all updated client employees?
             // Or join with clients table.
             $query = ClientEmployee::where('updated_at', '>', $lastSync);
-            if (!$user->hasRole(['super_admin', 'manager'])) {
-                $query->whereHas('client', function ($q) use ($user) {
-                    $q->where('created_by', $user->id)
-                        ->orWhere('agent_id', $user->id);
-                });
-            }
+            // TEMPORARY: Disable scoping
+            // if (!$user->hasRole(['super_admin', 'manager'])) {
+            //     $query->whereHas('client', function ($q) use ($user) {
+            //         $q->where('created_by', $user->id)
+            //             ->orWhere('agent_id', $user->id);
+            //     });
+            // }
             $data['client_employees'] = $query->get();
         }
 

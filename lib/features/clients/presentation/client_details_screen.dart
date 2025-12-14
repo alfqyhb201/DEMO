@@ -243,9 +243,13 @@ class ClientDetailsScreen extends ConsumerWidget {
                             backgroundImage: client.profileImage != null
                                 ? _getImageProvider(client.profileImage!)
                                 : null,
-                            onBackgroundImageError: (exception, stackTrace) {
-                              debugPrint('DEBUG: Image load error: $exception');
-                            },
+                            onBackgroundImageError: client.profileImage != null
+                                ? (exception, stackTrace) {
+                                    debugPrint(
+                                      'DEBUG: Image load error: $exception',
+                                    );
+                                  }
+                                : null,
                             child: client.profileImage == null
                                 ? const Icon(
                                     Icons.store,
@@ -440,7 +444,16 @@ class ClientDetailsScreen extends ConsumerWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                client.address ?? 'لا يوجد عنوان',
+                [client.province, client.district, client.address]
+                        .where((e) => e != null && e.isNotEmpty)
+                        .join(' - ')
+                        .isEmpty
+                    ? 'لا يوجد عنوان'
+                    : [
+                        client.province,
+                        client.district,
+                        client.address,
+                      ].where((e) => e != null && e.isNotEmpty).join(' - '),
                 style: const TextStyle(
                   fontSize: 15,
                   height: 1.4,

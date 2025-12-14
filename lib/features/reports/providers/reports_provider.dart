@@ -7,17 +7,23 @@ class ReportsData {
   final int totalClients;
   final int newClients;
   final int totalReports;
+  final int totalAgents;
   final double completionRate; // 0.0 to 1.0
   final List<int> weeklyVisits; // Last 7 days
   final Map<String, int> clientsByCategory;
+  final Map<String, int> clientsByProvince; // New
+  final Map<String, int> agentsByProvince; // New
 
   ReportsData({
     required this.totalClients,
     required this.newClients,
     required this.totalReports,
+    required this.totalAgents,
     required this.completionRate,
     required this.weeklyVisits,
     required this.clientsByCategory,
+    required this.clientsByProvince,
+    required this.agentsByProvince,
   });
 }
 
@@ -50,7 +56,6 @@ final reportsProvider = FutureProvider<ReportsData>((ref) async {
           .getSingle();
 
   // 4. Completion Rate (Tasks)
-  // If no tasks, default to 0.84 (dummy) or 0.0
   final totalTasksExp = db.tasks.id.count();
   final completedTasksExp = db.tasks.id.count();
 
@@ -68,50 +73,52 @@ final reportsProvider = FutureProvider<ReportsData>((ref) async {
             .map((row) => row.read(completedTasksExp) ?? 0)
             .getSingle();
     completionRate = completedTasks / totalTasks;
-  } else {
-    completionRate = 0.0; // No tasks yet
   }
 
   // 5. Weekly Visits (Last 7 days based on FieldReports)
-  // This is a bit complex in pure SQL with Drift without raw queries for grouping by date.
-  // We'll fetch last 7 days reports and aggregate in Dart for simplicity.
   final sevenDaysAgo = now.subtract(const Duration(days: 6));
   final recentReports = await (db.select(
     db.fieldReports,
   )..where((t) => t.createdAt.isBiggerOrEqualValue(sevenDaysAgo))).get();
 
   List<int> weeklyVisits = List.filled(7, 0);
-  // Map 0 -> 6 days ago, 6 -> today? Or 0 -> Sat, 6 -> Fri?
-  // The UI expects Sat..Fri. Let's align with the UI's expectation or update UI.
-  // The UI shows Sat, Sun, Mon... Fri.
-  // Let's just return counts for the last 7 days relative to today for now,
-  // and we can map them to days in the UI.
-  // Actually, to match the UI "Sat...Fri", we need to know which day is today.
-  // Let's simplify: Index 0 = Today - 6 days, Index 6 = Today.
-
   for (var report in recentReports) {
     final diff = now.difference(report.createdAt).inDays;
     if (diff >= 0 && diff < 7) {
-      // 0 days ago -> index 6
-      // 6 days ago -> index 0
       weeklyVisits[6 - diff]++;
     }
   }
 
-  // 6. Clients by Category
+  // 6. Clients by Category & Province Stats
   final clients = await db.select(db.clients).get();
   final Map<String, int> clientsByCategory = {};
+  final Map<String, int> clientsByProvince = {};
+  final Map<String, int> agentsByProvince = {};
+  int totalAgents = 0;
+
   for (var client in clients) {
     final cat = client.category ?? 'Uncategorized';
     clientsByCategory[cat] = (clientsByCategory[cat] ?? 0) + 1;
+
+    final province = client.province ?? 'غير محدد';
+
+    if (cat == 'وكيل') {
+      totalAgents++;
+      agentsByProvince[province] = (agentsByProvince[province] ?? 0) + 1;
+    } else {
+      clientsByProvince[province] = (clientsByProvince[province] ?? 0) + 1;
+    }
   }
 
   return ReportsData(
     totalClients: totalClients,
     newClients: newClients,
     totalReports: totalReports,
+    totalAgents: totalAgents,
     completionRate: completionRate,
     weeklyVisits: weeklyVisits,
     clientsByCategory: clientsByCategory,
+    clientsByProvince: clientsByProvince,
+    agentsByProvince: agentsByProvince,
   );
 });

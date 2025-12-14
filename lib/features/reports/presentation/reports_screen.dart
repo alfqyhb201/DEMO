@@ -3,16 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/app_card.dart';
 import '../providers/reports_provider.dart';
+import '../../../core/layout/custom_drawer.dart';
 
-class ReportsScreen extends ConsumerWidget {
+class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+class _ReportsScreenState extends ConsumerState<ReportsScreen> {
+  String _selectedFilter = 'all'; // all, clients, agents
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  Widget build(BuildContext context) {
     final reportsAsync = ref.watch(reportsProvider);
 
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      drawer: const CustomDrawer(),
       body: Stack(
         children: [
           // Dark Header Background
@@ -39,11 +50,20 @@ class ReportsScreen extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.menu, color: Colors.white),
-                        onPressed: () {
-                          Scaffold.of(context).openDrawer();
-                        },
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.menu_rounded,
+                            color: Colors.white,
+                          ),
+                          onPressed: () {
+                            _scaffoldKey.currentState?.openDrawer();
+                          },
+                        ),
                       ),
                       const Expanded(
                         child: Text(
@@ -73,6 +93,31 @@ class ReportsScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildPerformanceSummary(context, data),
+                        const SizedBox(height: 24),
+
+                        // Infographic Map Section
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'خارطة التواجد (إنفوجرافيك)',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            Icon(
+                              Icons.touch_app,
+                              size: 20,
+                              color: Colors.grey[400],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'اضغط على الخريطة للتكبير',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 16),
+                        _buildInfographicMap(context, data),
+
                         const SizedBox(height: 24),
                         Text(
                           'الأداء الأسبوعي',
@@ -108,7 +153,7 @@ class ReportsScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ملخص الأداء الشهري',
+            'ملخص الأداء العام',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 20),
@@ -126,10 +171,10 @@ class ReportsScreen extends ConsumerWidget {
               Expanded(
                 child: _buildStatItem(
                   context,
-                  'العملاء الجدد',
-                  data.newClients.toString(),
-                  Icons.person_add,
-                  AppColors.success,
+                  'الوكلاء',
+                  data.totalAgents.toString(),
+                  Icons.store,
+                  Colors.purple,
                 ),
               ),
             ],
@@ -140,19 +185,19 @@ class ReportsScreen extends ConsumerWidget {
               Expanded(
                 child: _buildStatItem(
                   context,
-                  'التقارير',
-                  data.totalReports.toString(),
-                  Icons.description,
-                  AppColors.warning,
+                  'العملاء الجدد',
+                  data.newClients.toString(),
+                  Icons.person_add,
+                  AppColors.success,
                 ),
               ),
               Expanded(
                 child: _buildStatItem(
                   context,
-                  'نسبة الإنجاز',
-                  '${(data.completionRate * 100).toStringAsFixed(0)}%',
-                  Icons.trending_up,
-                  AppColors.jabaliRed,
+                  'التقارير',
+                  data.totalReports.toString(),
+                  Icons.description,
+                  AppColors.warning,
                 ),
               ),
             ],
@@ -187,13 +232,362 @@ class ReportsScreen extends ConsumerWidget {
     );
   }
 
+  Widget _buildInfographicMap(BuildContext context, ReportsData data) {
+    // Relative positions for major governorates (approximate on a map)
+    final Map<String, Offset> governoratePositions = {
+      'صنعاء': const Offset(0.32, 0.45),
+      'عدن': const Offset(0.42, 0.82),
+      'تعز': const Offset(0.28, 0.72),
+      'الحديدة': const Offset(0.18, 0.50),
+      'حضرموت': const Offset(0.65, 0.45),
+      'مأرب': const Offset(0.42, 0.42),
+      'إب': const Offset(0.32, 0.62),
+      'ذمار': const Offset(0.32, 0.52),
+      'عمران': const Offset(0.30, 0.38),
+      'صعدة': const Offset(0.28, 0.25),
+      'المهرة': const Offset(0.85, 0.40),
+      'شبوة': const Offset(0.52, 0.60),
+      'البيضاء': const Offset(0.40, 0.60),
+      'لحج': const Offset(0.35, 0.78),
+      'أبين': const Offset(0.48, 0.75),
+      'حجة': const Offset(0.22, 0.35),
+      'المحويت': const Offset(0.26, 0.42),
+      'ريمة': const Offset(0.24, 0.52),
+      'الضالع': const Offset(0.35, 0.68),
+      'الجوف': const Offset(0.42, 0.28),
+      'سقطرى': const Offset(0.85, 0.85),
+    };
+
+    return Column(
+      children: [
+        // Filters
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _buildFilterChip('الكل', 'all'),
+              const SizedBox(width: 8),
+              _buildFilterChip('العملاء', 'clients'),
+              const SizedBox(width: 8),
+              _buildFilterChip('الوكلاء', 'agents'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Map Container
+        GestureDetector(
+          onTap: () => _showFullScreenMap(context, data, governoratePositions),
+          child: Hero(
+            tag: 'map_hero',
+            child: Container(
+              height: 350,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Stack(
+                  children: [
+                    // Background Silhouette
+                    Positioned.fill(
+                      child: CustomPaint(painter: YemenMapPainter()),
+                    ),
+
+                    // Render Bubbles
+                    ...governoratePositions.entries.map((entry) {
+                      final province = entry.key;
+                      final position = entry.value;
+
+                      int count = 0;
+                      if (_selectedFilter == 'all') {
+                        count =
+                            (data.clientsByProvince[province] ?? 0) +
+                            (data.agentsByProvince[province] ?? 0);
+                      } else if (_selectedFilter == 'clients') {
+                        count = data.clientsByProvince[province] ?? 0;
+                      } else {
+                        count = data.agentsByProvince[province] ?? 0;
+                      }
+
+                      if (count == 0) return const SizedBox.shrink();
+
+                      return Positioned(
+                        left:
+                            position.dx *
+                            320, // Scale to container width (approx)
+                        top: position.dy * 320, // Scale to container height
+                        child: _buildMapBubble(context, province, count),
+                      );
+                    }),
+
+                    // Expand Icon
+                    Positioned(
+                      top: 16,
+                      left: 16,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.1),
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.fullscreen,
+                          color: AppColors.jabaliBlue,
+                        ),
+                      ),
+                    ),
+
+                    // Legend
+                    Positioned(
+                      bottom: 16,
+                      right: 16,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 5,
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 4,
+                                  backgroundColor: AppColors.jabaliBlue
+                                      .withValues(alpha: 0.2),
+                                ),
+                                const SizedBox(width: 4),
+                                const Text(
+                                  'تغطية منخفضة',
+                                  style: TextStyle(fontSize: 10),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const CircleAvatar(
+                                  radius: 4,
+                                  backgroundColor: AppColors.jabaliBlue,
+                                ),
+                                const SizedBox(width: 4),
+                                const Text(
+                                  'تغطية عالية',
+                                  style: TextStyle(fontSize: 10),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showFullScreenMap(
+    BuildContext context,
+    ReportsData data,
+    Map<String, Offset> positions,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          backgroundColor: Colors.white,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            iconTheme: const IconThemeData(color: Colors.black),
+            title: const Text(
+              'خارطة التواجد',
+              style: TextStyle(color: Colors.black),
+            ),
+          ),
+          body: Hero(
+            tag: 'map_hero',
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    final height = constraints.maxHeight;
+
+                    return Stack(
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(painter: YemenMapPainter()),
+                        ),
+                        ...positions.entries.map((entry) {
+                          final province = entry.key;
+                          final position = entry.value;
+
+                          int count = 0;
+                          if (_selectedFilter == 'all') {
+                            count =
+                                (data.clientsByProvince[province] ?? 0) +
+                                (data.agentsByProvince[province] ?? 0);
+                          } else if (_selectedFilter == 'clients') {
+                            count = data.clientsByProvince[province] ?? 0;
+                          } else {
+                            count = data.agentsByProvince[province] ?? 0;
+                          }
+
+                          if (count == 0) return const SizedBox.shrink();
+
+                          return Positioned(
+                            left: position.dx * width,
+                            top: position.dy * height,
+                            child: _buildMapBubble(
+                              context,
+                              province,
+                              count,
+                              scale: 1.5,
+                            ),
+                          );
+                        }),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMapBubble(
+    BuildContext context,
+    String label,
+    int count, {
+    double scale = 1.0,
+  }) {
+    // Dynamic size based on count (clamped)
+    final double size = ((30.0 + (count * 2)).clamp(30.0, 70.0)) * scale;
+    final bool isHighDensity = count > 10;
+
+    return Tooltip(
+      message: '$label: $count',
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              isHighDensity
+                  ? AppColors.jabaliBlue
+                  : AppColors.jabaliBlue.withValues(alpha: 0.4),
+              isHighDensity
+                  ? AppColors.jabaliBlue.withValues(alpha: 0.8)
+                  : AppColors.jabaliBlue.withValues(alpha: 0.2),
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.jabaliBlue.withValues(alpha: 0.2),
+              blurRadius: 8 * scale,
+              spreadRadius: 2 * scale,
+            ),
+          ],
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.5),
+            width: 1.5 * scale,
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                count.toString(),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: size * 0.35,
+                ),
+              ),
+              if (size > 40 * scale)
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 8 * scale,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String label, String value) {
+    final isSelected = _selectedFilter == value;
+    return FilterChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (bool selected) {
+        setState(() {
+          _selectedFilter = value;
+        });
+      },
+      backgroundColor: Colors.white,
+      selectedColor: AppColors.jabaliBlue.withValues(alpha: 0.2),
+      labelStyle: TextStyle(
+        color: isSelected ? AppColors.jabaliBlue : Colors.black87,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isSelected
+              ? AppColors.jabaliBlue
+              : Colors.grey.withValues(alpha: 0.3),
+        ),
+      ),
+    );
+  }
+
   Widget _buildWeeklyChart(BuildContext context, List<int> visits) {
     // Map visits (last 7 days) to days of week.
-    // Assuming visits[6] is today, visits[5] is yesterday, etc.
     final now = DateTime.now();
     final days = List.generate(7, (index) {
       final date = now.subtract(Duration(days: 6 - index));
-      // Simple day name mapping (Arabic)
       const dayNames = [
         'الإثنين',
         'الثلاثاء',
@@ -203,7 +597,7 @@ class ReportsScreen extends ConsumerWidget {
         'السبت',
         'الأحد',
       ];
-      return dayNames[date.weekday - 1]; // weekday is 1..7 (Mon..Sun)
+      return dayNames[date.weekday - 1];
     });
 
     final maxVisits = visits.reduce((curr, next) => curr > next ? curr : next);
@@ -344,4 +738,48 @@ class ReportsScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+class YemenMapPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Use a darker color for better visibility
+    final paint = Paint()
+      ..color =
+          const Color(0xFFE0E0E0) // Darker grey for visibility
+      ..style = PaintingStyle.fill;
+
+    final path = Path();
+    // Approximate Yemen shape (normalized 0..1)
+    // Start top-left (Sa'dah approx)
+    path.moveTo(size.width * 0.25, size.height * 0.20);
+    // Eastward along Saudi border
+    path.lineTo(size.width * 0.50, size.height * 0.22);
+    path.lineTo(size.width * 0.85, size.height * 0.30);
+    // Southward along Oman border
+    path.lineTo(size.width * 0.90, size.height * 0.55);
+    // Westward along Arabian Sea
+    path.lineTo(size.width * 0.60, size.height * 0.75); // Mukalla
+    path.lineTo(size.width * 0.40, size.height * 0.85); // Aden
+    path.lineTo(size.width * 0.25, size.height * 0.80); // Bab al-Mandab
+    // Northward along Red Sea
+    path.lineTo(size.width * 0.20, size.height * 0.50); // Hodeidah
+    path.close();
+
+    // Draw shadow
+    canvas.drawShadow(path, Colors.black.withValues(alpha: 0.15), 4.0, true);
+
+    // Draw shape
+    canvas.drawPath(path, paint);
+
+    // Draw border
+    final borderPaint = Paint()
+      ..color = Colors.grey.withValues(alpha: 0.5)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    canvas.drawPath(path, borderPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

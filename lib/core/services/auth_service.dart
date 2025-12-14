@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import '../constants/api_constants.dart';
 
 // Provider for AuthService
 final authServiceProvider = Provider<AuthService>((ref) {
@@ -25,7 +26,8 @@ class CurrentUserNotifier extends Notifier<Map<String, dynamic>?> {
 class AuthService {
   final _storage = const FlutterSecureStorage();
   // Replace with your actual API URL
-  final String _baseUrl = 'http://10.0.2.2:8000/api';
+  // final String _baseUrl = 'http://10.0.2.2:8000/api';
+  final String _baseUrl = ApiConstants.baseUrl;
 
   Future<Map<String, dynamic>> login(
     String username,
@@ -111,6 +113,19 @@ class AuthService {
     // Store plain password securely for offline verification since we can't replicate Bcrypt client-side easily
     await _storage.write(key: 'password_$username', value: password);
     await _storage.write(key: 'last_user', value: username);
+  }
+
+  Future<void> loginAsDemo() async {
+    await _storage.write(key: 'auth_token', value: 'demo_token');
+    await _storage.write(
+      key: 'user_data_demo',
+      value: jsonEncode({
+        'id': 999,
+        'username': 'demo_user',
+        'name': 'مستخدم تجريبي',
+        'role': 'admin',
+      }),
+    );
   }
 
   Future<void> logout() async {
