@@ -56,6 +56,8 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
   bool _isLoadingLocation = false;
   DateTime? _lastVisit;
   final List<String> _imagePaths = [];
+  final List<String> _insideImagePaths = [];
+  final List<String> _outsideImagePaths = [];
   String? _profileImagePath; // Added for profile image
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -107,6 +109,12 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
     // Initialize images
     if (client != null && client.images.value != null) {
       _imagePaths.addAll(client.images.value!);
+    }
+    if (client != null && client.imagesInside.value != null) {
+      _insideImagePaths.addAll(client.imagesInside.value!);
+    }
+    if (client != null && client.imagesOutside.value != null) {
+      _outsideImagePaths.addAll(client.imagesOutside.value!);
     }
   }
 
@@ -949,10 +957,14 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
     );
   }
 
-  Future<void> _takePicture() async {
+  Future<void> _pickImage(
+    ImageSource source,
+    List<String> targetList,
+    StateSetter setState,
+  ) async {
     try {
       final XFile? photo = await _imagePicker.pickImage(
-        source: ImageSource.camera,
+        source: source,
         maxWidth: 1920,
         maxHeight: 1080,
         imageQuality: 85,
@@ -960,7 +972,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
 
       if (photo != null) {
         setState(() {
-          _imagePaths.add(photo.path);
+          targetList.add(photo.path);
         });
 
         if (mounted) {
@@ -976,14 +988,53 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('خطأ في فتح الكاميرا: $e')));
+        ).showSnackBar(SnackBar(content: Text('خطأ في اختيار الصورة: $e')));
       }
     }
   }
 
-  void _removeImage(int index) {
+  void _showImageSourceDialog(List<String> targetList) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(
+                  Icons.camera_alt,
+                  color: AppColors.jabaliBlue,
+                ),
+                title: const Text('التقاط صورة'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.camera, targetList, setState);
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library,
+                  color: AppColors.jabaliBlue,
+                ),
+                title: const Text('اختيار من المعرض'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.gallery, targetList, setState);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _removeImage(int index, List<String> targetList) {
     setState(() {
-      _imagePaths.removeAt(index);
+      targetList.removeAt(index);
     });
   }
 
@@ -991,12 +1042,52 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_imagePaths.isNotEmpty) ...[
+        _buildSingleImageSection('صور عامة', _imagePaths, Icons.image),
+        const SizedBox(height: 24),
+        _buildSingleImageSection(
+          'صور داخل المحل',
+          _insideImagePaths,
+          Icons.storefront,
+        ),
+        const SizedBox(height: 24),
+        _buildSingleImageSection(
+          'صور خارج المحل',
+          _outsideImagePaths,
+          Icons.store,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSingleImageSection(
+    String title,
+    List<String> imageList,
+    IconData icon,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: AppColors.jabaliBlue, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (imageList.isNotEmpty) ...[
           SizedBox(
             height: 120,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              itemCount: _imagePaths.length,
+              itemCount: imageList.length,
               itemBuilder: (context, index) {
                 return Container(
                   margin: const EdgeInsets.only(left: 8),
@@ -1009,15 +1100,29 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Image.network(
-                          _imagePaths[index],
+                        child: Image.file(
+                          File(imageList[index]),
                           width: 120,
                           height: 120,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
+                            if (imageList[index].startsWith('http')) {
+                              return Image.network(
+                                imageList[index],
+                                width: 120,
+                                height: 120,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: Colors.grey.shade200,
+                                    child: const Icon(Icons.image, size: 40),
+                                  );
+                                },
+                              );
+                            }
                             return Container(
                               color: Colors.grey.shade200,
-                              child: const Icon(Icons.image, size: 40),
+                              child: const Icon(Icons.broken_image, size: 40),
                             );
                           },
                         ),
@@ -1026,7 +1131,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                         top: 4,
                         left: 4,
                         child: GestureDetector(
-                          onTap: () => _removeImage(index),
+                          onTap: () => _removeImage(index, imageList),
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: const BoxDecoration(
@@ -1050,7 +1155,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
           const SizedBox(height: 16),
         ],
         InkWell(
-          onTap: _takePicture,
+          onTap: () => _showImageSourceDialog(imageList),
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
@@ -1077,7 +1182,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  _imagePaths.isEmpty ? 'إضافة صورة' : 'إضافة صورة أخرى',
+                  imageList.isEmpty ? 'إضافة صورة' : 'إضافة صورة أخرى',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -1085,15 +1190,15 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _imagePaths.isEmpty
-                      ? 'اضغط لالتقاط صورة للمحل'
-                      : '${_imagePaths.length} صور مضافة',
+                  imageList.isEmpty
+                      ? 'اضغط لالتقاط صورة'
+                      : '${imageList.length} صور مضافة',
                   style: TextStyle(
                     fontSize: 12,
-                    color: _imagePaths.isNotEmpty
+                    color: imageList.isNotEmpty
                         ? AppColors.success
                         : Colors.grey,
-                    fontWeight: _imagePaths.isNotEmpty
+                    fontWeight: imageList.isNotEmpty
                         ? FontWeight.bold
                         : FontWeight.normal,
                   ),
@@ -1268,6 +1373,8 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                     address: drift.Value(_addressController.text),
                     gpsLocation: drift.Value(_gpsLocation),
                     images: drift.Value(_imagePaths),
+                    imagesInside: drift.Value(_insideImagePaths),
+                    imagesOutside: drift.Value(_outsideImagePaths),
                     profileImage: drift.Value(
                       _profileImagePath,
                     ), // Save profile image

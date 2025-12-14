@@ -26,7 +26,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 5; // Incremented version
+  int get schemaVersion => 6; // Incremented version
 
   // --- Clients Operations ---
   Future<List<Client>> getAllClients() => select(clients).get();
@@ -145,6 +145,17 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(clients, clients.images);
           } catch (e) {
             print('Migration warning: images column might already exist: $e');
+          }
+        }
+
+        if (from < 6) {
+          try {
+            await m.addColumn(clients, clients.imagesInside);
+            await m.addColumn(clients, clients.imagesOutside);
+          } catch (e) {
+            print(
+              'Migration warning: new image columns might already exist: $e',
+            );
           }
         }
       },

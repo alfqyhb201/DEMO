@@ -33,12 +33,16 @@ class Client extends Model
         'type',
         'status',
         'classification_id',
+        'images_inside',
+        'images_outside',
     ];
 
     protected $casts = [
         'is_agent' => 'boolean',
         // 'phone' => 'array', // Handled by accessor
         'images' => 'array',
+        'images_inside' => 'array',
+        'images_outside' => 'array',
         'last_visit' => 'datetime',
         'gps_location' => 'array',
     ];

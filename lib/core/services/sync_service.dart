@@ -222,7 +222,10 @@ class SyncService {
         final payloadMap = jsonDecode(item.payload ?? '{}');
         final localId = payloadMap['id'];
 
-        int? remoteId = await _getRemoteId(item.entity, localId);
+        int? remoteId = payloadMap['remote_id'];
+        if (remoteId == null) {
+          remoteId = await _getRemoteId(item.entity, localId);
+        }
 
         if (remoteId == null) {
           print(
@@ -360,6 +363,20 @@ class SyncService {
               ? (item['images'] as List).cast<String>()
               : (item['images'] != null
                     ? List<String>.from(jsonDecode(item['images']))
+                    : []),
+        ),
+        imagesInside: drift.Value(
+          item['images_inside'] is List
+              ? (item['images_inside'] as List).cast<String>()
+              : (item['images_inside'] != null
+                    ? List<String>.from(jsonDecode(item['images_inside']))
+                    : []),
+        ),
+        imagesOutside: drift.Value(
+          item['images_outside'] is List
+              ? (item['images_outside'] as List).cast<String>()
+              : (item['images_outside'] != null
+                    ? List<String>.from(jsonDecode(item['images_outside']))
                     : []),
         ),
       );
@@ -683,16 +700,19 @@ class SyncService {
 
     // Determine base naming components
     String safeName = 'unknown';
-    String date = DateTime.now().toIso8601String().split('T')[0];
+    final now = DateTime.now();
+    // Format date as DD-MM-YYYY
+    String date =
+        '${now.day.toString().padLeft(2, '0')}-${now.month.toString().padLeft(2, '0')}-${now.year}';
 
     if (entity == 'clients') {
       final name = payload['name']?.toString() ?? 'unknown';
       // Sanitize name: remove everything except a-z, A-Z, 0-9, and _
       safeName = name
           .replaceAll(
-            RegExp(r'[^\w\s]'),
+            RegExp(r'[^\w\s\u0600-\u06FF]'),
             '',
-          ) // Remove non-word chars (removes Arabic)
+          ) // Remove non-word chars (allow Arabic)
           .trim()
           .replaceAll(RegExp(r'\s+'), '_');
 
@@ -713,8 +733,8 @@ class SyncService {
           File(path).existsSync()) {
         final ext = path.split('.').last;
         final filename = '${safeName}_${date}_profile.$ext';
-        // Align with Filament: clients/profiles/{date}_{name}
-        final folder = 'clients/profiles/${date}_$safeName';
+        // Align with Filament: clients/{DD-MM-YYYY}_{name}/profiles
+        final folder = 'clients/${date}_$safeName/profiles';
         print('Uploading profile to: $folder');
 
         final serverPath = await _uploadFile(path, folder, filename);
@@ -724,7 +744,7 @@ class SyncService {
       }
     }
 
-    // Check images list (Clients)
+    // Check images list (Clients - General Gallery)
     if (newPayload.containsKey('images') && newPayload['images'] != null) {
       final images = newPayload['images'];
       if (images is List) {
@@ -739,8 +759,8 @@ class SyncService {
             final timestamp = DateTime.now().millisecondsSinceEpoch;
             final filename =
                 '${safeName}_${date}_gallery_${timestamp}_$index.$ext';
-            // Align with Filament: clients/galleries/{date}_{name}
-            final folder = 'clients/galleries/${date}_$safeName';
+            // Align with Filament: clients/{DD-MM-YYYY}_{name}/galleries
+            final folder = 'clients/${date}_$safeName/galleries';
 
             final serverPath = await _uploadFile(path, folder, filename);
             if (serverPath != null) {
@@ -754,6 +774,74 @@ class SyncService {
           }
         }
         newPayload['images'] = newImages;
+      }
+    }
+
+    // Check images_inside list (Clients - Inside Shop)
+    if (newPayload.containsKey('images_inside') &&
+        newPayload['images_inside'] != null) {
+      final images = newPayload['images_inside'];
+      if (images is List) {
+        final newImages = <String>[];
+        int index = 1;
+        for (final img in images) {
+          final path = img as String;
+          if (path.isNotEmpty &&
+              !path.startsWith('http') &&
+              File(path).existsSync()) {
+            final ext = path.split('.').last;
+            final timestamp = DateTime.now().millisecondsSinceEpoch;
+            final filename =
+                '${safeName}_${date}_inside_${timestamp}_$index.$ext';
+            // Align with Filament: clients/{DD-MM-YYYY}_{name}/galleries/inside
+            final folder = 'clients/${date}_$safeName/galleries/inside';
+
+            final serverPath = await _uploadFile(path, folder, filename);
+            if (serverPath != null) {
+              newImages.add(serverPath);
+            } else {
+              newImages.add(path);
+            }
+            index++;
+          } else {
+            newImages.add(path);
+          }
+        }
+        newPayload['images_inside'] = newImages;
+      }
+    }
+
+    // Check images_outside list (Clients - Outside Shop)
+    if (newPayload.containsKey('images_outside') &&
+        newPayload['images_outside'] != null) {
+      final images = newPayload['images_outside'];
+      if (images is List) {
+        final newImages = <String>[];
+        int index = 1;
+        for (final img in images) {
+          final path = img as String;
+          if (path.isNotEmpty &&
+              !path.startsWith('http') &&
+              File(path).existsSync()) {
+            final ext = path.split('.').last;
+            final timestamp = DateTime.now().millisecondsSinceEpoch;
+            final filename =
+                '${safeName}_${date}_outside_${timestamp}_$index.$ext';
+            // Align with Filament: clients/{DD-MM-YYYY}_{name}/galleries/outside
+            final folder = 'clients/${date}_$safeName/galleries/outside';
+
+            final serverPath = await _uploadFile(path, folder, filename);
+            if (serverPath != null) {
+              newImages.add(serverPath);
+            } else {
+              newImages.add(path);
+            }
+            index++;
+          } else {
+            newImages.add(path);
+          }
+        }
+        newPayload['images_outside'] = newImages;
       }
     }
 

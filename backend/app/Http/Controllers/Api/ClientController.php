@@ -39,6 +39,8 @@ class ClientController extends Controller
             'status' => 'nullable|string',
             'classification_id' => 'nullable|integer',
             'images' => 'nullable', // Can be array or string
+            'images_inside' => 'nullable',
+            'images_outside' => 'nullable',
             'profile_image' => 'nullable|string',
         ]);
 
@@ -78,6 +80,8 @@ class ClientController extends Controller
             'status' => 'nullable|string',
             'classification_id' => 'nullable|integer',
             'images' => 'sometimes|nullable',
+            'images_inside' => 'sometimes|nullable',
+            'images_outside' => 'sometimes|nullable',
             'profile_image' => 'sometimes|nullable|string',
         ]);
 

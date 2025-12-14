@@ -33,6 +33,9 @@ class Clients extends Table {
   TextColumn get address => text().nullable()();
   TextColumn get gpsLocation => text().nullable()();
   TextColumn get images => text().map(const JsonConverter()).nullable()();
+  TextColumn get imagesInside => text().map(const JsonConverter()).nullable()();
+  TextColumn get imagesOutside =>
+      text().map(const JsonConverter()).nullable()();
   TextColumn get profileImage => text().nullable()();
   TextColumn get importance => text().nullable()(); // A, B, C classification
 

@@ -113,9 +113,9 @@ class CustomDrawer extends ConsumerWidget {
                   textColor: AppColors.danger,
                   iconColor: AppColors.danger,
                   isDestructive: true,
-                  onTap: () {
-                    Navigator.pop(context);
-                    _showLogoutDialog(context, ref);
+                  onTap: () async {
+                    // Show dialog first, then handle logout if confirmed
+                    await _showLogoutDialog(context, ref);
                   },
                 ),
               ],
@@ -381,8 +381,8 @@ class CustomDrawer extends ConsumerWidget {
     );
   }
 
-  void _showLogoutDialog(BuildContext context, WidgetRef ref) {
-    showDialog(
+  Future<void> _showLogoutDialog(BuildContext context, WidgetRef ref) async {
+    final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -437,7 +437,7 @@ class CustomDrawer extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(
                     child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () => Navigator.of(context).pop(false),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -456,19 +456,7 @@ class CustomDrawer extends ConsumerWidget {
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () async {
-                        // 1. Close the dialog
-                        Navigator.of(context).pop();
-
-                        // 2. Logout logic matching ProfileScreen
-                        await ref.read(authServiceProvider).logout();
-                        ref.read(currentUserProvider.notifier).clear();
-
-                        // 3. Navigate to login
-                        if (context.mounted) {
-                          context.go('/login');
-                        }
-                      },
+                      onPressed: () => Navigator.of(context).pop(true),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.danger,
                         foregroundColor: Colors.white,
@@ -491,5 +479,18 @@ class CustomDrawer extends ConsumerWidget {
         ),
       ),
     );
+
+    if (confirm == true) {
+      if (context.mounted) {
+        Navigator.pop(context); // Close the drawer
+      }
+
+      await ref.read(authServiceProvider).logout();
+      ref.read(currentUserProvider.notifier).clear();
+
+      if (context.mounted) {
+        context.go('/login');
+      }
+    }
   }
 }

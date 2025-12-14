@@ -123,6 +123,24 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       ).withConverter<List<String>?>($ClientsTable.$converterimagesn);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>?, String>
+  imagesInside = GeneratedColumn<String>(
+    'images_inside',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<List<String>?>($ClientsTable.$converterimagesInsiden);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>?, String>
+  imagesOutside = GeneratedColumn<String>(
+    'images_outside',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<List<String>?>($ClientsTable.$converterimagesOutsiden);
   static const VerificationMeta _profileImageMeta = const VerificationMeta(
     'profileImage',
   );
@@ -265,6 +283,8 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     address,
     gpsLocation,
     images,
+    imagesInside,
+    imagesOutside,
     profileImage,
     importance,
     province,
@@ -474,6 +494,18 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
           data['${effectivePrefix}images'],
         ),
       ),
+      imagesInside: $ClientsTable.$converterimagesInsiden.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}images_inside'],
+        ),
+      ),
+      imagesOutside: $ClientsTable.$converterimagesOutsiden.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}images_outside'],
+        ),
+      ),
       profileImage: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}profile_image'],
@@ -534,6 +566,14 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
       const JsonConverter();
   static TypeConverter<List<String>?, String?> $converterimagesn =
       NullAwareTypeConverter.wrap($converterimages);
+  static TypeConverter<List<String>, String> $converterimagesInside =
+      const JsonConverter();
+  static TypeConverter<List<String>?, String?> $converterimagesInsiden =
+      NullAwareTypeConverter.wrap($converterimagesInside);
+  static TypeConverter<List<String>, String> $converterimagesOutside =
+      const JsonConverter();
+  static TypeConverter<List<String>?, String?> $converterimagesOutsiden =
+      NullAwareTypeConverter.wrap($converterimagesOutside);
 }
 
 class Client extends DataClass implements Insertable<Client> {
@@ -548,6 +588,8 @@ class Client extends DataClass implements Insertable<Client> {
   final String? address;
   final String? gpsLocation;
   final List<String>? images;
+  final List<String>? imagesInside;
+  final List<String>? imagesOutside;
   final String? profileImage;
   final String? importance;
   final String? province;
@@ -571,6 +613,8 @@ class Client extends DataClass implements Insertable<Client> {
     this.address,
     this.gpsLocation,
     this.images,
+    this.imagesInside,
+    this.imagesOutside,
     this.profileImage,
     this.importance,
     this.province,
@@ -617,6 +661,16 @@ class Client extends DataClass implements Insertable<Client> {
     if (!nullToAbsent || images != null) {
       map['images'] = Variable<String>(
         $ClientsTable.$converterimagesn.toSql(images),
+      );
+    }
+    if (!nullToAbsent || imagesInside != null) {
+      map['images_inside'] = Variable<String>(
+        $ClientsTable.$converterimagesInsiden.toSql(imagesInside),
+      );
+    }
+    if (!nullToAbsent || imagesOutside != null) {
+      map['images_outside'] = Variable<String>(
+        $ClientsTable.$converterimagesOutsiden.toSql(imagesOutside),
       );
     }
     if (!nullToAbsent || profileImage != null) {
@@ -678,6 +732,12 @@ class Client extends DataClass implements Insertable<Client> {
       images: images == null && nullToAbsent
           ? const Value.absent()
           : Value(images),
+      imagesInside: imagesInside == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imagesInside),
+      imagesOutside: imagesOutside == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imagesOutside),
       profileImage: profileImage == null && nullToAbsent
           ? const Value.absent()
           : Value(profileImage),
@@ -723,6 +783,8 @@ class Client extends DataClass implements Insertable<Client> {
       address: serializer.fromJson<String?>(json['address']),
       gpsLocation: serializer.fromJson<String?>(json['gpsLocation']),
       images: serializer.fromJson<List<String>?>(json['images']),
+      imagesInside: serializer.fromJson<List<String>?>(json['imagesInside']),
+      imagesOutside: serializer.fromJson<List<String>?>(json['imagesOutside']),
       profileImage: serializer.fromJson<String?>(json['profileImage']),
       importance: serializer.fromJson<String?>(json['importance']),
       province: serializer.fromJson<String?>(json['province']),
@@ -751,6 +813,8 @@ class Client extends DataClass implements Insertable<Client> {
       'address': serializer.toJson<String?>(address),
       'gpsLocation': serializer.toJson<String?>(gpsLocation),
       'images': serializer.toJson<List<String>?>(images),
+      'imagesInside': serializer.toJson<List<String>?>(imagesInside),
+      'imagesOutside': serializer.toJson<List<String>?>(imagesOutside),
       'profileImage': serializer.toJson<String?>(profileImage),
       'importance': serializer.toJson<String?>(importance),
       'province': serializer.toJson<String?>(province),
@@ -777,6 +841,8 @@ class Client extends DataClass implements Insertable<Client> {
     Value<String?> address = const Value.absent(),
     Value<String?> gpsLocation = const Value.absent(),
     Value<List<String>?> images = const Value.absent(),
+    Value<List<String>?> imagesInside = const Value.absent(),
+    Value<List<String>?> imagesOutside = const Value.absent(),
     Value<String?> profileImage = const Value.absent(),
     Value<String?> importance = const Value.absent(),
     Value<String?> province = const Value.absent(),
@@ -800,6 +866,10 @@ class Client extends DataClass implements Insertable<Client> {
     address: address.present ? address.value : this.address,
     gpsLocation: gpsLocation.present ? gpsLocation.value : this.gpsLocation,
     images: images.present ? images.value : this.images,
+    imagesInside: imagesInside.present ? imagesInside.value : this.imagesInside,
+    imagesOutside: imagesOutside.present
+        ? imagesOutside.value
+        : this.imagesOutside,
     profileImage: profileImage.present ? profileImage.value : this.profileImage,
     importance: importance.present ? importance.value : this.importance,
     province: province.present ? province.value : this.province,
@@ -827,6 +897,12 @@ class Client extends DataClass implements Insertable<Client> {
           ? data.gpsLocation.value
           : this.gpsLocation,
       images: data.images.present ? data.images.value : this.images,
+      imagesInside: data.imagesInside.present
+          ? data.imagesInside.value
+          : this.imagesInside,
+      imagesOutside: data.imagesOutside.present
+          ? data.imagesOutside.value
+          : this.imagesOutside,
       profileImage: data.profileImage.present
           ? data.profileImage.value
           : this.profileImage,
@@ -861,6 +937,8 @@ class Client extends DataClass implements Insertable<Client> {
           ..write('address: $address, ')
           ..write('gpsLocation: $gpsLocation, ')
           ..write('images: $images, ')
+          ..write('imagesInside: $imagesInside, ')
+          ..write('imagesOutside: $imagesOutside, ')
           ..write('profileImage: $profileImage, ')
           ..write('importance: $importance, ')
           ..write('province: $province, ')
@@ -889,6 +967,8 @@ class Client extends DataClass implements Insertable<Client> {
     address,
     gpsLocation,
     images,
+    imagesInside,
+    imagesOutside,
     profileImage,
     importance,
     province,
@@ -916,6 +996,8 @@ class Client extends DataClass implements Insertable<Client> {
           other.address == this.address &&
           other.gpsLocation == this.gpsLocation &&
           other.images == this.images &&
+          other.imagesInside == this.imagesInside &&
+          other.imagesOutside == this.imagesOutside &&
           other.profileImage == this.profileImage &&
           other.importance == this.importance &&
           other.province == this.province &&
@@ -941,6 +1023,8 @@ class ClientsCompanion extends UpdateCompanion<Client> {
   final Value<String?> address;
   final Value<String?> gpsLocation;
   final Value<List<String>?> images;
+  final Value<List<String>?> imagesInside;
+  final Value<List<String>?> imagesOutside;
   final Value<String?> profileImage;
   final Value<String?> importance;
   final Value<String?> province;
@@ -964,6 +1048,8 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     this.address = const Value.absent(),
     this.gpsLocation = const Value.absent(),
     this.images = const Value.absent(),
+    this.imagesInside = const Value.absent(),
+    this.imagesOutside = const Value.absent(),
     this.profileImage = const Value.absent(),
     this.importance = const Value.absent(),
     this.province = const Value.absent(),
@@ -988,6 +1074,8 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     this.address = const Value.absent(),
     this.gpsLocation = const Value.absent(),
     this.images = const Value.absent(),
+    this.imagesInside = const Value.absent(),
+    this.imagesOutside = const Value.absent(),
     this.profileImage = const Value.absent(),
     this.importance = const Value.absent(),
     this.province = const Value.absent(),
@@ -1012,6 +1100,8 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     Expression<String>? address,
     Expression<String>? gpsLocation,
     Expression<String>? images,
+    Expression<String>? imagesInside,
+    Expression<String>? imagesOutside,
     Expression<String>? profileImage,
     Expression<String>? importance,
     Expression<String>? province,
@@ -1036,6 +1126,8 @@ class ClientsCompanion extends UpdateCompanion<Client> {
       if (address != null) 'address': address,
       if (gpsLocation != null) 'gps_location': gpsLocation,
       if (images != null) 'images': images,
+      if (imagesInside != null) 'images_inside': imagesInside,
+      if (imagesOutside != null) 'images_outside': imagesOutside,
       if (profileImage != null) 'profile_image': profileImage,
       if (importance != null) 'importance': importance,
       if (province != null) 'province': province,
@@ -1062,6 +1154,8 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     Value<String?>? address,
     Value<String?>? gpsLocation,
     Value<List<String>?>? images,
+    Value<List<String>?>? imagesInside,
+    Value<List<String>?>? imagesOutside,
     Value<String?>? profileImage,
     Value<String?>? importance,
     Value<String?>? province,
@@ -1086,6 +1180,8 @@ class ClientsCompanion extends UpdateCompanion<Client> {
       address: address ?? this.address,
       gpsLocation: gpsLocation ?? this.gpsLocation,
       images: images ?? this.images,
+      imagesInside: imagesInside ?? this.imagesInside,
+      imagesOutside: imagesOutside ?? this.imagesOutside,
       profileImage: profileImage ?? this.profileImage,
       importance: importance ?? this.importance,
       province: province ?? this.province,
@@ -1140,6 +1236,16 @@ class ClientsCompanion extends UpdateCompanion<Client> {
         $ClientsTable.$converterimagesn.toSql(images.value),
       );
     }
+    if (imagesInside.present) {
+      map['images_inside'] = Variable<String>(
+        $ClientsTable.$converterimagesInsiden.toSql(imagesInside.value),
+      );
+    }
+    if (imagesOutside.present) {
+      map['images_outside'] = Variable<String>(
+        $ClientsTable.$converterimagesOutsiden.toSql(imagesOutside.value),
+      );
+    }
     if (profileImage.present) {
       map['profile_image'] = Variable<String>(profileImage.value);
     }
@@ -1190,6 +1296,8 @@ class ClientsCompanion extends UpdateCompanion<Client> {
           ..write('address: $address, ')
           ..write('gpsLocation: $gpsLocation, ')
           ..write('images: $images, ')
+          ..write('imagesInside: $imagesInside, ')
+          ..write('imagesOutside: $imagesOutside, ')
           ..write('profileImage: $profileImage, ')
           ..write('importance: $importance, ')
           ..write('province: $province, ')
@@ -6608,6 +6716,8 @@ typedef $$ClientsTableCreateCompanionBuilder =
       Value<String?> address,
       Value<String?> gpsLocation,
       Value<List<String>?> images,
+      Value<List<String>?> imagesInside,
+      Value<List<String>?> imagesOutside,
       Value<String?> profileImage,
       Value<String?> importance,
       Value<String?> province,
@@ -6633,6 +6743,8 @@ typedef $$ClientsTableUpdateCompanionBuilder =
       Value<String?> address,
       Value<String?> gpsLocation,
       Value<List<String>?> images,
+      Value<List<String>?> imagesInside,
+      Value<List<String>?> imagesOutside,
       Value<String?> profileImage,
       Value<String?> importance,
       Value<String?> province,
@@ -6709,6 +6821,18 @@ class $$ClientsTableFilterComposer
   ColumnWithTypeConverterFilters<List<String>?, List<String>, String>
   get images => $composableBuilder(
     column: $table.images,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>?, List<String>, String>
+  get imagesInside => $composableBuilder(
+    column: $table.imagesInside,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>?, List<String>, String>
+  get imagesOutside => $composableBuilder(
+    column: $table.imagesOutside,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -6832,6 +6956,16 @@ class $$ClientsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get imagesInside => $composableBuilder(
+    column: $table.imagesInside,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imagesOutside => $composableBuilder(
+    column: $table.imagesOutside,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get profileImage => $composableBuilder(
     column: $table.profileImage,
     builder: (column) => ColumnOrderings(column),
@@ -6932,6 +7066,18 @@ class $$ClientsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<List<String>?, String> get images =>
       $composableBuilder(column: $table.images, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<List<String>?, String> get imagesInside =>
+      $composableBuilder(
+        column: $table.imagesInside,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<List<String>?, String> get imagesOutside =>
+      $composableBuilder(
+        column: $table.imagesOutside,
+        builder: (column) => column,
+      );
+
   GeneratedColumn<String> get profileImage => $composableBuilder(
     column: $table.profileImage,
     builder: (column) => column,
@@ -7011,6 +7157,8 @@ class $$ClientsTableTableManager
                 Value<String?> address = const Value.absent(),
                 Value<String?> gpsLocation = const Value.absent(),
                 Value<List<String>?> images = const Value.absent(),
+                Value<List<String>?> imagesInside = const Value.absent(),
+                Value<List<String>?> imagesOutside = const Value.absent(),
                 Value<String?> profileImage = const Value.absent(),
                 Value<String?> importance = const Value.absent(),
                 Value<String?> province = const Value.absent(),
@@ -7034,6 +7182,8 @@ class $$ClientsTableTableManager
                 address: address,
                 gpsLocation: gpsLocation,
                 images: images,
+                imagesInside: imagesInside,
+                imagesOutside: imagesOutside,
                 profileImage: profileImage,
                 importance: importance,
                 province: province,
@@ -7059,6 +7209,8 @@ class $$ClientsTableTableManager
                 Value<String?> address = const Value.absent(),
                 Value<String?> gpsLocation = const Value.absent(),
                 Value<List<String>?> images = const Value.absent(),
+                Value<List<String>?> imagesInside = const Value.absent(),
+                Value<List<String>?> imagesOutside = const Value.absent(),
                 Value<String?> profileImage = const Value.absent(),
                 Value<String?> importance = const Value.absent(),
                 Value<String?> province = const Value.absent(),
@@ -7082,6 +7234,8 @@ class $$ClientsTableTableManager
                 address: address,
                 gpsLocation: gpsLocation,
                 images: images,
+                imagesInside: imagesInside,
+                imagesOutside: imagesOutside,
                 profileImage: profileImage,
                 importance: importance,
                 province: province,

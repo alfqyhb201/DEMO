@@ -68,7 +68,19 @@ class ClientDetailsScreen extends ConsumerWidget {
                         4,
                         _buildImagesSection(context, client),
                       ),
-                    _buildAnimatedItem(5, _buildDebugSection(context, client)),
+                    if (client.imagesInside != null &&
+                        client.imagesInside!.isNotEmpty)
+                      _buildAnimatedItem(
+                        5,
+                        _buildInsideImagesSection(context, client),
+                      ),
+                    if (client.imagesOutside != null &&
+                        client.imagesOutside!.isNotEmpty)
+                      _buildAnimatedItem(
+                        6,
+                        _buildOutsideImagesSection(context, client),
+                      ),
+                    _buildAnimatedItem(7, _buildDebugSection(context, client)),
                   ]),
                 ),
               ),
@@ -1052,6 +1064,138 @@ class ClientDetailsScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildInsideImagesSection(BuildContext context, Client client) {
+    return _buildSectionCard(
+      context: context,
+      title: 'صور داخل المحل',
+      icon: Icons.storefront_outlined,
+      children: [
+        SizedBox(
+          height: 140,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: client.imagesInside?.length ?? 0,
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ImageViewerScreen(
+                        imagePaths: client.imagesInside ?? [],
+                        initialIndex: index,
+                      ),
+                    ),
+                  );
+                },
+                child: Hero(
+                  tag: 'client_inside_image_${client.id}_$index',
+                  child: Container(
+                    margin: const EdgeInsets.only(left: 12),
+                    width: 140,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image(
+                        image: _getImageProvider(client.imagesInside![index]),
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: Colors.grey.shade200,
+                            child: const Icon(
+                              Icons.broken_image,
+                              size: 40,
+                              color: Colors.grey,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOutsideImagesSection(BuildContext context, Client client) {
+    return _buildSectionCard(
+      context: context,
+      title: 'صور خارج المحل',
+      icon: Icons.camera_outdoor_outlined,
+      children: [
+        SizedBox(
+          height: 140,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: client.imagesOutside?.length ?? 0,
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ImageViewerScreen(
+                        imagePaths: client.imagesOutside ?? [],
+                        initialIndex: index,
+                      ),
+                    ),
+                  );
+                },
+                child: Hero(
+                  tag: 'client_outside_image_${client.id}_$index',
+                  child: Container(
+                    margin: const EdgeInsets.only(left: 12),
+                    width: 140,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image(
+                        image: _getImageProvider(client.imagesOutside![index]),
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: Colors.grey.shade200,
+                            child: const Icon(
+                              Icons.broken_image,
+                              size: 40,
+                              color: Colors.grey,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

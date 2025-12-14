@@ -106,6 +106,8 @@ class ClientController extends Notifier<AsyncValue<void>> {
         'loyalty_level': client.loyaltyLevel.value,
         'notes': client.notes.value,
         'images': client.images.value,
+        'images_inside': client.imagesInside.value,
+        'images_outside': client.imagesOutside.value,
         'profile_image': client.profileImage.value,
         'last_visit': client.lastVisit.value?.toIso8601String(),
       };
@@ -137,6 +139,8 @@ class ClientController extends Notifier<AsyncValue<void>> {
         'loyalty_level': client.loyaltyLevel.value,
         'notes': client.notes.value,
         'images': client.images.value,
+        'images_inside': client.imagesInside.value,
+        'images_outside': client.imagesOutside.value,
         'profile_image': client.profileImage.value,
         'last_visit': client.lastVisit.value?.toIso8601String(),
       };
@@ -273,12 +277,19 @@ class ClientEmployeesController extends Notifier<AsyncValue<void>> {
   Future<void> deleteEmployee(int id) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
+      // Get remote ID before deleting
+      final employee = await (_db.select(
+        _db.clientEmployees,
+      )..where((e) => e.id.equals(id))).getSingleOrNull();
+      final remoteId = employee?.remoteId;
+
       await (_db.delete(
         _db.clientEmployees,
       )..where((e) => e.id.equals(id))).go();
 
       await _syncService.queueOperation('client_employees', 'delete', {
         'id': id,
+        'remote_id': remoteId,
       });
     });
   }
