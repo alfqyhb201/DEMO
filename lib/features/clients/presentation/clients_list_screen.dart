@@ -16,6 +16,8 @@ import 'client_employee_form_dialog.dart';
 import 'all_employees_list_screen.dart';
 import '../../../core/layout/custom_drawer.dart';
 
+import '../../../core/widgets/shimmer_loading.dart';
+
 class ClientsListScreen extends ConsumerStatefulWidget {
   const ClientsListScreen({super.key});
 
@@ -122,6 +124,29 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
                   ),
                 ),
               ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.sync, color: Colors.white),
+                      onPressed: () async {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('جاري مزامنة البيانات...'),
+                            duration: Duration(seconds: 1),
+                          ),
+                        );
+                        await ref.read(syncServiceProvider).syncAll();
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ),
             SliverPersistentHeader(
               delegate: _SliverAppBarDelegate(
@@ -339,7 +364,13 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
           },
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: 6,
+        separatorBuilder: (context, index) => const SizedBox(height: 12),
+        itemBuilder: (context, index) =>
+            const ShimmerLoading(isLoading: true, child: SkeletonCard()),
+      ),
       error: (error, stack) => Center(child: Text('Error: $error')),
     );
   }

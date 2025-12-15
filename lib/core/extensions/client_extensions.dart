@@ -30,4 +30,26 @@ extension ClientExtensions on Client {
       return [p]; // Fallback to original if cleaning results in empty string
     }).toList();
   }
+
+  /// Returns the profile image if available, otherwise falls back to the first available shop image.
+  /// Priority: Profile Image -> Inside Shop -> Outside Shop -> General Images
+  String? get effectiveProfileImage {
+    if (profileImage != null && profileImage!.isNotEmpty) {
+      return profileImage;
+    }
+
+    if (imagesInside != null && imagesInside!.isNotEmpty) {
+      return imagesInside!.first;
+    }
+
+    if (imagesOutside != null && imagesOutside!.isNotEmpty) {
+      return imagesOutside!.first;
+    }
+
+    if (images != null && images!.isNotEmpty) {
+      return images!.first;
+    }
+
+    return null;
+  }
 }

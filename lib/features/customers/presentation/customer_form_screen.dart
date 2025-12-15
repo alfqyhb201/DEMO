@@ -963,25 +963,48 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
     StateSetter setState,
   ) async {
     try {
-      final XFile? photo = await _imagePicker.pickImage(
-        source: source,
-        maxWidth: 1920,
-        maxHeight: 1080,
-        imageQuality: 85,
-      );
+      if (source == ImageSource.gallery) {
+        final List<XFile> photos = await _imagePicker.pickMultiImage(
+          maxWidth: 1920,
+          maxHeight: 1080,
+          imageQuality: 85,
+        );
 
-      if (photo != null) {
-        setState(() {
-          targetList.add(photo.path);
-        });
+        if (photos.isNotEmpty) {
+          setState(() {
+            targetList.addAll(photos.map((p) => p.path));
+          });
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('تم إضافة الصورة بنجاح'),
-              backgroundColor: AppColors.success,
-            ),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('تم إضافة ${photos.length} صور بنجاح'),
+                backgroundColor: AppColors.success,
+              ),
+            );
+          }
+        }
+      } else {
+        final XFile? photo = await _imagePicker.pickImage(
+          source: source,
+          maxWidth: 1920,
+          maxHeight: 1080,
+          imageQuality: 85,
+        );
+
+        if (photo != null) {
+          setState(() {
+            targetList.add(photo.path);
+          });
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('تم إضافة الصورة بنجاح'),
+                backgroundColor: AppColors.success,
+              ),
+            );
+          }
         }
       }
     } catch (e) {
@@ -1042,8 +1065,8 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSingleImageSection('صور عامة', _imagePaths, Icons.image),
-        const SizedBox(height: 24),
+        // _buildSingleImageSection('صور عامة', _imagePaths, Icons.image),
+        // const SizedBox(height: 24),
         _buildSingleImageSection(
           'صور داخل المحل',
           _insideImagePaths,

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/sync_service.dart';
 import 'campaigns_list.dart';
 import '../../../core/widgets/coming_soon_widget.dart';
 import '../../../core/layout/custom_drawer.dart';
@@ -109,8 +110,25 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
                           ),
                         ),
                       ),
-                      // Placeholder to balance the row
-                      const SizedBox(width: 48),
+                      // Sync Button
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.sync, color: Colors.white),
+                          onPressed: () async {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('جاري مزامنة البيانات...'),
+                                duration: Duration(seconds: 1),
+                              ),
+                            );
+                            await ref.read(syncServiceProvider).syncAll();
+                          },
+                        ),
+                      ),
                     ],
                   ),
                 ),

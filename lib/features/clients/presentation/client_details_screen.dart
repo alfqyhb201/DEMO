@@ -36,7 +36,7 @@ class ClientDetailsScreen extends ConsumerWidget {
           }
 
           debugPrint(
-            'DEBUG: ClientDetailsScreen build - Client: ${client.name}, ProfileImage: ${client.profileImage}',
+            'DEBUG: ClientDetailsScreen build - Client: ${client.name}, ProfileImage: ${client.effectiveProfileImage}',
           );
 
           return CustomScrollView(
@@ -63,11 +63,11 @@ class ClientDetailsScreen extends ConsumerWidget {
                       3,
                       _buildVisitInfoSection(context, client),
                     ),
-                    if (client.images != null && client.images!.isNotEmpty)
-                      _buildAnimatedItem(
-                        4,
-                        _buildImagesSection(context, client),
-                      ),
+                    // if (client.images != null && client.images!.isNotEmpty)
+                    //   _buildAnimatedItem(
+                    //     4,
+                    //     _buildImagesSection(context, client),
+                    //   ),
                     if (client.imagesInside != null &&
                         client.imagesInside!.isNotEmpty)
                       _buildAnimatedItem(
@@ -172,9 +172,9 @@ class ClientDetailsScreen extends ConsumerWidget {
           fit: StackFit.expand,
           children: [
             // Background Image or Gradient
-            client.profileImage != null
+            client.effectiveProfileImage != null
                 ? Image(
-                    image: _getImageProvider(client.profileImage!),
+                    image: _getImageProvider(client.effectiveProfileImage!),
                     fit: BoxFit.cover,
                   )
                 : Container(
@@ -252,17 +252,21 @@ class ClientDetailsScreen extends ConsumerWidget {
                             backgroundColor: Colors.white.withValues(
                               alpha: 0.9,
                             ),
-                            backgroundImage: client.profileImage != null
-                                ? _getImageProvider(client.profileImage!)
+                            backgroundImage:
+                                client.effectiveProfileImage != null
+                                ? _getImageProvider(
+                                    client.effectiveProfileImage!,
+                                  )
                                 : null,
-                            onBackgroundImageError: client.profileImage != null
+                            onBackgroundImageError:
+                                client.effectiveProfileImage != null
                                 ? (exception, stackTrace) {
                                     debugPrint(
                                       'DEBUG: Image load error: $exception',
                                     );
                                   }
                                 : null,
-                            child: client.profileImage == null
+                            child: client.effectiveProfileImage == null
                                 ? const Icon(
                                     Icons.store,
                                     size: 40,
@@ -759,17 +763,18 @@ class ClientDetailsScreen extends ConsumerWidget {
           Text('ID: ${client.id}'),
           Text('Remote ID: ${client.remoteId}'),
           Text('Profile Image Path: ${client.profileImage}'),
+          Text('Effective Profile Image: ${client.effectiveProfileImage}'),
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: () async {
-              if (client.profileImage == null) {
+              if (client.effectiveProfileImage == null) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('No profile image path')),
                 );
                 return;
               }
 
-              final path = client.profileImage!;
+              final path = client.effectiveProfileImage!;
               String cleanPath = path.replaceAll('\\', '/');
               if (cleanPath.startsWith('/')) cleanPath = cleanPath.substring(1);
               final url = '${ApiConstants.storageUrl}/$cleanPath';

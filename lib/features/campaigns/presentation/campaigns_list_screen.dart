@@ -5,6 +5,8 @@ import '../../../core/constants/app_colors.dart';
 
 import '../../../core/widgets/coming_soon_widget.dart';
 
+import '../../../core/services/sync_service.dart';
+
 class CampaignsListScreen extends ConsumerWidget {
   const CampaignsListScreen({super.key});
 
@@ -12,7 +14,23 @@ class CampaignsListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('الحملات')),
+      appBar: AppBar(
+        title: const Text('الحملات'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.sync),
+            onPressed: () async {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('جاري مزامنة البيانات...'),
+                  duration: Duration(seconds: 1),
+                ),
+              );
+              await ref.read(syncServiceProvider).syncAll();
+            },
+          ),
+        ],
+      ),
       body: const ComingSoonWidget(
         title: 'الحملات',
         subtitle:
