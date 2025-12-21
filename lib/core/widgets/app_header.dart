@@ -6,6 +6,7 @@ class AppHeader extends StatelessWidget {
   final List<Widget>? actions;
   final bool showBackButton;
   final VoidCallback? onMenuPressed;
+  final Color? backgroundColor;
 
   const AppHeader({
     super.key,
@@ -13,6 +14,7 @@ class AppHeader extends StatelessWidget {
     this.actions,
     this.showBackButton = true,
     this.onMenuPressed,
+    this.backgroundColor,
   });
 
   @override
@@ -24,9 +26,9 @@ class AppHeader extends StatelessWidget {
         left: 16,
         right: 16,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.darkCard,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: backgroundColor ?? AppColors.darkCard,
+        borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(32),
           bottomRight: Radius.circular(32),
         ),

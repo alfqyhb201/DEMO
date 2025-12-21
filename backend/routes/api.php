@@ -18,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+    Route::get('/users', [\App\Http\Controllers\Api\UserController::class, 'index']);
 
     // Clients
     Route::apiResource('clients', ClientController::class);
@@ -44,4 +45,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Upload
     Route::post('upload', [\App\Http\Controllers\Api\UploadController::class, 'upload']);
+
+    // Inventory
+    Route::post('inventory/return', [\App\Http\Controllers\Api\InventoryController::class, 'returnAssignment']);
+    Route::apiResource('inventory_assignments', \App\Http\Controllers\Api\InventoryAssignmentController::class);
+    Route::apiResource('inventory_distributions', \App\Http\Controllers\Api\InventoryDistributionController::class);
+    Route::apiResource('categories', \App\Http\Controllers\Api\CategoryController::class);
+    Route::apiResource('items', \App\Http\Controllers\Api\ItemController::class);
 });

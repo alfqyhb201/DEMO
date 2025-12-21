@@ -15,6 +15,8 @@ import '../../../core/extensions/client_extensions.dart';
 import '../../customers/presentation/customer_form_screen.dart';
 
 import 'client_employees_screen.dart';
+import '../../../core/services/permission_service.dart';
+import '../../inventory/presentation/client_distribution_dialog.dart';
 
 class ClientDetailsScreen extends ConsumerWidget {
   final int clientId;
@@ -54,33 +56,44 @@ class ClientDetailsScreen extends ConsumerWidget {
                       1,
                       _buildEmployeesSection(context, client),
                     ),
-                    if (client.gpsLocation != null)
+                    if (client.gpsLocation != null &&
+                        ref.read(permissionServiceProvider).canViewMap())
                       _buildAnimatedItem(
                         2,
                         _buildLocationSection(context, client),
                       ),
                     _buildAnimatedItem(
                       3,
+                      _buildShopInfoSection(context, client),
+                    ),
+                    _buildAnimatedItem(
+                      4,
+                      _buildCooperationAndSalesSection(context, client),
+                    ),
+                    _buildAnimatedItem(
+                      5,
+                      _buildFeedbackAndSuggestionsSection(context, client),
+                    ),
+                    _buildAnimatedItem(
+                      6,
+                      _buildSpecificDataSection(context, client),
+                    ),
+                    _buildAnimatedItem(
+                      7,
                       _buildVisitInfoSection(context, client),
                     ),
-                    // if (client.images != null && client.images!.isNotEmpty)
-                    //   _buildAnimatedItem(
-                    //     4,
-                    //     _buildImagesSection(context, client),
-                    //   ),
                     if (client.imagesInside != null &&
                         client.imagesInside!.isNotEmpty)
                       _buildAnimatedItem(
-                        5,
+                        8,
                         _buildInsideImagesSection(context, client),
                       ),
                     if (client.imagesOutside != null &&
                         client.imagesOutside!.isNotEmpty)
                       _buildAnimatedItem(
-                        6,
+                        9,
                         _buildOutsideImagesSection(context, client),
                       ),
-                    _buildAnimatedItem(7, _buildDebugSection(context, client)),
                   ]),
                 ),
               ),
@@ -118,8 +131,9 @@ class ClientDetailsScreen extends ConsumerWidget {
     WidgetRef ref,
     Client client,
   ) {
-    // 48-hour edit rule
-    final canEdit = DateTime.now().difference(client.createdAt).inHours <= 48;
+    final permissionService = ref.watch(permissionServiceProvider);
+    final canEdit = permissionService.canEditClient(client.createdAt);
+    final canDelete = permissionService.canDeleteClient();
 
     return SliverAppBar(
       expandedHeight: 320.0,
@@ -128,6 +142,27 @@ class ClientDetailsScreen extends ConsumerWidget {
       backgroundColor: AppColors.jabaliBlue,
       stretch: true,
       actions: [
+        if (permissionService.isMarketer)
+          Container(
+            margin: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.card_giftcard, color: Colors.white),
+              tooltip: 'صرف هدية',
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => ClientDistributionDialog(
+                    clientId: client.id,
+                    clientName: client.name,
+                  ),
+                );
+              },
+            ),
+          ),
         if (canEdit)
           Container(
             margin: const EdgeInsets.all(8),
@@ -150,18 +185,37 @@ class ClientDetailsScreen extends ConsumerWidget {
                 );
               },
             ),
+          )
+        else if (permissionService.isMarketer)
+          Container(
+            margin: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.lock_clock, color: Colors.grey),
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('لا يمكن تعديل العميل بعد مرور 24 ساعة'),
+                  ),
+                );
+              },
+            ),
           ),
-        Container(
-          margin: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.2),
-            shape: BoxShape.circle,
+        if (canDelete)
+          Container(
+            margin: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.delete, color: Colors.white),
+              onPressed: () => _showDeleteDialog(context, ref),
+            ),
           ),
-          child: IconButton(
-            icon: const Icon(Icons.delete, color: Colors.white),
-            onPressed: () => _showDeleteDialog(context, ref),
-          ),
-        ),
       ],
       flexibleSpace: FlexibleSpaceBar(
         stretchModes: const [
@@ -445,8 +499,20 @@ class ClientDetailsScreen extends ConsumerWidget {
       title: 'معلومات الاتصال',
       icon: Icons.contact_phone_outlined,
       children: [
-        if (client.shopPhoneNumbers.isNotEmpty) ...[
-          ...client.shopPhoneNumbers.map((phone) => _buildPhoneItem(phone)),
+        if (client.shopPhoneList.isNotEmpty) ...[
+          const Text(
+            'أرقام المحل:',
+            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+          ),
+          ...client.shopPhoneList.map((phone) => _buildPhoneItem(phone)),
+          const SizedBox(height: 12),
+        ],
+        if (client.phoneNumbers.isNotEmpty) ...[
+          const Text(
+            'أرقام المالك:',
+            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+          ),
+          ...client.phoneNumbers.map((phone) => _buildPhoneItem(phone)),
           const SizedBox(height: 16),
         ],
         Row(
@@ -511,6 +577,77 @@ class ClientDetailsScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildEmployeesSection(BuildContext context, Client client) {
+    return _buildSectionCard(
+      context: context,
+      title: 'الموظفين',
+      icon: Icons.people_outline,
+      children: [
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ClientEmployeesScreen(
+                  clientId: client.id,
+                  clientName: client.name,
+                ),
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.jabaliBlue.withOpacity(0.05),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.jabaliBlue.withOpacity(0.1)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.jabaliBlue.withOpacity(0.1),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.people,
+                    color: AppColors.jabaliBlue,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                const Expanded(
+                  child: Text(
+                    'عرض وإدارة الموظفين',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2D3436),
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -618,6 +755,7 @@ class ClientDetailsScreen extends ConsumerWidget {
               ? '${client.lastVisit!.year}-${client.lastVisit!.month.toString().padLeft(2, '0')}-${client.lastVisit!.day.toString().padLeft(2, '0')}'
               : 'غير محدد',
           Icons.history,
+          iconColor: Colors.blue,
         ),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 12),
@@ -628,6 +766,7 @@ class ClientDetailsScreen extends ConsumerWidget {
           client.loyaltyLevel ?? 'غير محدد',
           Icons.star_outline,
           valueColor: AppColors.jabaliGold,
+          iconColor: AppColors.jabaliGold,
         ),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 12),
@@ -638,6 +777,7 @@ class ClientDetailsScreen extends ConsumerWidget {
           client.importance ?? 'C',
           Icons.priority_high,
           valueColor: _getImportanceColor(client.importance),
+          iconColor: _getImportanceColor(client.importance),
         ),
       ],
     );
@@ -659,239 +799,363 @@ class ClientDetailsScreen extends ConsumerWidget {
     String value,
     IconData icon, {
     Color? valueColor,
+    Color? iconColor,
   }) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: Colors.grey.shade400),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-        ),
-        const Spacer(),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-            color: valueColor ?? const Color(0xFF2D3436),
+    final effectiveIconColor = iconColor ?? AppColors.jabaliBlue;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE9ECEF)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: effectiveIconColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 20, color: effectiveIconColor),
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildImagesSection(BuildContext context, Client client) {
-    return _buildSectionCard(
-      context: context,
-      title: 'صور المحل',
-      icon: Icons.photo_library_outlined,
-      children: [
-        SizedBox(
-          height: 140,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: client.images?.length ?? 0,
-            itemBuilder: (context, index) {
-              return GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ImageViewerScreen(
-                        imagePaths: client.images ?? [],
-                        initialIndex: index,
-                      ),
-                    ),
-                  );
-                },
-                child: Hero(
-                  tag: 'client_image_${client.id}_$index',
-                  child: Container(
-                    margin: const EdgeInsets.only(left: 12),
-                    width: 140,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Image(
-                        image: _getImageProvider(client.images![index]),
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            color: Colors.grey.shade200,
-                            child: const Icon(
-                              Icons.broken_image,
-                              size: 40,
-                              color: Colors.grey,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDebugSection(BuildContext context, Client client) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(top: 20),
-      color: Colors.grey.shade200,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Debug Info (For Troubleshooting)',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          Text('ID: ${client.id}'),
-          Text('Remote ID: ${client.remoteId}'),
-          Text('Profile Image Path: ${client.profileImage}'),
-          Text('Effective Profile Image: ${client.effectiveProfileImage}'),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: () async {
-              if (client.effectiveProfileImage == null) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('No profile image path')),
-                );
-                return;
-              }
-
-              final path = client.effectiveProfileImage!;
-              String cleanPath = path.replaceAll('\\', '/');
-              if (cleanPath.startsWith('/')) cleanPath = cleanPath.substring(1);
-              final url = '${ApiConstants.storageUrl}/$cleanPath';
-              final encodedUrl = Uri.encodeFull(url);
-
-              debugPrint('Testing connection to: $encodedUrl');
-
-              try {
-                final response = await HttpClient()
-                    .getUrl(Uri.parse(encodedUrl))
-                    .then((request) => request.close());
-
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Status: ${response.statusCode}'),
-                      backgroundColor: response.statusCode == 200
-                          ? Colors.green
-                          : Colors.red,
-                    ),
-                  );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Error: $e'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              }
-            },
-            child: const Text('Test Image Connection'),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: valueColor ?? const Color(0xFF2D3436),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEmployeesSection(BuildContext context, Client client) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => ClientEmployeesScreen(
-              clientId: client.id,
-              clientName: client.name,
+  Widget _buildExpandableTextRow(
+    IconData icon,
+    String label,
+    String text, {
+    Color? iconColor,
+  }) {
+    final effectiveIconColor = iconColor ?? AppColors.jabaliBlue;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE9ECEF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: effectiveIconColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 20, color: effectiveIconColor),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2D3436),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF636E72),
+              height: 1.6,
             ),
           ),
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.jabaliBlue.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.people_alt_outlined,
-                color: AppColors.jabaliBlue,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 16),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'الموظفين',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF2D3436),
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'إدارة الموظفين المرتبطين',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF636E72)),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.arrow_forward_ios,
-                size: 16,
-                color: Colors.grey,
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
+  }
+
+  Widget _buildShopInfoSection(BuildContext context, Client client) {
+    return _buildSectionCard(
+      context: context,
+      title: 'بيانات المحل والمالك',
+      icon: Icons.store,
+      children: [
+        _buildInfoRow(
+          'اسم المحل',
+          client.shopName ?? '-',
+          Icons.store,
+          iconColor: Colors.blue,
+        ),
+        if (client.shopPhones != null && client.shopPhones!.isNotEmpty)
+          _buildInfoRow(
+            'هواتف المحل',
+            client.shopPhones!.join(', '),
+            Icons.phone,
+            iconColor: Colors.green,
+          ),
+        _buildInfoRow(
+          'اسم المالك',
+          (client.ownerName != null && client.ownerName!.isNotEmpty)
+              ? client.ownerName!
+              : client.name,
+          Icons.person,
+          iconColor: Colors.indigo,
+        ),
+        if (client.ownerPhones != null && client.ownerPhones!.isNotEmpty)
+          _buildInfoRow(
+            'هواتف المالك',
+            client.ownerPhones!.join(', '),
+            Icons.phone_android,
+            iconColor: Colors.green,
+          ),
+        _buildInfoRow(
+          'حجم المحل',
+          client.shopSize ?? '-',
+          Icons.straighten,
+          iconColor: Colors.teal,
+        ),
+        if (client.technicianCount != null)
+          _buildInfoRow(
+            'عدد الفنيين',
+            client.technicianCount.toString(),
+            Icons.engineering,
+            iconColor: Colors.orange,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildCooperationAndSalesSection(BuildContext context, Client client) {
+    return _buildSectionCard(
+      context: context,
+      title: 'التعامل والمبيعات',
+      icon: Icons.handshake,
+      children: [
+        _buildInfoRow(
+          'مستوى التعامل',
+          client.cooperationLevel ?? '-',
+          Icons.handshake,
+          iconColor: Colors.blue,
+        ),
+        if (client.hasBias == true)
+          _buildInfoRow(
+            'التعصب لشركة',
+            client.biasCompanyName ?? '-',
+            Icons.business,
+            iconColor: Colors.red,
+          ),
+        _buildInfoRow(
+          'المورد الرئيسي',
+          client.mainSupplierName ?? '-',
+          Icons.local_shipping,
+          iconColor: Colors.indigo,
+        ),
+        if (client.supplierSatisfactionRating != null)
+          _buildInfoRow(
+            'تقييم المورد',
+            '${client.supplierSatisfactionRating}/5',
+            Icons.star,
+            iconColor: Colors.amber,
+          ),
+        _buildInfoRow(
+          'توفر بضاعة المنافسين',
+          client.competitorGoodsAvailability ?? '-',
+          Icons.inventory,
+          iconColor: Colors.orange,
+        ),
+        _buildInfoRow(
+          'توفر بضاعة الجبلي',
+          client.aljabaliGoodsAvailability ?? '-',
+          Icons.check_circle,
+          iconColor: Colors.teal,
+        ),
+        _buildInfoRow(
+          'الأكثر مبيعاً (الجبلي)',
+          client.bestSellingItemAljabali ?? '-',
+          Icons.trending_up,
+          iconColor: Colors.green,
+        ),
+        _buildInfoRow(
+          'الأكثر مبيعاً (منافسين)',
+          client.bestSellingItemCompetitors ?? '-',
+          Icons.trending_up,
+          iconColor: Colors.deepOrange,
+        ),
+        if (client.quantitySold != null)
+          _buildInfoRow(
+            'الكمية المباعة',
+            client.quantitySold.toString(),
+            Icons.shopping_cart,
+            iconColor: Colors.blueGrey,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildFeedbackAndSuggestionsSection(
+    BuildContext context,
+    Client client,
+  ) {
+    return _buildSectionCard(
+      context: context,
+      title: 'الملاحظات والمقترحات',
+      icon: Icons.feedback,
+      children: [
+        if (client.positiveFeedback != null &&
+            client.positiveFeedback!.isNotEmpty)
+          _buildExpandableTextRow(
+            Icons.thumb_up,
+            'ملاحظات إيجابية',
+            client.positiveFeedback!,
+            iconColor: Colors.green,
+          ),
+        if (client.negativeFeedback != null &&
+            client.negativeFeedback!.isNotEmpty)
+          _buildExpandableTextRow(
+            Icons.thumb_down,
+            'ملاحظات سلبية',
+            client.negativeFeedback!,
+            iconColor: Colors.red,
+          ),
+        if (client.consumerComplaints != null &&
+            client.consumerComplaints!.isNotEmpty)
+          _buildExpandableTextRow(
+            Icons.warning,
+            'شكاوى المستهلكين',
+            client.consumerComplaints!,
+            iconColor: Colors.orange,
+          ),
+        if (client.suggestionsNewParts != null &&
+            client.suggestionsNewParts!.isNotEmpty)
+          _buildExpandableTextRow(
+            Icons.add_circle,
+            'مقترحات أصناف جديدة',
+            client.suggestionsNewParts!,
+            iconColor: Colors.blue,
+          ),
+        if (client.suggestionsImprovement != null &&
+            client.suggestionsImprovement!.isNotEmpty)
+          _buildExpandableTextRow(
+            Icons.build,
+            'مقترحات للتحسين',
+            client.suggestionsImprovement!,
+            iconColor: Colors.purple,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSpecificDataSection(BuildContext context, Client client) {
+    if (client.category == 'ورشة / ميكانيكي' ||
+        client.category == 'محل قطع غيار') {
+      return _buildSectionCard(
+        context: context,
+        title: 'بيانات الورشة',
+        icon: Icons.build_circle,
+        children: [
+          _buildInfoRow(
+            'نوع الورشة',
+            client.workshopType ?? '-',
+            Icons.category,
+            iconColor: Colors.blue,
+          ),
+          if (client.installedSparePartsTypes != null &&
+              client.installedSparePartsTypes!.isNotEmpty)
+            _buildInfoRow(
+              'أنواع قطع الغيار المركبة',
+              client.installedSparePartsTypes!.join(', '),
+              Icons.settings,
+              iconColor: Colors.teal,
+            ),
+          _buildInfoRow(
+            'القطع الأكثر طلباً',
+            client.mostRequestedParts ?? '-',
+            Icons.star,
+            iconColor: Colors.orange,
+          ),
+          if (client.technicalNotes != null &&
+              client.technicalNotes!.isNotEmpty)
+            _buildExpandableTextRow(
+              Icons.note,
+              'ملاحظات فنية',
+              client.technicalNotes!,
+              iconColor: Colors.indigo,
+            ),
+        ],
+      );
+    } else if (client.category == 'بنشر / تاجر زيوت' ||
+        client.category == 'زيوت' ||
+        client.category == 'أخرى') {
+      return _buildSectionCard(
+        context: context,
+        title: 'بيانات الزيوت',
+        icon: Icons.opacity,
+        children: [
+          _buildInfoRow(
+            'يوجد زيوت فلانج',
+            client.hasFlangeOils == true ? 'نعم' : 'لا',
+            Icons.check_box,
+            iconColor: Colors.blue,
+          ),
+          _buildInfoRow(
+            'الزيت الأكثر استخداماً',
+            client.mostUsedOilType ?? '-',
+            Icons.oil_barrel,
+            iconColor: Colors.teal,
+          ),
+          _buildInfoRow(
+            'سبب الاستخدام',
+            client.oilUsageReason ?? '-',
+            Icons.question_answer,
+            iconColor: Colors.purple,
+          ),
+          if (client.oilSalesIncreaseRequirements != null)
+            _buildExpandableTextRow(
+              Icons.trending_up,
+              'متطلبات زيادة المبيعات',
+              client.oilSalesIncreaseRequirements!,
+              iconColor: Colors.orange,
+            ),
+          if (client.opinionAljabaliOils != null)
+            _buildExpandableTextRow(
+              Icons.comment,
+              'رأي في زيوت الجبلي',
+              client.opinionAljabaliOils!,
+              iconColor: Colors.indigo,
+            ),
+        ],
+      );
+    }
+    return const SizedBox.shrink();
   }
 
   Widget _buildFab(BuildContext context, WidgetRef ref) {
@@ -901,14 +1165,72 @@ class ClientDetailsScreen extends ConsumerWidget {
         clientsAsync.whenData((clients) {
           final client = clients.where((c) => c.id == clientId).firstOrNull;
           if (client != null) {
-            PhoneSelectorDialog.show(context, client.shopPhoneNumbers);
+            final shopPhones = client.shopPhoneList;
+            final ownerPhones =
+                client.phoneNumbers; // Main phone is Owner Phone
+
+            if (shopPhones.isNotEmpty && ownerPhones.isNotEmpty) {
+              // Show choice dialog
+              showDialog(
+                context: context,
+                builder: (context) => Dialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'اختر جهة الاتصال',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.jabaliBlue,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildContactOption(
+                                context,
+                                icon: Icons.store,
+                                label: 'أرقام المحل',
+                                phones: shopPhones,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: _buildContactOption(
+                                context,
+                                icon: Icons.person,
+                                label: 'أرقام المالك',
+                                phones: ownerPhones,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            } else if (shopPhones.isNotEmpty) {
+              PhoneSelectorDialog.show(context, shopPhones);
+            } else if (ownerPhones.isNotEmpty) {
+              PhoneSelectorDialog.show(context, ownerPhones);
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('لا توجد أرقام هاتف متاحة')),
+              );
+            }
           }
         });
       },
       backgroundColor: AppColors.jabaliBlue,
-      foregroundColor: Colors.white,
-      elevation: 4,
-      icon: const Icon(Icons.phone),
+      icon: const Icon(Icons.call),
       label: const Text(
         'اتصال',
         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -916,7 +1238,61 @@ class ClientDetailsScreen extends ConsumerWidget {
     );
   }
 
-  // ... Helper methods (same as before) ...
+  Widget _buildContactOption(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required List<String> phones,
+  }) {
+    return InkWell(
+      onTap: () {
+        Navigator.pop(context);
+        PhoneSelectorDialog.show(context, phones);
+      },
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+        decoration: BoxDecoration(
+          color: AppColors.jabaliBlue.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.jabaliBlue.withOpacity(0.1),
+            width: 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.jabaliBlue.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Icon(icon, size: 32, color: AppColors.jabaliBlue),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2D3436),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _changeProfileImage(
     BuildContext context,
     WidgetRef ref,

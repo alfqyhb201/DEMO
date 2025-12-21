@@ -15,6 +15,7 @@ import 'client_employees_screen.dart';
 import 'client_employee_form_dialog.dart';
 import 'all_employees_list_screen.dart';
 import '../../../core/layout/custom_drawer.dart';
+import '../../../core/services/permission_service.dart';
 
 import '../../../core/widgets/shimmer_loading.dart';
 
@@ -26,7 +27,7 @@ class ClientsListScreen extends ConsumerStatefulWidget {
 }
 
 class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late TabController _tabController;
   String _selectedFilter = 'الكل';
   String _searchQuery = '';
@@ -56,6 +57,31 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
 
   @override
   Widget build(BuildContext context) {
+    final permissionService = ref.watch(permissionServiceProvider);
+    final isMarketer = permissionService.isMarketer;
+
+    // Define tabs based on role
+    final tabs = [
+      const Tab(text: 'العملاء'),
+      if (!isMarketer) const Tab(text: 'الوكلاء'),
+      const Tab(text: 'الموظفين'),
+    ];
+
+    // Update TabController length if needed
+    if (_tabController.length != tabs.length) {
+      _tabController.dispose();
+      _tabController = TabController(length: tabs.length, vsync: this);
+      _tabController.addListener(() {
+        if (_tabController.indexIsChanging) {
+          setState(() {
+            _selectedFilter = 'الكل';
+          });
+        } else {
+          setState(() {});
+        }
+      });
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: const CustomDrawer(),
@@ -220,11 +246,7 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
                           labelColor: Colors.white,
                           unselectedLabelColor: Colors.grey,
                           dividerColor: Colors.transparent,
-                          tabs: const [
-                            Tab(text: 'العملاء'),
-                            Tab(text: 'الوكلاء'),
-                            Tab(text: 'الموظفين'),
-                          ],
+                          tabs: tabs,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -242,7 +264,7 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
           controller: _tabController,
           children: [
             _buildClientsList(isAgent: false),
-            _buildClientsList(isAgent: true),
+            if (!isMarketer) _buildClientsList(isAgent: true),
             const AllEmployeesListScreen(),
           ],
         ),
@@ -252,6 +274,9 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
   }
 
   Widget _buildFab() {
+    final permissionService = ref.watch(permissionServiceProvider);
+    final isMarketer = permissionService.isMarketer;
+
     return SpeedDialFAB(
       children: [
         SpeedDialChild(
@@ -277,18 +302,19 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
             );
           },
         ),
-        SpeedDialChild(
-          label: 'إضافة وكيل',
-          icon: Icons.business,
-          backgroundColor: AppColors.jabaliGold,
-          onTap: () async {
-            await Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const CustomerFormScreen(clientType: 'agent'),
-              ),
-            );
-          },
-        ),
+        if (!isMarketer)
+          SpeedDialChild(
+            label: 'إضافة وكيل',
+            icon: Icons.business,
+            backgroundColor: AppColors.jabaliGold,
+            onTap: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const CustomerFormScreen(clientType: 'agent'),
+                ),
+              );
+            },
+          ),
       ],
     );
   }
@@ -566,13 +592,13 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen>
               const Divider(height: 16),
               Row(
                 children: [
-                  if (client.shopPhoneNumbers.isNotEmpty) ...[
+                  if (client.phoneNumbers.isNotEmpty) ...[
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () {
                           PhoneSelectorDialog.show(
                             context,
-                            client.shopPhoneNumbers,
+                            client.phoneNumbers,
                           );
                         },
                         icon: const Icon(Icons.phone, size: 18),

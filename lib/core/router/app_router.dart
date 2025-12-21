@@ -26,6 +26,8 @@ import '../../features/manager/screens/team_performance_screen.dart';
 import '../../features/manager/screens/manager_reports_screen.dart';
 import '../../features/manager/screens/user_management_screen.dart';
 import '../../features/settings/presentation/sync_settings_screen.dart';
+import '../../features/inventory/presentation/marketer_inventory_screen.dart';
+import '../../features/inventory/presentation/admin_inventory_screen.dart';
 import '../layout/main_layout.dart';
 
 import '../../core/services/auth_service.dart';
@@ -190,7 +192,16 @@ GoRouter goRouter(Ref ref) {
             path: '/reports',
             builder: (context, state) => const ReportsScreen(),
           ),
+          GoRoute(
+            path: '/inventory',
+            builder: (context, state) => const MarketerInventoryScreen(),
+          ),
         ],
+      ),
+      GoRoute(
+        path: '/admin-inventory',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AdminInventoryScreen(),
       ),
     ],
   );

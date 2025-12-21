@@ -231,6 +231,375 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _shopNameMeta = const VerificationMeta(
+    'shopName',
+  );
+  @override
+  late final GeneratedColumn<String> shopName = GeneratedColumn<String>(
+    'shop_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>?, String>
+  shopPhones = GeneratedColumn<String>(
+    'shop_phones',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<List<String>?>($ClientsTable.$convertershopPhonesn);
+  static const VerificationMeta _ownerNameMeta = const VerificationMeta(
+    'ownerName',
+  );
+  @override
+  late final GeneratedColumn<String> ownerName = GeneratedColumn<String>(
+    'owner_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>?, String>
+  ownerPhones = GeneratedColumn<String>(
+    'owner_phones',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<List<String>?>($ClientsTable.$converterownerPhonesn);
+  static const VerificationMeta _shopSizeMeta = const VerificationMeta(
+    'shopSize',
+  );
+  @override
+  late final GeneratedColumn<String> shopSize = GeneratedColumn<String>(
+    'shop_size',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _technicianCountMeta = const VerificationMeta(
+    'technicianCount',
+  );
+  @override
+  late final GeneratedColumn<int> technicianCount = GeneratedColumn<int>(
+    'technician_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cooperationLevelMeta = const VerificationMeta(
+    'cooperationLevel',
+  );
+  @override
+  late final GeneratedColumn<String> cooperationLevel = GeneratedColumn<String>(
+    'cooperation_level',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hasBiasMeta = const VerificationMeta(
+    'hasBias',
+  );
+  @override
+  late final GeneratedColumn<bool> hasBias = GeneratedColumn<bool>(
+    'has_bias',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_bias" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _biasCompanyNameMeta = const VerificationMeta(
+    'biasCompanyName',
+  );
+  @override
+  late final GeneratedColumn<String> biasCompanyName = GeneratedColumn<String>(
+    'bias_company_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mainSupplierNameMeta = const VerificationMeta(
+    'mainSupplierName',
+  );
+  @override
+  late final GeneratedColumn<String> mainSupplierName = GeneratedColumn<String>(
+    'main_supplier_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _supplierSatisfactionRatingMeta =
+      const VerificationMeta('supplierSatisfactionRating');
+  @override
+  late final GeneratedColumn<int> supplierSatisfactionRating =
+      GeneratedColumn<int>(
+        'supplier_satisfaction_rating',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _competitorGoodsAvailabilityMeta =
+      const VerificationMeta('competitorGoodsAvailability');
+  @override
+  late final GeneratedColumn<String> competitorGoodsAvailability =
+      GeneratedColumn<String>(
+        'competitor_goods_availability',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _aljabaliGoodsAvailabilityMeta =
+      const VerificationMeta('aljabaliGoodsAvailability');
+  @override
+  late final GeneratedColumn<String> aljabaliGoodsAvailability =
+      GeneratedColumn<String>(
+        'aljabali_goods_availability',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _bestSellingItemAljabaliMeta =
+      const VerificationMeta('bestSellingItemAljabali');
+  @override
+  late final GeneratedColumn<String> bestSellingItemAljabali =
+      GeneratedColumn<String>(
+        'best_selling_item_aljabali',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _bestSellingItemCompetitorsMeta =
+      const VerificationMeta('bestSellingItemCompetitors');
+  @override
+  late final GeneratedColumn<String> bestSellingItemCompetitors =
+      GeneratedColumn<String>(
+        'best_selling_item_competitors',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _quantitySoldMeta = const VerificationMeta(
+    'quantitySold',
+  );
+  @override
+  late final GeneratedColumn<int> quantitySold = GeneratedColumn<int>(
+    'quantity_sold',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _positiveFeedbackMeta = const VerificationMeta(
+    'positiveFeedback',
+  );
+  @override
+  late final GeneratedColumn<String> positiveFeedback = GeneratedColumn<String>(
+    'positive_feedback',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _negativeFeedbackMeta = const VerificationMeta(
+    'negativeFeedback',
+  );
+  @override
+  late final GeneratedColumn<String> negativeFeedback = GeneratedColumn<String>(
+    'negative_feedback',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _consumerComplaintsMeta =
+      const VerificationMeta('consumerComplaints');
+  @override
+  late final GeneratedColumn<String> consumerComplaints =
+      GeneratedColumn<String>(
+        'consumer_complaints',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _suggestionsNewPartsMeta =
+      const VerificationMeta('suggestionsNewParts');
+  @override
+  late final GeneratedColumn<String> suggestionsNewParts =
+      GeneratedColumn<String>(
+        'suggestions_new_parts',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _suggestionsMetersMeta = const VerificationMeta(
+    'suggestionsMeters',
+  );
+  @override
+  late final GeneratedColumn<String> suggestionsMeters =
+      GeneratedColumn<String>(
+        'suggestions_meters',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _suggestionsUnavailableMeta =
+      const VerificationMeta('suggestionsUnavailable');
+  @override
+  late final GeneratedColumn<String> suggestionsUnavailable =
+      GeneratedColumn<String>(
+        'suggestions_unavailable',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _suggestionsImprovementMeta =
+      const VerificationMeta('suggestionsImprovement');
+  @override
+  late final GeneratedColumn<String> suggestionsImprovement =
+      GeneratedColumn<String>(
+        'suggestions_improvement',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _workshopTypeMeta = const VerificationMeta(
+    'workshopType',
+  );
+  @override
+  late final GeneratedColumn<String> workshopType = GeneratedColumn<String>(
+    'workshop_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>?, String>
+  installedSparePartsTypes =
+      GeneratedColumn<String>(
+        'installed_spare_parts_types',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<List<String>?>(
+        $ClientsTable.$converterinstalledSparePartsTypesn,
+      );
+  static const VerificationMeta _mostRequestedPartsMeta =
+      const VerificationMeta('mostRequestedParts');
+  @override
+  late final GeneratedColumn<String> mostRequestedParts =
+      GeneratedColumn<String>(
+        'most_requested_parts',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _technicalNotesMeta = const VerificationMeta(
+    'technicalNotes',
+  );
+  @override
+  late final GeneratedColumn<String> technicalNotes = GeneratedColumn<String>(
+    'technical_notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hasFlangeOilsMeta = const VerificationMeta(
+    'hasFlangeOils',
+  );
+  @override
+  late final GeneratedColumn<bool> hasFlangeOils = GeneratedColumn<bool>(
+    'has_flange_oils',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_flange_oils" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _mostUsedOilTypeMeta = const VerificationMeta(
+    'mostUsedOilType',
+  );
+  @override
+  late final GeneratedColumn<String> mostUsedOilType = GeneratedColumn<String>(
+    'most_used_oil_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _oilUsageReasonMeta = const VerificationMeta(
+    'oilUsageReason',
+  );
+  @override
+  late final GeneratedColumn<String> oilUsageReason = GeneratedColumn<String>(
+    'oil_usage_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _oilSalesIncreaseRequirementsMeta =
+      const VerificationMeta('oilSalesIncreaseRequirements');
+  @override
+  late final GeneratedColumn<String> oilSalesIncreaseRequirements =
+      GeneratedColumn<String>(
+        'oil_sales_increase_requirements',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _opinionAljabaliOilsMeta =
+      const VerificationMeta('opinionAljabaliOils');
+  @override
+  late final GeneratedColumn<String> opinionAljabaliOils =
+      GeneratedColumn<String>(
+        'opinion_aljabali_oils',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _opinionCompetitorOilsMeta =
+      const VerificationMeta('opinionCompetitorOils');
+  @override
+  late final GeneratedColumn<String> opinionCompetitorOils =
+      GeneratedColumn<String>(
+        'opinion_competitor_oils',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _isDraftMeta = const VerificationMeta(
     'isDraft',
   );
@@ -293,6 +662,39 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     isAgent,
     lastVisit,
     loyaltyLevel,
+    shopName,
+    shopPhones,
+    ownerName,
+    ownerPhones,
+    shopSize,
+    technicianCount,
+    cooperationLevel,
+    hasBias,
+    biasCompanyName,
+    mainSupplierName,
+    supplierSatisfactionRating,
+    competitorGoodsAvailability,
+    aljabaliGoodsAvailability,
+    bestSellingItemAljabali,
+    bestSellingItemCompetitors,
+    quantitySold,
+    positiveFeedback,
+    negativeFeedback,
+    consumerComplaints,
+    suggestionsNewParts,
+    suggestionsMeters,
+    suggestionsUnavailable,
+    suggestionsImprovement,
+    workshopType,
+    installedSparePartsTypes,
+    mostRequestedParts,
+    technicalNotes,
+    hasFlangeOils,
+    mostUsedOilType,
+    oilUsageReason,
+    oilSalesIncreaseRequirements,
+    opinionAljabaliOils,
+    opinionCompetitorOils,
     isDraft,
     createdAt,
     updatedAt,
@@ -419,6 +821,264 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
         ),
       );
     }
+    if (data.containsKey('shop_name')) {
+      context.handle(
+        _shopNameMeta,
+        shopName.isAcceptableOrUnknown(data['shop_name']!, _shopNameMeta),
+      );
+    }
+    if (data.containsKey('owner_name')) {
+      context.handle(
+        _ownerNameMeta,
+        ownerName.isAcceptableOrUnknown(data['owner_name']!, _ownerNameMeta),
+      );
+    }
+    if (data.containsKey('shop_size')) {
+      context.handle(
+        _shopSizeMeta,
+        shopSize.isAcceptableOrUnknown(data['shop_size']!, _shopSizeMeta),
+      );
+    }
+    if (data.containsKey('technician_count')) {
+      context.handle(
+        _technicianCountMeta,
+        technicianCount.isAcceptableOrUnknown(
+          data['technician_count']!,
+          _technicianCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cooperation_level')) {
+      context.handle(
+        _cooperationLevelMeta,
+        cooperationLevel.isAcceptableOrUnknown(
+          data['cooperation_level']!,
+          _cooperationLevelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('has_bias')) {
+      context.handle(
+        _hasBiasMeta,
+        hasBias.isAcceptableOrUnknown(data['has_bias']!, _hasBiasMeta),
+      );
+    }
+    if (data.containsKey('bias_company_name')) {
+      context.handle(
+        _biasCompanyNameMeta,
+        biasCompanyName.isAcceptableOrUnknown(
+          data['bias_company_name']!,
+          _biasCompanyNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('main_supplier_name')) {
+      context.handle(
+        _mainSupplierNameMeta,
+        mainSupplierName.isAcceptableOrUnknown(
+          data['main_supplier_name']!,
+          _mainSupplierNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supplier_satisfaction_rating')) {
+      context.handle(
+        _supplierSatisfactionRatingMeta,
+        supplierSatisfactionRating.isAcceptableOrUnknown(
+          data['supplier_satisfaction_rating']!,
+          _supplierSatisfactionRatingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('competitor_goods_availability')) {
+      context.handle(
+        _competitorGoodsAvailabilityMeta,
+        competitorGoodsAvailability.isAcceptableOrUnknown(
+          data['competitor_goods_availability']!,
+          _competitorGoodsAvailabilityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('aljabali_goods_availability')) {
+      context.handle(
+        _aljabaliGoodsAvailabilityMeta,
+        aljabaliGoodsAvailability.isAcceptableOrUnknown(
+          data['aljabali_goods_availability']!,
+          _aljabaliGoodsAvailabilityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('best_selling_item_aljabali')) {
+      context.handle(
+        _bestSellingItemAljabaliMeta,
+        bestSellingItemAljabali.isAcceptableOrUnknown(
+          data['best_selling_item_aljabali']!,
+          _bestSellingItemAljabaliMeta,
+        ),
+      );
+    }
+    if (data.containsKey('best_selling_item_competitors')) {
+      context.handle(
+        _bestSellingItemCompetitorsMeta,
+        bestSellingItemCompetitors.isAcceptableOrUnknown(
+          data['best_selling_item_competitors']!,
+          _bestSellingItemCompetitorsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quantity_sold')) {
+      context.handle(
+        _quantitySoldMeta,
+        quantitySold.isAcceptableOrUnknown(
+          data['quantity_sold']!,
+          _quantitySoldMeta,
+        ),
+      );
+    }
+    if (data.containsKey('positive_feedback')) {
+      context.handle(
+        _positiveFeedbackMeta,
+        positiveFeedback.isAcceptableOrUnknown(
+          data['positive_feedback']!,
+          _positiveFeedbackMeta,
+        ),
+      );
+    }
+    if (data.containsKey('negative_feedback')) {
+      context.handle(
+        _negativeFeedbackMeta,
+        negativeFeedback.isAcceptableOrUnknown(
+          data['negative_feedback']!,
+          _negativeFeedbackMeta,
+        ),
+      );
+    }
+    if (data.containsKey('consumer_complaints')) {
+      context.handle(
+        _consumerComplaintsMeta,
+        consumerComplaints.isAcceptableOrUnknown(
+          data['consumer_complaints']!,
+          _consumerComplaintsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('suggestions_new_parts')) {
+      context.handle(
+        _suggestionsNewPartsMeta,
+        suggestionsNewParts.isAcceptableOrUnknown(
+          data['suggestions_new_parts']!,
+          _suggestionsNewPartsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('suggestions_meters')) {
+      context.handle(
+        _suggestionsMetersMeta,
+        suggestionsMeters.isAcceptableOrUnknown(
+          data['suggestions_meters']!,
+          _suggestionsMetersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('suggestions_unavailable')) {
+      context.handle(
+        _suggestionsUnavailableMeta,
+        suggestionsUnavailable.isAcceptableOrUnknown(
+          data['suggestions_unavailable']!,
+          _suggestionsUnavailableMeta,
+        ),
+      );
+    }
+    if (data.containsKey('suggestions_improvement')) {
+      context.handle(
+        _suggestionsImprovementMeta,
+        suggestionsImprovement.isAcceptableOrUnknown(
+          data['suggestions_improvement']!,
+          _suggestionsImprovementMeta,
+        ),
+      );
+    }
+    if (data.containsKey('workshop_type')) {
+      context.handle(
+        _workshopTypeMeta,
+        workshopType.isAcceptableOrUnknown(
+          data['workshop_type']!,
+          _workshopTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('most_requested_parts')) {
+      context.handle(
+        _mostRequestedPartsMeta,
+        mostRequestedParts.isAcceptableOrUnknown(
+          data['most_requested_parts']!,
+          _mostRequestedPartsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('technical_notes')) {
+      context.handle(
+        _technicalNotesMeta,
+        technicalNotes.isAcceptableOrUnknown(
+          data['technical_notes']!,
+          _technicalNotesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('has_flange_oils')) {
+      context.handle(
+        _hasFlangeOilsMeta,
+        hasFlangeOils.isAcceptableOrUnknown(
+          data['has_flange_oils']!,
+          _hasFlangeOilsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('most_used_oil_type')) {
+      context.handle(
+        _mostUsedOilTypeMeta,
+        mostUsedOilType.isAcceptableOrUnknown(
+          data['most_used_oil_type']!,
+          _mostUsedOilTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('oil_usage_reason')) {
+      context.handle(
+        _oilUsageReasonMeta,
+        oilUsageReason.isAcceptableOrUnknown(
+          data['oil_usage_reason']!,
+          _oilUsageReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('oil_sales_increase_requirements')) {
+      context.handle(
+        _oilSalesIncreaseRequirementsMeta,
+        oilSalesIncreaseRequirements.isAcceptableOrUnknown(
+          data['oil_sales_increase_requirements']!,
+          _oilSalesIncreaseRequirementsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('opinion_aljabali_oils')) {
+      context.handle(
+        _opinionAljabaliOilsMeta,
+        opinionAljabaliOils.isAcceptableOrUnknown(
+          data['opinion_aljabali_oils']!,
+          _opinionAljabaliOilsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('opinion_competitor_oils')) {
+      context.handle(
+        _opinionCompetitorOilsMeta,
+        opinionCompetitorOils.isAcceptableOrUnknown(
+          data['opinion_competitor_oils']!,
+          _opinionCompetitorOilsMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_draft')) {
       context.handle(
         _isDraftMeta,
@@ -538,6 +1198,146 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
         DriftSqlType.string,
         data['${effectivePrefix}loyalty_level'],
       ),
+      shopName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shop_name'],
+      ),
+      shopPhones: $ClientsTable.$convertershopPhonesn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}shop_phones'],
+        ),
+      ),
+      ownerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_name'],
+      ),
+      ownerPhones: $ClientsTable.$converterownerPhonesn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}owner_phones'],
+        ),
+      ),
+      shopSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shop_size'],
+      ),
+      technicianCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}technician_count'],
+      ),
+      cooperationLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cooperation_level'],
+      ),
+      hasBias: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_bias'],
+      )!,
+      biasCompanyName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bias_company_name'],
+      ),
+      mainSupplierName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}main_supplier_name'],
+      ),
+      supplierSatisfactionRating: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}supplier_satisfaction_rating'],
+      ),
+      competitorGoodsAvailability: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}competitor_goods_availability'],
+      ),
+      aljabaliGoodsAvailability: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aljabali_goods_availability'],
+      ),
+      bestSellingItemAljabali: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}best_selling_item_aljabali'],
+      ),
+      bestSellingItemCompetitors: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}best_selling_item_competitors'],
+      ),
+      quantitySold: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity_sold'],
+      ),
+      positiveFeedback: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}positive_feedback'],
+      ),
+      negativeFeedback: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}negative_feedback'],
+      ),
+      consumerComplaints: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}consumer_complaints'],
+      ),
+      suggestionsNewParts: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggestions_new_parts'],
+      ),
+      suggestionsMeters: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggestions_meters'],
+      ),
+      suggestionsUnavailable: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggestions_unavailable'],
+      ),
+      suggestionsImprovement: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggestions_improvement'],
+      ),
+      workshopType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workshop_type'],
+      ),
+      installedSparePartsTypes: $ClientsTable
+          .$converterinstalledSparePartsTypesn
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}installed_spare_parts_types'],
+            ),
+          ),
+      mostRequestedParts: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}most_requested_parts'],
+      ),
+      technicalNotes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}technical_notes'],
+      ),
+      hasFlangeOils: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_flange_oils'],
+      )!,
+      mostUsedOilType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}most_used_oil_type'],
+      ),
+      oilUsageReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}oil_usage_reason'],
+      ),
+      oilSalesIncreaseRequirements: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}oil_sales_increase_requirements'],
+      ),
+      opinionAljabaliOils: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opinion_aljabali_oils'],
+      ),
+      opinionCompetitorOils: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opinion_competitor_oils'],
+      ),
       isDraft: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_draft'],
@@ -574,6 +1374,20 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
       const JsonConverter();
   static TypeConverter<List<String>?, String?> $converterimagesOutsiden =
       NullAwareTypeConverter.wrap($converterimagesOutside);
+  static TypeConverter<List<String>, String> $convertershopPhones =
+      const JsonConverter();
+  static TypeConverter<List<String>?, String?> $convertershopPhonesn =
+      NullAwareTypeConverter.wrap($convertershopPhones);
+  static TypeConverter<List<String>, String> $converterownerPhones =
+      const JsonConverter();
+  static TypeConverter<List<String>?, String?> $converterownerPhonesn =
+      NullAwareTypeConverter.wrap($converterownerPhones);
+  static TypeConverter<List<String>, String>
+  $converterinstalledSparePartsTypes = const JsonConverter();
+  static TypeConverter<List<String>?, String?>
+  $converterinstalledSparePartsTypesn = NullAwareTypeConverter.wrap(
+    $converterinstalledSparePartsTypes,
+  );
 }
 
 class Client extends DataClass implements Insertable<Client> {
@@ -598,6 +1412,39 @@ class Client extends DataClass implements Insertable<Client> {
   final bool isAgent;
   final DateTime? lastVisit;
   final String? loyaltyLevel;
+  final String? shopName;
+  final List<String>? shopPhones;
+  final String? ownerName;
+  final List<String>? ownerPhones;
+  final String? shopSize;
+  final int? technicianCount;
+  final String? cooperationLevel;
+  final bool hasBias;
+  final String? biasCompanyName;
+  final String? mainSupplierName;
+  final int? supplierSatisfactionRating;
+  final String? competitorGoodsAvailability;
+  final String? aljabaliGoodsAvailability;
+  final String? bestSellingItemAljabali;
+  final String? bestSellingItemCompetitors;
+  final int? quantitySold;
+  final String? positiveFeedback;
+  final String? negativeFeedback;
+  final String? consumerComplaints;
+  final String? suggestionsNewParts;
+  final String? suggestionsMeters;
+  final String? suggestionsUnavailable;
+  final String? suggestionsImprovement;
+  final String? workshopType;
+  final List<String>? installedSparePartsTypes;
+  final String? mostRequestedParts;
+  final String? technicalNotes;
+  final bool hasFlangeOils;
+  final String? mostUsedOilType;
+  final String? oilUsageReason;
+  final String? oilSalesIncreaseRequirements;
+  final String? opinionAljabaliOils;
+  final String? opinionCompetitorOils;
   final bool isDraft;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -623,6 +1470,39 @@ class Client extends DataClass implements Insertable<Client> {
     required this.isAgent,
     this.lastVisit,
     this.loyaltyLevel,
+    this.shopName,
+    this.shopPhones,
+    this.ownerName,
+    this.ownerPhones,
+    this.shopSize,
+    this.technicianCount,
+    this.cooperationLevel,
+    required this.hasBias,
+    this.biasCompanyName,
+    this.mainSupplierName,
+    this.supplierSatisfactionRating,
+    this.competitorGoodsAvailability,
+    this.aljabaliGoodsAvailability,
+    this.bestSellingItemAljabali,
+    this.bestSellingItemCompetitors,
+    this.quantitySold,
+    this.positiveFeedback,
+    this.negativeFeedback,
+    this.consumerComplaints,
+    this.suggestionsNewParts,
+    this.suggestionsMeters,
+    this.suggestionsUnavailable,
+    this.suggestionsImprovement,
+    this.workshopType,
+    this.installedSparePartsTypes,
+    this.mostRequestedParts,
+    this.technicalNotes,
+    required this.hasFlangeOils,
+    this.mostUsedOilType,
+    this.oilUsageReason,
+    this.oilSalesIncreaseRequirements,
+    this.opinionAljabaliOils,
+    this.opinionCompetitorOils,
     required this.isDraft,
     required this.createdAt,
     required this.updatedAt,
@@ -695,6 +1575,121 @@ class Client extends DataClass implements Insertable<Client> {
     if (!nullToAbsent || loyaltyLevel != null) {
       map['loyalty_level'] = Variable<String>(loyaltyLevel);
     }
+    if (!nullToAbsent || shopName != null) {
+      map['shop_name'] = Variable<String>(shopName);
+    }
+    if (!nullToAbsent || shopPhones != null) {
+      map['shop_phones'] = Variable<String>(
+        $ClientsTable.$convertershopPhonesn.toSql(shopPhones),
+      );
+    }
+    if (!nullToAbsent || ownerName != null) {
+      map['owner_name'] = Variable<String>(ownerName);
+    }
+    if (!nullToAbsent || ownerPhones != null) {
+      map['owner_phones'] = Variable<String>(
+        $ClientsTable.$converterownerPhonesn.toSql(ownerPhones),
+      );
+    }
+    if (!nullToAbsent || shopSize != null) {
+      map['shop_size'] = Variable<String>(shopSize);
+    }
+    if (!nullToAbsent || technicianCount != null) {
+      map['technician_count'] = Variable<int>(technicianCount);
+    }
+    if (!nullToAbsent || cooperationLevel != null) {
+      map['cooperation_level'] = Variable<String>(cooperationLevel);
+    }
+    map['has_bias'] = Variable<bool>(hasBias);
+    if (!nullToAbsent || biasCompanyName != null) {
+      map['bias_company_name'] = Variable<String>(biasCompanyName);
+    }
+    if (!nullToAbsent || mainSupplierName != null) {
+      map['main_supplier_name'] = Variable<String>(mainSupplierName);
+    }
+    if (!nullToAbsent || supplierSatisfactionRating != null) {
+      map['supplier_satisfaction_rating'] = Variable<int>(
+        supplierSatisfactionRating,
+      );
+    }
+    if (!nullToAbsent || competitorGoodsAvailability != null) {
+      map['competitor_goods_availability'] = Variable<String>(
+        competitorGoodsAvailability,
+      );
+    }
+    if (!nullToAbsent || aljabaliGoodsAvailability != null) {
+      map['aljabali_goods_availability'] = Variable<String>(
+        aljabaliGoodsAvailability,
+      );
+    }
+    if (!nullToAbsent || bestSellingItemAljabali != null) {
+      map['best_selling_item_aljabali'] = Variable<String>(
+        bestSellingItemAljabali,
+      );
+    }
+    if (!nullToAbsent || bestSellingItemCompetitors != null) {
+      map['best_selling_item_competitors'] = Variable<String>(
+        bestSellingItemCompetitors,
+      );
+    }
+    if (!nullToAbsent || quantitySold != null) {
+      map['quantity_sold'] = Variable<int>(quantitySold);
+    }
+    if (!nullToAbsent || positiveFeedback != null) {
+      map['positive_feedback'] = Variable<String>(positiveFeedback);
+    }
+    if (!nullToAbsent || negativeFeedback != null) {
+      map['negative_feedback'] = Variable<String>(negativeFeedback);
+    }
+    if (!nullToAbsent || consumerComplaints != null) {
+      map['consumer_complaints'] = Variable<String>(consumerComplaints);
+    }
+    if (!nullToAbsent || suggestionsNewParts != null) {
+      map['suggestions_new_parts'] = Variable<String>(suggestionsNewParts);
+    }
+    if (!nullToAbsent || suggestionsMeters != null) {
+      map['suggestions_meters'] = Variable<String>(suggestionsMeters);
+    }
+    if (!nullToAbsent || suggestionsUnavailable != null) {
+      map['suggestions_unavailable'] = Variable<String>(suggestionsUnavailable);
+    }
+    if (!nullToAbsent || suggestionsImprovement != null) {
+      map['suggestions_improvement'] = Variable<String>(suggestionsImprovement);
+    }
+    if (!nullToAbsent || workshopType != null) {
+      map['workshop_type'] = Variable<String>(workshopType);
+    }
+    if (!nullToAbsent || installedSparePartsTypes != null) {
+      map['installed_spare_parts_types'] = Variable<String>(
+        $ClientsTable.$converterinstalledSparePartsTypesn.toSql(
+          installedSparePartsTypes,
+        ),
+      );
+    }
+    if (!nullToAbsent || mostRequestedParts != null) {
+      map['most_requested_parts'] = Variable<String>(mostRequestedParts);
+    }
+    if (!nullToAbsent || technicalNotes != null) {
+      map['technical_notes'] = Variable<String>(technicalNotes);
+    }
+    map['has_flange_oils'] = Variable<bool>(hasFlangeOils);
+    if (!nullToAbsent || mostUsedOilType != null) {
+      map['most_used_oil_type'] = Variable<String>(mostUsedOilType);
+    }
+    if (!nullToAbsent || oilUsageReason != null) {
+      map['oil_usage_reason'] = Variable<String>(oilUsageReason);
+    }
+    if (!nullToAbsent || oilSalesIncreaseRequirements != null) {
+      map['oil_sales_increase_requirements'] = Variable<String>(
+        oilSalesIncreaseRequirements,
+      );
+    }
+    if (!nullToAbsent || opinionAljabaliOils != null) {
+      map['opinion_aljabali_oils'] = Variable<String>(opinionAljabaliOils);
+    }
+    if (!nullToAbsent || opinionCompetitorOils != null) {
+      map['opinion_competitor_oils'] = Variable<String>(opinionCompetitorOils);
+    }
     map['is_draft'] = Variable<bool>(isDraft);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -760,6 +1755,106 @@ class Client extends DataClass implements Insertable<Client> {
       loyaltyLevel: loyaltyLevel == null && nullToAbsent
           ? const Value.absent()
           : Value(loyaltyLevel),
+      shopName: shopName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shopName),
+      shopPhones: shopPhones == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shopPhones),
+      ownerName: ownerName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerName),
+      ownerPhones: ownerPhones == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerPhones),
+      shopSize: shopSize == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shopSize),
+      technicianCount: technicianCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(technicianCount),
+      cooperationLevel: cooperationLevel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cooperationLevel),
+      hasBias: Value(hasBias),
+      biasCompanyName: biasCompanyName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(biasCompanyName),
+      mainSupplierName: mainSupplierName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mainSupplierName),
+      supplierSatisfactionRating:
+          supplierSatisfactionRating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(supplierSatisfactionRating),
+      competitorGoodsAvailability:
+          competitorGoodsAvailability == null && nullToAbsent
+          ? const Value.absent()
+          : Value(competitorGoodsAvailability),
+      aljabaliGoodsAvailability:
+          aljabaliGoodsAvailability == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aljabaliGoodsAvailability),
+      bestSellingItemAljabali: bestSellingItemAljabali == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bestSellingItemAljabali),
+      bestSellingItemCompetitors:
+          bestSellingItemCompetitors == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bestSellingItemCompetitors),
+      quantitySold: quantitySold == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quantitySold),
+      positiveFeedback: positiveFeedback == null && nullToAbsent
+          ? const Value.absent()
+          : Value(positiveFeedback),
+      negativeFeedback: negativeFeedback == null && nullToAbsent
+          ? const Value.absent()
+          : Value(negativeFeedback),
+      consumerComplaints: consumerComplaints == null && nullToAbsent
+          ? const Value.absent()
+          : Value(consumerComplaints),
+      suggestionsNewParts: suggestionsNewParts == null && nullToAbsent
+          ? const Value.absent()
+          : Value(suggestionsNewParts),
+      suggestionsMeters: suggestionsMeters == null && nullToAbsent
+          ? const Value.absent()
+          : Value(suggestionsMeters),
+      suggestionsUnavailable: suggestionsUnavailable == null && nullToAbsent
+          ? const Value.absent()
+          : Value(suggestionsUnavailable),
+      suggestionsImprovement: suggestionsImprovement == null && nullToAbsent
+          ? const Value.absent()
+          : Value(suggestionsImprovement),
+      workshopType: workshopType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workshopType),
+      installedSparePartsTypes: installedSparePartsTypes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(installedSparePartsTypes),
+      mostRequestedParts: mostRequestedParts == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mostRequestedParts),
+      technicalNotes: technicalNotes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(technicalNotes),
+      hasFlangeOils: Value(hasFlangeOils),
+      mostUsedOilType: mostUsedOilType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mostUsedOilType),
+      oilUsageReason: oilUsageReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oilUsageReason),
+      oilSalesIncreaseRequirements:
+          oilSalesIncreaseRequirements == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oilSalesIncreaseRequirements),
+      opinionAljabaliOils: opinionAljabaliOils == null && nullToAbsent
+          ? const Value.absent()
+          : Value(opinionAljabaliOils),
+      opinionCompetitorOils: opinionCompetitorOils == null && nullToAbsent
+          ? const Value.absent()
+          : Value(opinionCompetitorOils),
       isDraft: Value(isDraft),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -793,6 +1888,69 @@ class Client extends DataClass implements Insertable<Client> {
       isAgent: serializer.fromJson<bool>(json['isAgent']),
       lastVisit: serializer.fromJson<DateTime?>(json['lastVisit']),
       loyaltyLevel: serializer.fromJson<String?>(json['loyaltyLevel']),
+      shopName: serializer.fromJson<String?>(json['shopName']),
+      shopPhones: serializer.fromJson<List<String>?>(json['shopPhones']),
+      ownerName: serializer.fromJson<String?>(json['ownerName']),
+      ownerPhones: serializer.fromJson<List<String>?>(json['ownerPhones']),
+      shopSize: serializer.fromJson<String?>(json['shopSize']),
+      technicianCount: serializer.fromJson<int?>(json['technicianCount']),
+      cooperationLevel: serializer.fromJson<String?>(json['cooperationLevel']),
+      hasBias: serializer.fromJson<bool>(json['hasBias']),
+      biasCompanyName: serializer.fromJson<String?>(json['biasCompanyName']),
+      mainSupplierName: serializer.fromJson<String?>(json['mainSupplierName']),
+      supplierSatisfactionRating: serializer.fromJson<int?>(
+        json['supplierSatisfactionRating'],
+      ),
+      competitorGoodsAvailability: serializer.fromJson<String?>(
+        json['competitorGoodsAvailability'],
+      ),
+      aljabaliGoodsAvailability: serializer.fromJson<String?>(
+        json['aljabaliGoodsAvailability'],
+      ),
+      bestSellingItemAljabali: serializer.fromJson<String?>(
+        json['bestSellingItemAljabali'],
+      ),
+      bestSellingItemCompetitors: serializer.fromJson<String?>(
+        json['bestSellingItemCompetitors'],
+      ),
+      quantitySold: serializer.fromJson<int?>(json['quantitySold']),
+      positiveFeedback: serializer.fromJson<String?>(json['positiveFeedback']),
+      negativeFeedback: serializer.fromJson<String?>(json['negativeFeedback']),
+      consumerComplaints: serializer.fromJson<String?>(
+        json['consumerComplaints'],
+      ),
+      suggestionsNewParts: serializer.fromJson<String?>(
+        json['suggestionsNewParts'],
+      ),
+      suggestionsMeters: serializer.fromJson<String?>(
+        json['suggestionsMeters'],
+      ),
+      suggestionsUnavailable: serializer.fromJson<String?>(
+        json['suggestionsUnavailable'],
+      ),
+      suggestionsImprovement: serializer.fromJson<String?>(
+        json['suggestionsImprovement'],
+      ),
+      workshopType: serializer.fromJson<String?>(json['workshopType']),
+      installedSparePartsTypes: serializer.fromJson<List<String>?>(
+        json['installedSparePartsTypes'],
+      ),
+      mostRequestedParts: serializer.fromJson<String?>(
+        json['mostRequestedParts'],
+      ),
+      technicalNotes: serializer.fromJson<String?>(json['technicalNotes']),
+      hasFlangeOils: serializer.fromJson<bool>(json['hasFlangeOils']),
+      mostUsedOilType: serializer.fromJson<String?>(json['mostUsedOilType']),
+      oilUsageReason: serializer.fromJson<String?>(json['oilUsageReason']),
+      oilSalesIncreaseRequirements: serializer.fromJson<String?>(
+        json['oilSalesIncreaseRequirements'],
+      ),
+      opinionAljabaliOils: serializer.fromJson<String?>(
+        json['opinionAljabaliOils'],
+      ),
+      opinionCompetitorOils: serializer.fromJson<String?>(
+        json['opinionCompetitorOils'],
+      ),
       isDraft: serializer.fromJson<bool>(json['isDraft']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -823,6 +1981,59 @@ class Client extends DataClass implements Insertable<Client> {
       'isAgent': serializer.toJson<bool>(isAgent),
       'lastVisit': serializer.toJson<DateTime?>(lastVisit),
       'loyaltyLevel': serializer.toJson<String?>(loyaltyLevel),
+      'shopName': serializer.toJson<String?>(shopName),
+      'shopPhones': serializer.toJson<List<String>?>(shopPhones),
+      'ownerName': serializer.toJson<String?>(ownerName),
+      'ownerPhones': serializer.toJson<List<String>?>(ownerPhones),
+      'shopSize': serializer.toJson<String?>(shopSize),
+      'technicianCount': serializer.toJson<int?>(technicianCount),
+      'cooperationLevel': serializer.toJson<String?>(cooperationLevel),
+      'hasBias': serializer.toJson<bool>(hasBias),
+      'biasCompanyName': serializer.toJson<String?>(biasCompanyName),
+      'mainSupplierName': serializer.toJson<String?>(mainSupplierName),
+      'supplierSatisfactionRating': serializer.toJson<int?>(
+        supplierSatisfactionRating,
+      ),
+      'competitorGoodsAvailability': serializer.toJson<String?>(
+        competitorGoodsAvailability,
+      ),
+      'aljabaliGoodsAvailability': serializer.toJson<String?>(
+        aljabaliGoodsAvailability,
+      ),
+      'bestSellingItemAljabali': serializer.toJson<String?>(
+        bestSellingItemAljabali,
+      ),
+      'bestSellingItemCompetitors': serializer.toJson<String?>(
+        bestSellingItemCompetitors,
+      ),
+      'quantitySold': serializer.toJson<int?>(quantitySold),
+      'positiveFeedback': serializer.toJson<String?>(positiveFeedback),
+      'negativeFeedback': serializer.toJson<String?>(negativeFeedback),
+      'consumerComplaints': serializer.toJson<String?>(consumerComplaints),
+      'suggestionsNewParts': serializer.toJson<String?>(suggestionsNewParts),
+      'suggestionsMeters': serializer.toJson<String?>(suggestionsMeters),
+      'suggestionsUnavailable': serializer.toJson<String?>(
+        suggestionsUnavailable,
+      ),
+      'suggestionsImprovement': serializer.toJson<String?>(
+        suggestionsImprovement,
+      ),
+      'workshopType': serializer.toJson<String?>(workshopType),
+      'installedSparePartsTypes': serializer.toJson<List<String>?>(
+        installedSparePartsTypes,
+      ),
+      'mostRequestedParts': serializer.toJson<String?>(mostRequestedParts),
+      'technicalNotes': serializer.toJson<String?>(technicalNotes),
+      'hasFlangeOils': serializer.toJson<bool>(hasFlangeOils),
+      'mostUsedOilType': serializer.toJson<String?>(mostUsedOilType),
+      'oilUsageReason': serializer.toJson<String?>(oilUsageReason),
+      'oilSalesIncreaseRequirements': serializer.toJson<String?>(
+        oilSalesIncreaseRequirements,
+      ),
+      'opinionAljabaliOils': serializer.toJson<String?>(opinionAljabaliOils),
+      'opinionCompetitorOils': serializer.toJson<String?>(
+        opinionCompetitorOils,
+      ),
       'isDraft': serializer.toJson<bool>(isDraft),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -851,6 +2062,39 @@ class Client extends DataClass implements Insertable<Client> {
     bool? isAgent,
     Value<DateTime?> lastVisit = const Value.absent(),
     Value<String?> loyaltyLevel = const Value.absent(),
+    Value<String?> shopName = const Value.absent(),
+    Value<List<String>?> shopPhones = const Value.absent(),
+    Value<String?> ownerName = const Value.absent(),
+    Value<List<String>?> ownerPhones = const Value.absent(),
+    Value<String?> shopSize = const Value.absent(),
+    Value<int?> technicianCount = const Value.absent(),
+    Value<String?> cooperationLevel = const Value.absent(),
+    bool? hasBias,
+    Value<String?> biasCompanyName = const Value.absent(),
+    Value<String?> mainSupplierName = const Value.absent(),
+    Value<int?> supplierSatisfactionRating = const Value.absent(),
+    Value<String?> competitorGoodsAvailability = const Value.absent(),
+    Value<String?> aljabaliGoodsAvailability = const Value.absent(),
+    Value<String?> bestSellingItemAljabali = const Value.absent(),
+    Value<String?> bestSellingItemCompetitors = const Value.absent(),
+    Value<int?> quantitySold = const Value.absent(),
+    Value<String?> positiveFeedback = const Value.absent(),
+    Value<String?> negativeFeedback = const Value.absent(),
+    Value<String?> consumerComplaints = const Value.absent(),
+    Value<String?> suggestionsNewParts = const Value.absent(),
+    Value<String?> suggestionsMeters = const Value.absent(),
+    Value<String?> suggestionsUnavailable = const Value.absent(),
+    Value<String?> suggestionsImprovement = const Value.absent(),
+    Value<String?> workshopType = const Value.absent(),
+    Value<List<String>?> installedSparePartsTypes = const Value.absent(),
+    Value<String?> mostRequestedParts = const Value.absent(),
+    Value<String?> technicalNotes = const Value.absent(),
+    bool? hasFlangeOils,
+    Value<String?> mostUsedOilType = const Value.absent(),
+    Value<String?> oilUsageReason = const Value.absent(),
+    Value<String?> oilSalesIncreaseRequirements = const Value.absent(),
+    Value<String?> opinionAljabaliOils = const Value.absent(),
+    Value<String?> opinionCompetitorOils = const Value.absent(),
     bool? isDraft,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -878,6 +2122,87 @@ class Client extends DataClass implements Insertable<Client> {
     isAgent: isAgent ?? this.isAgent,
     lastVisit: lastVisit.present ? lastVisit.value : this.lastVisit,
     loyaltyLevel: loyaltyLevel.present ? loyaltyLevel.value : this.loyaltyLevel,
+    shopName: shopName.present ? shopName.value : this.shopName,
+    shopPhones: shopPhones.present ? shopPhones.value : this.shopPhones,
+    ownerName: ownerName.present ? ownerName.value : this.ownerName,
+    ownerPhones: ownerPhones.present ? ownerPhones.value : this.ownerPhones,
+    shopSize: shopSize.present ? shopSize.value : this.shopSize,
+    technicianCount: technicianCount.present
+        ? technicianCount.value
+        : this.technicianCount,
+    cooperationLevel: cooperationLevel.present
+        ? cooperationLevel.value
+        : this.cooperationLevel,
+    hasBias: hasBias ?? this.hasBias,
+    biasCompanyName: biasCompanyName.present
+        ? biasCompanyName.value
+        : this.biasCompanyName,
+    mainSupplierName: mainSupplierName.present
+        ? mainSupplierName.value
+        : this.mainSupplierName,
+    supplierSatisfactionRating: supplierSatisfactionRating.present
+        ? supplierSatisfactionRating.value
+        : this.supplierSatisfactionRating,
+    competitorGoodsAvailability: competitorGoodsAvailability.present
+        ? competitorGoodsAvailability.value
+        : this.competitorGoodsAvailability,
+    aljabaliGoodsAvailability: aljabaliGoodsAvailability.present
+        ? aljabaliGoodsAvailability.value
+        : this.aljabaliGoodsAvailability,
+    bestSellingItemAljabali: bestSellingItemAljabali.present
+        ? bestSellingItemAljabali.value
+        : this.bestSellingItemAljabali,
+    bestSellingItemCompetitors: bestSellingItemCompetitors.present
+        ? bestSellingItemCompetitors.value
+        : this.bestSellingItemCompetitors,
+    quantitySold: quantitySold.present ? quantitySold.value : this.quantitySold,
+    positiveFeedback: positiveFeedback.present
+        ? positiveFeedback.value
+        : this.positiveFeedback,
+    negativeFeedback: negativeFeedback.present
+        ? negativeFeedback.value
+        : this.negativeFeedback,
+    consumerComplaints: consumerComplaints.present
+        ? consumerComplaints.value
+        : this.consumerComplaints,
+    suggestionsNewParts: suggestionsNewParts.present
+        ? suggestionsNewParts.value
+        : this.suggestionsNewParts,
+    suggestionsMeters: suggestionsMeters.present
+        ? suggestionsMeters.value
+        : this.suggestionsMeters,
+    suggestionsUnavailable: suggestionsUnavailable.present
+        ? suggestionsUnavailable.value
+        : this.suggestionsUnavailable,
+    suggestionsImprovement: suggestionsImprovement.present
+        ? suggestionsImprovement.value
+        : this.suggestionsImprovement,
+    workshopType: workshopType.present ? workshopType.value : this.workshopType,
+    installedSparePartsTypes: installedSparePartsTypes.present
+        ? installedSparePartsTypes.value
+        : this.installedSparePartsTypes,
+    mostRequestedParts: mostRequestedParts.present
+        ? mostRequestedParts.value
+        : this.mostRequestedParts,
+    technicalNotes: technicalNotes.present
+        ? technicalNotes.value
+        : this.technicalNotes,
+    hasFlangeOils: hasFlangeOils ?? this.hasFlangeOils,
+    mostUsedOilType: mostUsedOilType.present
+        ? mostUsedOilType.value
+        : this.mostUsedOilType,
+    oilUsageReason: oilUsageReason.present
+        ? oilUsageReason.value
+        : this.oilUsageReason,
+    oilSalesIncreaseRequirements: oilSalesIncreaseRequirements.present
+        ? oilSalesIncreaseRequirements.value
+        : this.oilSalesIncreaseRequirements,
+    opinionAljabaliOils: opinionAljabaliOils.present
+        ? opinionAljabaliOils.value
+        : this.opinionAljabaliOils,
+    opinionCompetitorOils: opinionCompetitorOils.present
+        ? opinionCompetitorOils.value
+        : this.opinionCompetitorOils,
     isDraft: isDraft ?? this.isDraft,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -917,6 +2242,97 @@ class Client extends DataClass implements Insertable<Client> {
       loyaltyLevel: data.loyaltyLevel.present
           ? data.loyaltyLevel.value
           : this.loyaltyLevel,
+      shopName: data.shopName.present ? data.shopName.value : this.shopName,
+      shopPhones: data.shopPhones.present
+          ? data.shopPhones.value
+          : this.shopPhones,
+      ownerName: data.ownerName.present ? data.ownerName.value : this.ownerName,
+      ownerPhones: data.ownerPhones.present
+          ? data.ownerPhones.value
+          : this.ownerPhones,
+      shopSize: data.shopSize.present ? data.shopSize.value : this.shopSize,
+      technicianCount: data.technicianCount.present
+          ? data.technicianCount.value
+          : this.technicianCount,
+      cooperationLevel: data.cooperationLevel.present
+          ? data.cooperationLevel.value
+          : this.cooperationLevel,
+      hasBias: data.hasBias.present ? data.hasBias.value : this.hasBias,
+      biasCompanyName: data.biasCompanyName.present
+          ? data.biasCompanyName.value
+          : this.biasCompanyName,
+      mainSupplierName: data.mainSupplierName.present
+          ? data.mainSupplierName.value
+          : this.mainSupplierName,
+      supplierSatisfactionRating: data.supplierSatisfactionRating.present
+          ? data.supplierSatisfactionRating.value
+          : this.supplierSatisfactionRating,
+      competitorGoodsAvailability: data.competitorGoodsAvailability.present
+          ? data.competitorGoodsAvailability.value
+          : this.competitorGoodsAvailability,
+      aljabaliGoodsAvailability: data.aljabaliGoodsAvailability.present
+          ? data.aljabaliGoodsAvailability.value
+          : this.aljabaliGoodsAvailability,
+      bestSellingItemAljabali: data.bestSellingItemAljabali.present
+          ? data.bestSellingItemAljabali.value
+          : this.bestSellingItemAljabali,
+      bestSellingItemCompetitors: data.bestSellingItemCompetitors.present
+          ? data.bestSellingItemCompetitors.value
+          : this.bestSellingItemCompetitors,
+      quantitySold: data.quantitySold.present
+          ? data.quantitySold.value
+          : this.quantitySold,
+      positiveFeedback: data.positiveFeedback.present
+          ? data.positiveFeedback.value
+          : this.positiveFeedback,
+      negativeFeedback: data.negativeFeedback.present
+          ? data.negativeFeedback.value
+          : this.negativeFeedback,
+      consumerComplaints: data.consumerComplaints.present
+          ? data.consumerComplaints.value
+          : this.consumerComplaints,
+      suggestionsNewParts: data.suggestionsNewParts.present
+          ? data.suggestionsNewParts.value
+          : this.suggestionsNewParts,
+      suggestionsMeters: data.suggestionsMeters.present
+          ? data.suggestionsMeters.value
+          : this.suggestionsMeters,
+      suggestionsUnavailable: data.suggestionsUnavailable.present
+          ? data.suggestionsUnavailable.value
+          : this.suggestionsUnavailable,
+      suggestionsImprovement: data.suggestionsImprovement.present
+          ? data.suggestionsImprovement.value
+          : this.suggestionsImprovement,
+      workshopType: data.workshopType.present
+          ? data.workshopType.value
+          : this.workshopType,
+      installedSparePartsTypes: data.installedSparePartsTypes.present
+          ? data.installedSparePartsTypes.value
+          : this.installedSparePartsTypes,
+      mostRequestedParts: data.mostRequestedParts.present
+          ? data.mostRequestedParts.value
+          : this.mostRequestedParts,
+      technicalNotes: data.technicalNotes.present
+          ? data.technicalNotes.value
+          : this.technicalNotes,
+      hasFlangeOils: data.hasFlangeOils.present
+          ? data.hasFlangeOils.value
+          : this.hasFlangeOils,
+      mostUsedOilType: data.mostUsedOilType.present
+          ? data.mostUsedOilType.value
+          : this.mostUsedOilType,
+      oilUsageReason: data.oilUsageReason.present
+          ? data.oilUsageReason.value
+          : this.oilUsageReason,
+      oilSalesIncreaseRequirements: data.oilSalesIncreaseRequirements.present
+          ? data.oilSalesIncreaseRequirements.value
+          : this.oilSalesIncreaseRequirements,
+      opinionAljabaliOils: data.opinionAljabaliOils.present
+          ? data.opinionAljabaliOils.value
+          : this.opinionAljabaliOils,
+      opinionCompetitorOils: data.opinionCompetitorOils.present
+          ? data.opinionCompetitorOils.value
+          : this.opinionCompetitorOils,
       isDraft: data.isDraft.present ? data.isDraft.value : this.isDraft,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -947,6 +2363,41 @@ class Client extends DataClass implements Insertable<Client> {
           ..write('isAgent: $isAgent, ')
           ..write('lastVisit: $lastVisit, ')
           ..write('loyaltyLevel: $loyaltyLevel, ')
+          ..write('shopName: $shopName, ')
+          ..write('shopPhones: $shopPhones, ')
+          ..write('ownerName: $ownerName, ')
+          ..write('ownerPhones: $ownerPhones, ')
+          ..write('shopSize: $shopSize, ')
+          ..write('technicianCount: $technicianCount, ')
+          ..write('cooperationLevel: $cooperationLevel, ')
+          ..write('hasBias: $hasBias, ')
+          ..write('biasCompanyName: $biasCompanyName, ')
+          ..write('mainSupplierName: $mainSupplierName, ')
+          ..write('supplierSatisfactionRating: $supplierSatisfactionRating, ')
+          ..write('competitorGoodsAvailability: $competitorGoodsAvailability, ')
+          ..write('aljabaliGoodsAvailability: $aljabaliGoodsAvailability, ')
+          ..write('bestSellingItemAljabali: $bestSellingItemAljabali, ')
+          ..write('bestSellingItemCompetitors: $bestSellingItemCompetitors, ')
+          ..write('quantitySold: $quantitySold, ')
+          ..write('positiveFeedback: $positiveFeedback, ')
+          ..write('negativeFeedback: $negativeFeedback, ')
+          ..write('consumerComplaints: $consumerComplaints, ')
+          ..write('suggestionsNewParts: $suggestionsNewParts, ')
+          ..write('suggestionsMeters: $suggestionsMeters, ')
+          ..write('suggestionsUnavailable: $suggestionsUnavailable, ')
+          ..write('suggestionsImprovement: $suggestionsImprovement, ')
+          ..write('workshopType: $workshopType, ')
+          ..write('installedSparePartsTypes: $installedSparePartsTypes, ')
+          ..write('mostRequestedParts: $mostRequestedParts, ')
+          ..write('technicalNotes: $technicalNotes, ')
+          ..write('hasFlangeOils: $hasFlangeOils, ')
+          ..write('mostUsedOilType: $mostUsedOilType, ')
+          ..write('oilUsageReason: $oilUsageReason, ')
+          ..write(
+            'oilSalesIncreaseRequirements: $oilSalesIncreaseRequirements, ',
+          )
+          ..write('opinionAljabaliOils: $opinionAljabaliOils, ')
+          ..write('opinionCompetitorOils: $opinionCompetitorOils, ')
           ..write('isDraft: $isDraft, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -977,6 +2428,39 @@ class Client extends DataClass implements Insertable<Client> {
     isAgent,
     lastVisit,
     loyaltyLevel,
+    shopName,
+    shopPhones,
+    ownerName,
+    ownerPhones,
+    shopSize,
+    technicianCount,
+    cooperationLevel,
+    hasBias,
+    biasCompanyName,
+    mainSupplierName,
+    supplierSatisfactionRating,
+    competitorGoodsAvailability,
+    aljabaliGoodsAvailability,
+    bestSellingItemAljabali,
+    bestSellingItemCompetitors,
+    quantitySold,
+    positiveFeedback,
+    negativeFeedback,
+    consumerComplaints,
+    suggestionsNewParts,
+    suggestionsMeters,
+    suggestionsUnavailable,
+    suggestionsImprovement,
+    workshopType,
+    installedSparePartsTypes,
+    mostRequestedParts,
+    technicalNotes,
+    hasFlangeOils,
+    mostUsedOilType,
+    oilUsageReason,
+    oilSalesIncreaseRequirements,
+    opinionAljabaliOils,
+    opinionCompetitorOils,
     isDraft,
     createdAt,
     updatedAt,
@@ -1006,6 +2490,41 @@ class Client extends DataClass implements Insertable<Client> {
           other.isAgent == this.isAgent &&
           other.lastVisit == this.lastVisit &&
           other.loyaltyLevel == this.loyaltyLevel &&
+          other.shopName == this.shopName &&
+          other.shopPhones == this.shopPhones &&
+          other.ownerName == this.ownerName &&
+          other.ownerPhones == this.ownerPhones &&
+          other.shopSize == this.shopSize &&
+          other.technicianCount == this.technicianCount &&
+          other.cooperationLevel == this.cooperationLevel &&
+          other.hasBias == this.hasBias &&
+          other.biasCompanyName == this.biasCompanyName &&
+          other.mainSupplierName == this.mainSupplierName &&
+          other.supplierSatisfactionRating == this.supplierSatisfactionRating &&
+          other.competitorGoodsAvailability ==
+              this.competitorGoodsAvailability &&
+          other.aljabaliGoodsAvailability == this.aljabaliGoodsAvailability &&
+          other.bestSellingItemAljabali == this.bestSellingItemAljabali &&
+          other.bestSellingItemCompetitors == this.bestSellingItemCompetitors &&
+          other.quantitySold == this.quantitySold &&
+          other.positiveFeedback == this.positiveFeedback &&
+          other.negativeFeedback == this.negativeFeedback &&
+          other.consumerComplaints == this.consumerComplaints &&
+          other.suggestionsNewParts == this.suggestionsNewParts &&
+          other.suggestionsMeters == this.suggestionsMeters &&
+          other.suggestionsUnavailable == this.suggestionsUnavailable &&
+          other.suggestionsImprovement == this.suggestionsImprovement &&
+          other.workshopType == this.workshopType &&
+          other.installedSparePartsTypes == this.installedSparePartsTypes &&
+          other.mostRequestedParts == this.mostRequestedParts &&
+          other.technicalNotes == this.technicalNotes &&
+          other.hasFlangeOils == this.hasFlangeOils &&
+          other.mostUsedOilType == this.mostUsedOilType &&
+          other.oilUsageReason == this.oilUsageReason &&
+          other.oilSalesIncreaseRequirements ==
+              this.oilSalesIncreaseRequirements &&
+          other.opinionAljabaliOils == this.opinionAljabaliOils &&
+          other.opinionCompetitorOils == this.opinionCompetitorOils &&
           other.isDraft == this.isDraft &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -1033,6 +2552,39 @@ class ClientsCompanion extends UpdateCompanion<Client> {
   final Value<bool> isAgent;
   final Value<DateTime?> lastVisit;
   final Value<String?> loyaltyLevel;
+  final Value<String?> shopName;
+  final Value<List<String>?> shopPhones;
+  final Value<String?> ownerName;
+  final Value<List<String>?> ownerPhones;
+  final Value<String?> shopSize;
+  final Value<int?> technicianCount;
+  final Value<String?> cooperationLevel;
+  final Value<bool> hasBias;
+  final Value<String?> biasCompanyName;
+  final Value<String?> mainSupplierName;
+  final Value<int?> supplierSatisfactionRating;
+  final Value<String?> competitorGoodsAvailability;
+  final Value<String?> aljabaliGoodsAvailability;
+  final Value<String?> bestSellingItemAljabali;
+  final Value<String?> bestSellingItemCompetitors;
+  final Value<int?> quantitySold;
+  final Value<String?> positiveFeedback;
+  final Value<String?> negativeFeedback;
+  final Value<String?> consumerComplaints;
+  final Value<String?> suggestionsNewParts;
+  final Value<String?> suggestionsMeters;
+  final Value<String?> suggestionsUnavailable;
+  final Value<String?> suggestionsImprovement;
+  final Value<String?> workshopType;
+  final Value<List<String>?> installedSparePartsTypes;
+  final Value<String?> mostRequestedParts;
+  final Value<String?> technicalNotes;
+  final Value<bool> hasFlangeOils;
+  final Value<String?> mostUsedOilType;
+  final Value<String?> oilUsageReason;
+  final Value<String?> oilSalesIncreaseRequirements;
+  final Value<String?> opinionAljabaliOils;
+  final Value<String?> opinionCompetitorOils;
   final Value<bool> isDraft;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -1058,6 +2610,39 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     this.isAgent = const Value.absent(),
     this.lastVisit = const Value.absent(),
     this.loyaltyLevel = const Value.absent(),
+    this.shopName = const Value.absent(),
+    this.shopPhones = const Value.absent(),
+    this.ownerName = const Value.absent(),
+    this.ownerPhones = const Value.absent(),
+    this.shopSize = const Value.absent(),
+    this.technicianCount = const Value.absent(),
+    this.cooperationLevel = const Value.absent(),
+    this.hasBias = const Value.absent(),
+    this.biasCompanyName = const Value.absent(),
+    this.mainSupplierName = const Value.absent(),
+    this.supplierSatisfactionRating = const Value.absent(),
+    this.competitorGoodsAvailability = const Value.absent(),
+    this.aljabaliGoodsAvailability = const Value.absent(),
+    this.bestSellingItemAljabali = const Value.absent(),
+    this.bestSellingItemCompetitors = const Value.absent(),
+    this.quantitySold = const Value.absent(),
+    this.positiveFeedback = const Value.absent(),
+    this.negativeFeedback = const Value.absent(),
+    this.consumerComplaints = const Value.absent(),
+    this.suggestionsNewParts = const Value.absent(),
+    this.suggestionsMeters = const Value.absent(),
+    this.suggestionsUnavailable = const Value.absent(),
+    this.suggestionsImprovement = const Value.absent(),
+    this.workshopType = const Value.absent(),
+    this.installedSparePartsTypes = const Value.absent(),
+    this.mostRequestedParts = const Value.absent(),
+    this.technicalNotes = const Value.absent(),
+    this.hasFlangeOils = const Value.absent(),
+    this.mostUsedOilType = const Value.absent(),
+    this.oilUsageReason = const Value.absent(),
+    this.oilSalesIncreaseRequirements = const Value.absent(),
+    this.opinionAljabaliOils = const Value.absent(),
+    this.opinionCompetitorOils = const Value.absent(),
     this.isDraft = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1084,6 +2669,39 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     this.isAgent = const Value.absent(),
     this.lastVisit = const Value.absent(),
     this.loyaltyLevel = const Value.absent(),
+    this.shopName = const Value.absent(),
+    this.shopPhones = const Value.absent(),
+    this.ownerName = const Value.absent(),
+    this.ownerPhones = const Value.absent(),
+    this.shopSize = const Value.absent(),
+    this.technicianCount = const Value.absent(),
+    this.cooperationLevel = const Value.absent(),
+    this.hasBias = const Value.absent(),
+    this.biasCompanyName = const Value.absent(),
+    this.mainSupplierName = const Value.absent(),
+    this.supplierSatisfactionRating = const Value.absent(),
+    this.competitorGoodsAvailability = const Value.absent(),
+    this.aljabaliGoodsAvailability = const Value.absent(),
+    this.bestSellingItemAljabali = const Value.absent(),
+    this.bestSellingItemCompetitors = const Value.absent(),
+    this.quantitySold = const Value.absent(),
+    this.positiveFeedback = const Value.absent(),
+    this.negativeFeedback = const Value.absent(),
+    this.consumerComplaints = const Value.absent(),
+    this.suggestionsNewParts = const Value.absent(),
+    this.suggestionsMeters = const Value.absent(),
+    this.suggestionsUnavailable = const Value.absent(),
+    this.suggestionsImprovement = const Value.absent(),
+    this.workshopType = const Value.absent(),
+    this.installedSparePartsTypes = const Value.absent(),
+    this.mostRequestedParts = const Value.absent(),
+    this.technicalNotes = const Value.absent(),
+    this.hasFlangeOils = const Value.absent(),
+    this.mostUsedOilType = const Value.absent(),
+    this.oilUsageReason = const Value.absent(),
+    this.oilSalesIncreaseRequirements = const Value.absent(),
+    this.opinionAljabaliOils = const Value.absent(),
+    this.opinionCompetitorOils = const Value.absent(),
     this.isDraft = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1110,6 +2728,39 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     Expression<bool>? isAgent,
     Expression<DateTime>? lastVisit,
     Expression<String>? loyaltyLevel,
+    Expression<String>? shopName,
+    Expression<String>? shopPhones,
+    Expression<String>? ownerName,
+    Expression<String>? ownerPhones,
+    Expression<String>? shopSize,
+    Expression<int>? technicianCount,
+    Expression<String>? cooperationLevel,
+    Expression<bool>? hasBias,
+    Expression<String>? biasCompanyName,
+    Expression<String>? mainSupplierName,
+    Expression<int>? supplierSatisfactionRating,
+    Expression<String>? competitorGoodsAvailability,
+    Expression<String>? aljabaliGoodsAvailability,
+    Expression<String>? bestSellingItemAljabali,
+    Expression<String>? bestSellingItemCompetitors,
+    Expression<int>? quantitySold,
+    Expression<String>? positiveFeedback,
+    Expression<String>? negativeFeedback,
+    Expression<String>? consumerComplaints,
+    Expression<String>? suggestionsNewParts,
+    Expression<String>? suggestionsMeters,
+    Expression<String>? suggestionsUnavailable,
+    Expression<String>? suggestionsImprovement,
+    Expression<String>? workshopType,
+    Expression<String>? installedSparePartsTypes,
+    Expression<String>? mostRequestedParts,
+    Expression<String>? technicalNotes,
+    Expression<bool>? hasFlangeOils,
+    Expression<String>? mostUsedOilType,
+    Expression<String>? oilUsageReason,
+    Expression<String>? oilSalesIncreaseRequirements,
+    Expression<String>? opinionAljabaliOils,
+    Expression<String>? opinionCompetitorOils,
     Expression<bool>? isDraft,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -1136,6 +2787,52 @@ class ClientsCompanion extends UpdateCompanion<Client> {
       if (isAgent != null) 'is_agent': isAgent,
       if (lastVisit != null) 'last_visit': lastVisit,
       if (loyaltyLevel != null) 'loyalty_level': loyaltyLevel,
+      if (shopName != null) 'shop_name': shopName,
+      if (shopPhones != null) 'shop_phones': shopPhones,
+      if (ownerName != null) 'owner_name': ownerName,
+      if (ownerPhones != null) 'owner_phones': ownerPhones,
+      if (shopSize != null) 'shop_size': shopSize,
+      if (technicianCount != null) 'technician_count': technicianCount,
+      if (cooperationLevel != null) 'cooperation_level': cooperationLevel,
+      if (hasBias != null) 'has_bias': hasBias,
+      if (biasCompanyName != null) 'bias_company_name': biasCompanyName,
+      if (mainSupplierName != null) 'main_supplier_name': mainSupplierName,
+      if (supplierSatisfactionRating != null)
+        'supplier_satisfaction_rating': supplierSatisfactionRating,
+      if (competitorGoodsAvailability != null)
+        'competitor_goods_availability': competitorGoodsAvailability,
+      if (aljabaliGoodsAvailability != null)
+        'aljabali_goods_availability': aljabaliGoodsAvailability,
+      if (bestSellingItemAljabali != null)
+        'best_selling_item_aljabali': bestSellingItemAljabali,
+      if (bestSellingItemCompetitors != null)
+        'best_selling_item_competitors': bestSellingItemCompetitors,
+      if (quantitySold != null) 'quantity_sold': quantitySold,
+      if (positiveFeedback != null) 'positive_feedback': positiveFeedback,
+      if (negativeFeedback != null) 'negative_feedback': negativeFeedback,
+      if (consumerComplaints != null) 'consumer_complaints': consumerComplaints,
+      if (suggestionsNewParts != null)
+        'suggestions_new_parts': suggestionsNewParts,
+      if (suggestionsMeters != null) 'suggestions_meters': suggestionsMeters,
+      if (suggestionsUnavailable != null)
+        'suggestions_unavailable': suggestionsUnavailable,
+      if (suggestionsImprovement != null)
+        'suggestions_improvement': suggestionsImprovement,
+      if (workshopType != null) 'workshop_type': workshopType,
+      if (installedSparePartsTypes != null)
+        'installed_spare_parts_types': installedSparePartsTypes,
+      if (mostRequestedParts != null)
+        'most_requested_parts': mostRequestedParts,
+      if (technicalNotes != null) 'technical_notes': technicalNotes,
+      if (hasFlangeOils != null) 'has_flange_oils': hasFlangeOils,
+      if (mostUsedOilType != null) 'most_used_oil_type': mostUsedOilType,
+      if (oilUsageReason != null) 'oil_usage_reason': oilUsageReason,
+      if (oilSalesIncreaseRequirements != null)
+        'oil_sales_increase_requirements': oilSalesIncreaseRequirements,
+      if (opinionAljabaliOils != null)
+        'opinion_aljabali_oils': opinionAljabaliOils,
+      if (opinionCompetitorOils != null)
+        'opinion_competitor_oils': opinionCompetitorOils,
       if (isDraft != null) 'is_draft': isDraft,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1164,6 +2861,39 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     Value<bool>? isAgent,
     Value<DateTime?>? lastVisit,
     Value<String?>? loyaltyLevel,
+    Value<String?>? shopName,
+    Value<List<String>?>? shopPhones,
+    Value<String?>? ownerName,
+    Value<List<String>?>? ownerPhones,
+    Value<String?>? shopSize,
+    Value<int?>? technicianCount,
+    Value<String?>? cooperationLevel,
+    Value<bool>? hasBias,
+    Value<String?>? biasCompanyName,
+    Value<String?>? mainSupplierName,
+    Value<int?>? supplierSatisfactionRating,
+    Value<String?>? competitorGoodsAvailability,
+    Value<String?>? aljabaliGoodsAvailability,
+    Value<String?>? bestSellingItemAljabali,
+    Value<String?>? bestSellingItemCompetitors,
+    Value<int?>? quantitySold,
+    Value<String?>? positiveFeedback,
+    Value<String?>? negativeFeedback,
+    Value<String?>? consumerComplaints,
+    Value<String?>? suggestionsNewParts,
+    Value<String?>? suggestionsMeters,
+    Value<String?>? suggestionsUnavailable,
+    Value<String?>? suggestionsImprovement,
+    Value<String?>? workshopType,
+    Value<List<String>?>? installedSparePartsTypes,
+    Value<String?>? mostRequestedParts,
+    Value<String?>? technicalNotes,
+    Value<bool>? hasFlangeOils,
+    Value<String?>? mostUsedOilType,
+    Value<String?>? oilUsageReason,
+    Value<String?>? oilSalesIncreaseRequirements,
+    Value<String?>? opinionAljabaliOils,
+    Value<String?>? opinionCompetitorOils,
     Value<bool>? isDraft,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -1190,6 +2920,49 @@ class ClientsCompanion extends UpdateCompanion<Client> {
       isAgent: isAgent ?? this.isAgent,
       lastVisit: lastVisit ?? this.lastVisit,
       loyaltyLevel: loyaltyLevel ?? this.loyaltyLevel,
+      shopName: shopName ?? this.shopName,
+      shopPhones: shopPhones ?? this.shopPhones,
+      ownerName: ownerName ?? this.ownerName,
+      ownerPhones: ownerPhones ?? this.ownerPhones,
+      shopSize: shopSize ?? this.shopSize,
+      technicianCount: technicianCount ?? this.technicianCount,
+      cooperationLevel: cooperationLevel ?? this.cooperationLevel,
+      hasBias: hasBias ?? this.hasBias,
+      biasCompanyName: biasCompanyName ?? this.biasCompanyName,
+      mainSupplierName: mainSupplierName ?? this.mainSupplierName,
+      supplierSatisfactionRating:
+          supplierSatisfactionRating ?? this.supplierSatisfactionRating,
+      competitorGoodsAvailability:
+          competitorGoodsAvailability ?? this.competitorGoodsAvailability,
+      aljabaliGoodsAvailability:
+          aljabaliGoodsAvailability ?? this.aljabaliGoodsAvailability,
+      bestSellingItemAljabali:
+          bestSellingItemAljabali ?? this.bestSellingItemAljabali,
+      bestSellingItemCompetitors:
+          bestSellingItemCompetitors ?? this.bestSellingItemCompetitors,
+      quantitySold: quantitySold ?? this.quantitySold,
+      positiveFeedback: positiveFeedback ?? this.positiveFeedback,
+      negativeFeedback: negativeFeedback ?? this.negativeFeedback,
+      consumerComplaints: consumerComplaints ?? this.consumerComplaints,
+      suggestionsNewParts: suggestionsNewParts ?? this.suggestionsNewParts,
+      suggestionsMeters: suggestionsMeters ?? this.suggestionsMeters,
+      suggestionsUnavailable:
+          suggestionsUnavailable ?? this.suggestionsUnavailable,
+      suggestionsImprovement:
+          suggestionsImprovement ?? this.suggestionsImprovement,
+      workshopType: workshopType ?? this.workshopType,
+      installedSparePartsTypes:
+          installedSparePartsTypes ?? this.installedSparePartsTypes,
+      mostRequestedParts: mostRequestedParts ?? this.mostRequestedParts,
+      technicalNotes: technicalNotes ?? this.technicalNotes,
+      hasFlangeOils: hasFlangeOils ?? this.hasFlangeOils,
+      mostUsedOilType: mostUsedOilType ?? this.mostUsedOilType,
+      oilUsageReason: oilUsageReason ?? this.oilUsageReason,
+      oilSalesIncreaseRequirements:
+          oilSalesIncreaseRequirements ?? this.oilSalesIncreaseRequirements,
+      opinionAljabaliOils: opinionAljabaliOils ?? this.opinionAljabaliOils,
+      opinionCompetitorOils:
+          opinionCompetitorOils ?? this.opinionCompetitorOils,
       isDraft: isDraft ?? this.isDraft,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1270,6 +3043,135 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     if (loyaltyLevel.present) {
       map['loyalty_level'] = Variable<String>(loyaltyLevel.value);
     }
+    if (shopName.present) {
+      map['shop_name'] = Variable<String>(shopName.value);
+    }
+    if (shopPhones.present) {
+      map['shop_phones'] = Variable<String>(
+        $ClientsTable.$convertershopPhonesn.toSql(shopPhones.value),
+      );
+    }
+    if (ownerName.present) {
+      map['owner_name'] = Variable<String>(ownerName.value);
+    }
+    if (ownerPhones.present) {
+      map['owner_phones'] = Variable<String>(
+        $ClientsTable.$converterownerPhonesn.toSql(ownerPhones.value),
+      );
+    }
+    if (shopSize.present) {
+      map['shop_size'] = Variable<String>(shopSize.value);
+    }
+    if (technicianCount.present) {
+      map['technician_count'] = Variable<int>(technicianCount.value);
+    }
+    if (cooperationLevel.present) {
+      map['cooperation_level'] = Variable<String>(cooperationLevel.value);
+    }
+    if (hasBias.present) {
+      map['has_bias'] = Variable<bool>(hasBias.value);
+    }
+    if (biasCompanyName.present) {
+      map['bias_company_name'] = Variable<String>(biasCompanyName.value);
+    }
+    if (mainSupplierName.present) {
+      map['main_supplier_name'] = Variable<String>(mainSupplierName.value);
+    }
+    if (supplierSatisfactionRating.present) {
+      map['supplier_satisfaction_rating'] = Variable<int>(
+        supplierSatisfactionRating.value,
+      );
+    }
+    if (competitorGoodsAvailability.present) {
+      map['competitor_goods_availability'] = Variable<String>(
+        competitorGoodsAvailability.value,
+      );
+    }
+    if (aljabaliGoodsAvailability.present) {
+      map['aljabali_goods_availability'] = Variable<String>(
+        aljabaliGoodsAvailability.value,
+      );
+    }
+    if (bestSellingItemAljabali.present) {
+      map['best_selling_item_aljabali'] = Variable<String>(
+        bestSellingItemAljabali.value,
+      );
+    }
+    if (bestSellingItemCompetitors.present) {
+      map['best_selling_item_competitors'] = Variable<String>(
+        bestSellingItemCompetitors.value,
+      );
+    }
+    if (quantitySold.present) {
+      map['quantity_sold'] = Variable<int>(quantitySold.value);
+    }
+    if (positiveFeedback.present) {
+      map['positive_feedback'] = Variable<String>(positiveFeedback.value);
+    }
+    if (negativeFeedback.present) {
+      map['negative_feedback'] = Variable<String>(negativeFeedback.value);
+    }
+    if (consumerComplaints.present) {
+      map['consumer_complaints'] = Variable<String>(consumerComplaints.value);
+    }
+    if (suggestionsNewParts.present) {
+      map['suggestions_new_parts'] = Variable<String>(
+        suggestionsNewParts.value,
+      );
+    }
+    if (suggestionsMeters.present) {
+      map['suggestions_meters'] = Variable<String>(suggestionsMeters.value);
+    }
+    if (suggestionsUnavailable.present) {
+      map['suggestions_unavailable'] = Variable<String>(
+        suggestionsUnavailable.value,
+      );
+    }
+    if (suggestionsImprovement.present) {
+      map['suggestions_improvement'] = Variable<String>(
+        suggestionsImprovement.value,
+      );
+    }
+    if (workshopType.present) {
+      map['workshop_type'] = Variable<String>(workshopType.value);
+    }
+    if (installedSparePartsTypes.present) {
+      map['installed_spare_parts_types'] = Variable<String>(
+        $ClientsTable.$converterinstalledSparePartsTypesn.toSql(
+          installedSparePartsTypes.value,
+        ),
+      );
+    }
+    if (mostRequestedParts.present) {
+      map['most_requested_parts'] = Variable<String>(mostRequestedParts.value);
+    }
+    if (technicalNotes.present) {
+      map['technical_notes'] = Variable<String>(technicalNotes.value);
+    }
+    if (hasFlangeOils.present) {
+      map['has_flange_oils'] = Variable<bool>(hasFlangeOils.value);
+    }
+    if (mostUsedOilType.present) {
+      map['most_used_oil_type'] = Variable<String>(mostUsedOilType.value);
+    }
+    if (oilUsageReason.present) {
+      map['oil_usage_reason'] = Variable<String>(oilUsageReason.value);
+    }
+    if (oilSalesIncreaseRequirements.present) {
+      map['oil_sales_increase_requirements'] = Variable<String>(
+        oilSalesIncreaseRequirements.value,
+      );
+    }
+    if (opinionAljabaliOils.present) {
+      map['opinion_aljabali_oils'] = Variable<String>(
+        opinionAljabaliOils.value,
+      );
+    }
+    if (opinionCompetitorOils.present) {
+      map['opinion_competitor_oils'] = Variable<String>(
+        opinionCompetitorOils.value,
+      );
+    }
     if (isDraft.present) {
       map['is_draft'] = Variable<bool>(isDraft.value);
     }
@@ -1306,6 +3208,41 @@ class ClientsCompanion extends UpdateCompanion<Client> {
           ..write('isAgent: $isAgent, ')
           ..write('lastVisit: $lastVisit, ')
           ..write('loyaltyLevel: $loyaltyLevel, ')
+          ..write('shopName: $shopName, ')
+          ..write('shopPhones: $shopPhones, ')
+          ..write('ownerName: $ownerName, ')
+          ..write('ownerPhones: $ownerPhones, ')
+          ..write('shopSize: $shopSize, ')
+          ..write('technicianCount: $technicianCount, ')
+          ..write('cooperationLevel: $cooperationLevel, ')
+          ..write('hasBias: $hasBias, ')
+          ..write('biasCompanyName: $biasCompanyName, ')
+          ..write('mainSupplierName: $mainSupplierName, ')
+          ..write('supplierSatisfactionRating: $supplierSatisfactionRating, ')
+          ..write('competitorGoodsAvailability: $competitorGoodsAvailability, ')
+          ..write('aljabaliGoodsAvailability: $aljabaliGoodsAvailability, ')
+          ..write('bestSellingItemAljabali: $bestSellingItemAljabali, ')
+          ..write('bestSellingItemCompetitors: $bestSellingItemCompetitors, ')
+          ..write('quantitySold: $quantitySold, ')
+          ..write('positiveFeedback: $positiveFeedback, ')
+          ..write('negativeFeedback: $negativeFeedback, ')
+          ..write('consumerComplaints: $consumerComplaints, ')
+          ..write('suggestionsNewParts: $suggestionsNewParts, ')
+          ..write('suggestionsMeters: $suggestionsMeters, ')
+          ..write('suggestionsUnavailable: $suggestionsUnavailable, ')
+          ..write('suggestionsImprovement: $suggestionsImprovement, ')
+          ..write('workshopType: $workshopType, ')
+          ..write('installedSparePartsTypes: $installedSparePartsTypes, ')
+          ..write('mostRequestedParts: $mostRequestedParts, ')
+          ..write('technicalNotes: $technicalNotes, ')
+          ..write('hasFlangeOils: $hasFlangeOils, ')
+          ..write('mostUsedOilType: $mostUsedOilType, ')
+          ..write('oilUsageReason: $oilUsageReason, ')
+          ..write(
+            'oilSalesIncreaseRequirements: $oilSalesIncreaseRequirements, ',
+          )
+          ..write('opinionAljabaliOils: $opinionAljabaliOils, ')
+          ..write('opinionCompetitorOils: $opinionCompetitorOils, ')
           ..write('isDraft: $isDraft, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -6666,6 +8603,2380 @@ class SubTasksCompanion extends UpdateCompanion<SubTask> {
   }
 }
 
+class $CategoriesTable extends Categories
+    with TableInfo<$CategoriesTable, Category> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<int> remoteId = GeneratedColumn<int>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<int> parentId = GeneratedColumn<int>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<int> level = GeneratedColumn<int>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('active'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    name,
+    code,
+    description,
+    parentId,
+    level,
+    status,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Category> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Category map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Category(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}parent_id'],
+      ),
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}level'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CategoriesTable createAlias(String alias) {
+    return $CategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class Category extends DataClass implements Insertable<Category> {
+  final int id;
+  final int? remoteId;
+  final String name;
+  final String code;
+  final String? description;
+  final int? parentId;
+  final int level;
+  final String status;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const Category({
+    required this.id,
+    this.remoteId,
+    required this.name,
+    required this.code,
+    this.description,
+    this.parentId,
+    required this.level,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<int>(remoteId);
+    }
+    map['name'] = Variable<String>(name);
+    map['code'] = Variable<String>(code);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<int>(parentId);
+    }
+    map['level'] = Variable<int>(level);
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  CategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CategoriesCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      name: Value(name),
+      code: Value(code),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+      level: Value(level),
+      status: Value(status),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory Category.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Category(
+      id: serializer.fromJson<int>(json['id']),
+      remoteId: serializer.fromJson<int?>(json['remoteId']),
+      name: serializer.fromJson<String>(json['name']),
+      code: serializer.fromJson<String>(json['code']),
+      description: serializer.fromJson<String?>(json['description']),
+      parentId: serializer.fromJson<int?>(json['parentId']),
+      level: serializer.fromJson<int>(json['level']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'remoteId': serializer.toJson<int?>(remoteId),
+      'name': serializer.toJson<String>(name),
+      'code': serializer.toJson<String>(code),
+      'description': serializer.toJson<String?>(description),
+      'parentId': serializer.toJson<int?>(parentId),
+      'level': serializer.toJson<int>(level),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  Category copyWith({
+    int? id,
+    Value<int?> remoteId = const Value.absent(),
+    String? name,
+    String? code,
+    Value<String?> description = const Value.absent(),
+    Value<int?> parentId = const Value.absent(),
+    int? level,
+    String? status,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => Category(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    name: name ?? this.name,
+    code: code ?? this.code,
+    description: description.present ? description.value : this.description,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    level: level ?? this.level,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  Category copyWithCompanion(CategoriesCompanion data) {
+    return Category(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      name: data.name.present ? data.name.value : this.name,
+      code: data.code.present ? data.code.value : this.code,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      level: data.level.present ? data.level.value : this.level,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Category(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('name: $name, ')
+          ..write('code: $code, ')
+          ..write('description: $description, ')
+          ..write('parentId: $parentId, ')
+          ..write('level: $level, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    name,
+    code,
+    description,
+    parentId,
+    level,
+    status,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Category &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.name == this.name &&
+          other.code == this.code &&
+          other.description == this.description &&
+          other.parentId == this.parentId &&
+          other.level == this.level &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CategoriesCompanion extends UpdateCompanion<Category> {
+  final Value<int> id;
+  final Value<int?> remoteId;
+  final Value<String> name;
+  final Value<String> code;
+  final Value<String?> description;
+  final Value<int?> parentId;
+  final Value<int> level;
+  final Value<String> status;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const CategoriesCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.code = const Value.absent(),
+    this.description = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.level = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  CategoriesCompanion.insert({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    required String name,
+    required String code,
+    this.description = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.level = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : name = Value(name),
+       code = Value(code);
+  static Insertable<Category> custom({
+    Expression<int>? id,
+    Expression<int>? remoteId,
+    Expression<String>? name,
+    Expression<String>? code,
+    Expression<String>? description,
+    Expression<int>? parentId,
+    Expression<int>? level,
+    Expression<String>? status,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (name != null) 'name': name,
+      if (code != null) 'code': code,
+      if (description != null) 'description': description,
+      if (parentId != null) 'parent_id': parentId,
+      if (level != null) 'level': level,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  CategoriesCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? remoteId,
+    Value<String>? name,
+    Value<String>? code,
+    Value<String?>? description,
+    Value<int?>? parentId,
+    Value<int>? level,
+    Value<String>? status,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return CategoriesCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      name: name ?? this.name,
+      code: code ?? this.code,
+      description: description ?? this.description,
+      parentId: parentId ?? this.parentId,
+      level: level ?? this.level,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<int>(remoteId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<int>(parentId.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<int>(level.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('name: $name, ')
+          ..write('code: $code, ')
+          ..write('description: $description, ')
+          ..write('parentId: $parentId, ')
+          ..write('level: $level, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ItemsTable extends Items with TableInfo<$ItemsTable, Item> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<int> remoteId = GeneratedColumn<int>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _itemTypeMeta = const VerificationMeta(
+    'itemType',
+  );
+  @override
+  late final GeneratedColumn<String> itemType = GeneratedColumn<String>(
+    'item_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('gift'),
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalStockMeta = const VerificationMeta(
+    'totalStock',
+  );
+  @override
+  late final GeneratedColumn<int> totalStock = GeneratedColumn<int>(
+    'total_stock',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('active'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    name,
+    code,
+    description,
+    categoryId,
+    itemType,
+    unit,
+    totalStock,
+    status,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Item> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('item_type')) {
+      context.handle(
+        _itemTypeMeta,
+        itemType.isAcceptableOrUnknown(data['item_type']!, _itemTypeMeta),
+      );
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('total_stock')) {
+      context.handle(
+        _totalStockMeta,
+        totalStock.isAcceptableOrUnknown(data['total_stock']!, _totalStockMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Item map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Item(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      ),
+      itemType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_type'],
+      )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      ),
+      totalStock: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_stock'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ItemsTable createAlias(String alias) {
+    return $ItemsTable(attachedDatabase, alias);
+  }
+}
+
+class Item extends DataClass implements Insertable<Item> {
+  final int id;
+  final int? remoteId;
+  final String name;
+  final String? code;
+  final String? description;
+  final int? categoryId;
+  final String itemType;
+  final String? unit;
+  final int totalStock;
+  final String status;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const Item({
+    required this.id,
+    this.remoteId,
+    required this.name,
+    this.code,
+    this.description,
+    this.categoryId,
+    required this.itemType,
+    this.unit,
+    required this.totalStock,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<int>(remoteId);
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || code != null) {
+      map['code'] = Variable<String>(code);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<int>(categoryId);
+    }
+    map['item_type'] = Variable<String>(itemType);
+    if (!nullToAbsent || unit != null) {
+      map['unit'] = Variable<String>(unit);
+    }
+    map['total_stock'] = Variable<int>(totalStock);
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ItemsCompanion toCompanion(bool nullToAbsent) {
+    return ItemsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      name: Value(name),
+      code: code == null && nullToAbsent ? const Value.absent() : Value(code),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      itemType: Value(itemType),
+      unit: unit == null && nullToAbsent ? const Value.absent() : Value(unit),
+      totalStock: Value(totalStock),
+      status: Value(status),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory Item.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Item(
+      id: serializer.fromJson<int>(json['id']),
+      remoteId: serializer.fromJson<int?>(json['remoteId']),
+      name: serializer.fromJson<String>(json['name']),
+      code: serializer.fromJson<String?>(json['code']),
+      description: serializer.fromJson<String?>(json['description']),
+      categoryId: serializer.fromJson<int?>(json['categoryId']),
+      itemType: serializer.fromJson<String>(json['itemType']),
+      unit: serializer.fromJson<String?>(json['unit']),
+      totalStock: serializer.fromJson<int>(json['totalStock']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'remoteId': serializer.toJson<int?>(remoteId),
+      'name': serializer.toJson<String>(name),
+      'code': serializer.toJson<String?>(code),
+      'description': serializer.toJson<String?>(description),
+      'categoryId': serializer.toJson<int?>(categoryId),
+      'itemType': serializer.toJson<String>(itemType),
+      'unit': serializer.toJson<String?>(unit),
+      'totalStock': serializer.toJson<int>(totalStock),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  Item copyWith({
+    int? id,
+    Value<int?> remoteId = const Value.absent(),
+    String? name,
+    Value<String?> code = const Value.absent(),
+    Value<String?> description = const Value.absent(),
+    Value<int?> categoryId = const Value.absent(),
+    String? itemType,
+    Value<String?> unit = const Value.absent(),
+    int? totalStock,
+    String? status,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => Item(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    name: name ?? this.name,
+    code: code.present ? code.value : this.code,
+    description: description.present ? description.value : this.description,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    itemType: itemType ?? this.itemType,
+    unit: unit.present ? unit.value : this.unit,
+    totalStock: totalStock ?? this.totalStock,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  Item copyWithCompanion(ItemsCompanion data) {
+    return Item(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      name: data.name.present ? data.name.value : this.name,
+      code: data.code.present ? data.code.value : this.code,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      itemType: data.itemType.present ? data.itemType.value : this.itemType,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      totalStock: data.totalStock.present
+          ? data.totalStock.value
+          : this.totalStock,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Item(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('name: $name, ')
+          ..write('code: $code, ')
+          ..write('description: $description, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('itemType: $itemType, ')
+          ..write('unit: $unit, ')
+          ..write('totalStock: $totalStock, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    name,
+    code,
+    description,
+    categoryId,
+    itemType,
+    unit,
+    totalStock,
+    status,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Item &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.name == this.name &&
+          other.code == this.code &&
+          other.description == this.description &&
+          other.categoryId == this.categoryId &&
+          other.itemType == this.itemType &&
+          other.unit == this.unit &&
+          other.totalStock == this.totalStock &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ItemsCompanion extends UpdateCompanion<Item> {
+  final Value<int> id;
+  final Value<int?> remoteId;
+  final Value<String> name;
+  final Value<String?> code;
+  final Value<String?> description;
+  final Value<int?> categoryId;
+  final Value<String> itemType;
+  final Value<String?> unit;
+  final Value<int> totalStock;
+  final Value<String> status;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const ItemsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.code = const Value.absent(),
+    this.description = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.itemType = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.totalStock = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ItemsCompanion.insert({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    required String name,
+    this.code = const Value.absent(),
+    this.description = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.itemType = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.totalStock = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<Item> custom({
+    Expression<int>? id,
+    Expression<int>? remoteId,
+    Expression<String>? name,
+    Expression<String>? code,
+    Expression<String>? description,
+    Expression<int>? categoryId,
+    Expression<String>? itemType,
+    Expression<String>? unit,
+    Expression<int>? totalStock,
+    Expression<String>? status,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (name != null) 'name': name,
+      if (code != null) 'code': code,
+      if (description != null) 'description': description,
+      if (categoryId != null) 'category_id': categoryId,
+      if (itemType != null) 'item_type': itemType,
+      if (unit != null) 'unit': unit,
+      if (totalStock != null) 'total_stock': totalStock,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ItemsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? remoteId,
+    Value<String>? name,
+    Value<String?>? code,
+    Value<String?>? description,
+    Value<int?>? categoryId,
+    Value<String>? itemType,
+    Value<String?>? unit,
+    Value<int>? totalStock,
+    Value<String>? status,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return ItemsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      name: name ?? this.name,
+      code: code ?? this.code,
+      description: description ?? this.description,
+      categoryId: categoryId ?? this.categoryId,
+      itemType: itemType ?? this.itemType,
+      unit: unit ?? this.unit,
+      totalStock: totalStock ?? this.totalStock,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<int>(remoteId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
+    }
+    if (itemType.present) {
+      map['item_type'] = Variable<String>(itemType.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (totalStock.present) {
+      map['total_stock'] = Variable<int>(totalStock.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('name: $name, ')
+          ..write('code: $code, ')
+          ..write('description: $description, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('itemType: $itemType, ')
+          ..write('unit: $unit, ')
+          ..write('totalStock: $totalStock, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InventoryAssignmentsTable extends InventoryAssignments
+    with TableInfo<$InventoryAssignmentsTable, InventoryAssignment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventoryAssignmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<int> remoteId = GeneratedColumn<int>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _marketerIdMeta = const VerificationMeta(
+    'marketerId',
+  );
+  @override
+  late final GeneratedColumn<int> marketerId = GeneratedColumn<int>(
+    'marketer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<int> itemId = GeneratedColumn<int>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
+  @override
+  late final GeneratedColumn<int> quantity = GeneratedColumn<int>(
+    'quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('active'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    marketerId,
+    itemId,
+    quantity,
+    status,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_assignments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventoryAssignment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('marketer_id')) {
+      context.handle(
+        _marketerIdMeta,
+        marketerId.isAcceptableOrUnknown(data['marketer_id']!, _marketerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_marketerIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InventoryAssignment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventoryAssignment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_id'],
+      ),
+      marketerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}marketer_id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}item_id'],
+      )!,
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $InventoryAssignmentsTable createAlias(String alias) {
+    return $InventoryAssignmentsTable(attachedDatabase, alias);
+  }
+}
+
+class InventoryAssignment extends DataClass
+    implements Insertable<InventoryAssignment> {
+  final int id;
+  final int? remoteId;
+  final int marketerId;
+  final int itemId;
+  final int quantity;
+  final String status;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const InventoryAssignment({
+    required this.id,
+    this.remoteId,
+    required this.marketerId,
+    required this.itemId,
+    required this.quantity,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<int>(remoteId);
+    }
+    map['marketer_id'] = Variable<int>(marketerId);
+    map['item_id'] = Variable<int>(itemId);
+    map['quantity'] = Variable<int>(quantity);
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  InventoryAssignmentsCompanion toCompanion(bool nullToAbsent) {
+    return InventoryAssignmentsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      marketerId: Value(marketerId),
+      itemId: Value(itemId),
+      quantity: Value(quantity),
+      status: Value(status),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory InventoryAssignment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventoryAssignment(
+      id: serializer.fromJson<int>(json['id']),
+      remoteId: serializer.fromJson<int?>(json['remoteId']),
+      marketerId: serializer.fromJson<int>(json['marketerId']),
+      itemId: serializer.fromJson<int>(json['itemId']),
+      quantity: serializer.fromJson<int>(json['quantity']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'remoteId': serializer.toJson<int?>(remoteId),
+      'marketerId': serializer.toJson<int>(marketerId),
+      'itemId': serializer.toJson<int>(itemId),
+      'quantity': serializer.toJson<int>(quantity),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  InventoryAssignment copyWith({
+    int? id,
+    Value<int?> remoteId = const Value.absent(),
+    int? marketerId,
+    int? itemId,
+    int? quantity,
+    String? status,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => InventoryAssignment(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    marketerId: marketerId ?? this.marketerId,
+    itemId: itemId ?? this.itemId,
+    quantity: quantity ?? this.quantity,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  InventoryAssignment copyWithCompanion(InventoryAssignmentsCompanion data) {
+    return InventoryAssignment(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      marketerId: data.marketerId.present
+          ? data.marketerId.value
+          : this.marketerId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryAssignment(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('marketerId: $marketerId, ')
+          ..write('itemId: $itemId, ')
+          ..write('quantity: $quantity, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    marketerId,
+    itemId,
+    quantity,
+    status,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventoryAssignment &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.marketerId == this.marketerId &&
+          other.itemId == this.itemId &&
+          other.quantity == this.quantity &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class InventoryAssignmentsCompanion
+    extends UpdateCompanion<InventoryAssignment> {
+  final Value<int> id;
+  final Value<int?> remoteId;
+  final Value<int> marketerId;
+  final Value<int> itemId;
+  final Value<int> quantity;
+  final Value<String> status;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const InventoryAssignmentsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.marketerId = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  InventoryAssignmentsCompanion.insert({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    required int marketerId,
+    required int itemId,
+    this.quantity = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : marketerId = Value(marketerId),
+       itemId = Value(itemId);
+  static Insertable<InventoryAssignment> custom({
+    Expression<int>? id,
+    Expression<int>? remoteId,
+    Expression<int>? marketerId,
+    Expression<int>? itemId,
+    Expression<int>? quantity,
+    Expression<String>? status,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (marketerId != null) 'marketer_id': marketerId,
+      if (itemId != null) 'item_id': itemId,
+      if (quantity != null) 'quantity': quantity,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  InventoryAssignmentsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? remoteId,
+    Value<int>? marketerId,
+    Value<int>? itemId,
+    Value<int>? quantity,
+    Value<String>? status,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return InventoryAssignmentsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      marketerId: marketerId ?? this.marketerId,
+      itemId: itemId ?? this.itemId,
+      quantity: quantity ?? this.quantity,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<int>(remoteId.value);
+    }
+    if (marketerId.present) {
+      map['marketer_id'] = Variable<int>(marketerId.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<int>(itemId.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<int>(quantity.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryAssignmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('marketerId: $marketerId, ')
+          ..write('itemId: $itemId, ')
+          ..write('quantity: $quantity, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InventoryDistributionsTable extends InventoryDistributions
+    with TableInfo<$InventoryDistributionsTable, InventoryDistribution> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventoryDistributionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<int> remoteId = GeneratedColumn<int>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _marketerIdMeta = const VerificationMeta(
+    'marketerId',
+  );
+  @override
+  late final GeneratedColumn<int> marketerId = GeneratedColumn<int>(
+    'marketer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<int> clientId = GeneratedColumn<int>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<int> itemId = GeneratedColumn<int>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
+  @override
+  late final GeneratedColumn<int> quantity = GeneratedColumn<int>(
+    'quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _distributedAtMeta = const VerificationMeta(
+    'distributedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> distributedAt =
+      GeneratedColumn<DateTime>(
+        'distributed_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    marketerId,
+    clientId,
+    itemId,
+    quantity,
+    distributedAt,
+    notes,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_distributions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventoryDistribution> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('marketer_id')) {
+      context.handle(
+        _marketerIdMeta,
+        marketerId.isAcceptableOrUnknown(data['marketer_id']!, _marketerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_marketerIdMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityMeta);
+    }
+    if (data.containsKey('distributed_at')) {
+      context.handle(
+        _distributedAtMeta,
+        distributedAt.isAcceptableOrUnknown(
+          data['distributed_at']!,
+          _distributedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_distributedAtMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InventoryDistribution map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventoryDistribution(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_id'],
+      ),
+      marketerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}marketer_id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}client_id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}item_id'],
+      )!,
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity'],
+      )!,
+      distributedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}distributed_at'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $InventoryDistributionsTable createAlias(String alias) {
+    return $InventoryDistributionsTable(attachedDatabase, alias);
+  }
+}
+
+class InventoryDistribution extends DataClass
+    implements Insertable<InventoryDistribution> {
+  final int id;
+  final int? remoteId;
+  final int marketerId;
+  final int clientId;
+  final int itemId;
+  final int quantity;
+  final DateTime distributedAt;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const InventoryDistribution({
+    required this.id,
+    this.remoteId,
+    required this.marketerId,
+    required this.clientId,
+    required this.itemId,
+    required this.quantity,
+    required this.distributedAt,
+    this.notes,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<int>(remoteId);
+    }
+    map['marketer_id'] = Variable<int>(marketerId);
+    map['client_id'] = Variable<int>(clientId);
+    map['item_id'] = Variable<int>(itemId);
+    map['quantity'] = Variable<int>(quantity);
+    map['distributed_at'] = Variable<DateTime>(distributedAt);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  InventoryDistributionsCompanion toCompanion(bool nullToAbsent) {
+    return InventoryDistributionsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      marketerId: Value(marketerId),
+      clientId: Value(clientId),
+      itemId: Value(itemId),
+      quantity: Value(quantity),
+      distributedAt: Value(distributedAt),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory InventoryDistribution.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventoryDistribution(
+      id: serializer.fromJson<int>(json['id']),
+      remoteId: serializer.fromJson<int?>(json['remoteId']),
+      marketerId: serializer.fromJson<int>(json['marketerId']),
+      clientId: serializer.fromJson<int>(json['clientId']),
+      itemId: serializer.fromJson<int>(json['itemId']),
+      quantity: serializer.fromJson<int>(json['quantity']),
+      distributedAt: serializer.fromJson<DateTime>(json['distributedAt']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'remoteId': serializer.toJson<int?>(remoteId),
+      'marketerId': serializer.toJson<int>(marketerId),
+      'clientId': serializer.toJson<int>(clientId),
+      'itemId': serializer.toJson<int>(itemId),
+      'quantity': serializer.toJson<int>(quantity),
+      'distributedAt': serializer.toJson<DateTime>(distributedAt),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  InventoryDistribution copyWith({
+    int? id,
+    Value<int?> remoteId = const Value.absent(),
+    int? marketerId,
+    int? clientId,
+    int? itemId,
+    int? quantity,
+    DateTime? distributedAt,
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => InventoryDistribution(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    marketerId: marketerId ?? this.marketerId,
+    clientId: clientId ?? this.clientId,
+    itemId: itemId ?? this.itemId,
+    quantity: quantity ?? this.quantity,
+    distributedAt: distributedAt ?? this.distributedAt,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  InventoryDistribution copyWithCompanion(
+    InventoryDistributionsCompanion data,
+  ) {
+    return InventoryDistribution(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      marketerId: data.marketerId.present
+          ? data.marketerId.value
+          : this.marketerId,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      distributedAt: data.distributedAt.present
+          ? data.distributedAt.value
+          : this.distributedAt,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryDistribution(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('marketerId: $marketerId, ')
+          ..write('clientId: $clientId, ')
+          ..write('itemId: $itemId, ')
+          ..write('quantity: $quantity, ')
+          ..write('distributedAt: $distributedAt, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    marketerId,
+    clientId,
+    itemId,
+    quantity,
+    distributedAt,
+    notes,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventoryDistribution &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.marketerId == this.marketerId &&
+          other.clientId == this.clientId &&
+          other.itemId == this.itemId &&
+          other.quantity == this.quantity &&
+          other.distributedAt == this.distributedAt &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class InventoryDistributionsCompanion
+    extends UpdateCompanion<InventoryDistribution> {
+  final Value<int> id;
+  final Value<int?> remoteId;
+  final Value<int> marketerId;
+  final Value<int> clientId;
+  final Value<int> itemId;
+  final Value<int> quantity;
+  final Value<DateTime> distributedAt;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const InventoryDistributionsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.marketerId = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.distributedAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  InventoryDistributionsCompanion.insert({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    required int marketerId,
+    required int clientId,
+    required int itemId,
+    required int quantity,
+    required DateTime distributedAt,
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : marketerId = Value(marketerId),
+       clientId = Value(clientId),
+       itemId = Value(itemId),
+       quantity = Value(quantity),
+       distributedAt = Value(distributedAt);
+  static Insertable<InventoryDistribution> custom({
+    Expression<int>? id,
+    Expression<int>? remoteId,
+    Expression<int>? marketerId,
+    Expression<int>? clientId,
+    Expression<int>? itemId,
+    Expression<int>? quantity,
+    Expression<DateTime>? distributedAt,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (marketerId != null) 'marketer_id': marketerId,
+      if (clientId != null) 'client_id': clientId,
+      if (itemId != null) 'item_id': itemId,
+      if (quantity != null) 'quantity': quantity,
+      if (distributedAt != null) 'distributed_at': distributedAt,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  InventoryDistributionsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? remoteId,
+    Value<int>? marketerId,
+    Value<int>? clientId,
+    Value<int>? itemId,
+    Value<int>? quantity,
+    Value<DateTime>? distributedAt,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return InventoryDistributionsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      marketerId: marketerId ?? this.marketerId,
+      clientId: clientId ?? this.clientId,
+      itemId: itemId ?? this.itemId,
+      quantity: quantity ?? this.quantity,
+      distributedAt: distributedAt ?? this.distributedAt,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<int>(remoteId.value);
+    }
+    if (marketerId.present) {
+      map['marketer_id'] = Variable<int>(marketerId.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<int>(clientId.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<int>(itemId.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<int>(quantity.value);
+    }
+    if (distributedAt.present) {
+      map['distributed_at'] = Variable<DateTime>(distributedAt.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryDistributionsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('marketerId: $marketerId, ')
+          ..write('clientId: $clientId, ')
+          ..write('itemId: $itemId, ')
+          ..write('quantity: $quantity, ')
+          ..write('distributedAt: $distributedAt, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6684,6 +10995,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $SubTasksTable subTasks = $SubTasksTable(this);
+  late final $CategoriesTable categories = $CategoriesTable(this);
+  late final $ItemsTable items = $ItemsTable(this);
+  late final $InventoryAssignmentsTable inventoryAssignments =
+      $InventoryAssignmentsTable(this);
+  late final $InventoryDistributionsTable inventoryDistributions =
+      $InventoryDistributionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6700,6 +11017,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cities,
     classifications,
     subTasks,
+    categories,
+    items,
+    inventoryAssignments,
+    inventoryDistributions,
   ];
 }
 
@@ -6726,6 +11047,39 @@ typedef $$ClientsTableCreateCompanionBuilder =
       Value<bool> isAgent,
       Value<DateTime?> lastVisit,
       Value<String?> loyaltyLevel,
+      Value<String?> shopName,
+      Value<List<String>?> shopPhones,
+      Value<String?> ownerName,
+      Value<List<String>?> ownerPhones,
+      Value<String?> shopSize,
+      Value<int?> technicianCount,
+      Value<String?> cooperationLevel,
+      Value<bool> hasBias,
+      Value<String?> biasCompanyName,
+      Value<String?> mainSupplierName,
+      Value<int?> supplierSatisfactionRating,
+      Value<String?> competitorGoodsAvailability,
+      Value<String?> aljabaliGoodsAvailability,
+      Value<String?> bestSellingItemAljabali,
+      Value<String?> bestSellingItemCompetitors,
+      Value<int?> quantitySold,
+      Value<String?> positiveFeedback,
+      Value<String?> negativeFeedback,
+      Value<String?> consumerComplaints,
+      Value<String?> suggestionsNewParts,
+      Value<String?> suggestionsMeters,
+      Value<String?> suggestionsUnavailable,
+      Value<String?> suggestionsImprovement,
+      Value<String?> workshopType,
+      Value<List<String>?> installedSparePartsTypes,
+      Value<String?> mostRequestedParts,
+      Value<String?> technicalNotes,
+      Value<bool> hasFlangeOils,
+      Value<String?> mostUsedOilType,
+      Value<String?> oilUsageReason,
+      Value<String?> oilSalesIncreaseRequirements,
+      Value<String?> opinionAljabaliOils,
+      Value<String?> opinionCompetitorOils,
       Value<bool> isDraft,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -6753,6 +11107,39 @@ typedef $$ClientsTableUpdateCompanionBuilder =
       Value<bool> isAgent,
       Value<DateTime?> lastVisit,
       Value<String?> loyaltyLevel,
+      Value<String?> shopName,
+      Value<List<String>?> shopPhones,
+      Value<String?> ownerName,
+      Value<List<String>?> ownerPhones,
+      Value<String?> shopSize,
+      Value<int?> technicianCount,
+      Value<String?> cooperationLevel,
+      Value<bool> hasBias,
+      Value<String?> biasCompanyName,
+      Value<String?> mainSupplierName,
+      Value<int?> supplierSatisfactionRating,
+      Value<String?> competitorGoodsAvailability,
+      Value<String?> aljabaliGoodsAvailability,
+      Value<String?> bestSellingItemAljabali,
+      Value<String?> bestSellingItemCompetitors,
+      Value<int?> quantitySold,
+      Value<String?> positiveFeedback,
+      Value<String?> negativeFeedback,
+      Value<String?> consumerComplaints,
+      Value<String?> suggestionsNewParts,
+      Value<String?> suggestionsMeters,
+      Value<String?> suggestionsUnavailable,
+      Value<String?> suggestionsImprovement,
+      Value<String?> workshopType,
+      Value<List<String>?> installedSparePartsTypes,
+      Value<String?> mostRequestedParts,
+      Value<String?> technicalNotes,
+      Value<bool> hasFlangeOils,
+      Value<String?> mostUsedOilType,
+      Value<String?> oilUsageReason,
+      Value<String?> oilSalesIncreaseRequirements,
+      Value<String?> opinionAljabaliOils,
+      Value<String?> opinionCompetitorOils,
       Value<bool> isDraft,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -6873,6 +11260,174 @@ class $$ClientsTableFilterComposer
 
   ColumnFilters<String> get loyaltyLevel => $composableBuilder(
     column: $table.loyaltyLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shopName => $composableBuilder(
+    column: $table.shopName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>?, List<String>, String>
+  get shopPhones => $composableBuilder(
+    column: $table.shopPhones,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get ownerName => $composableBuilder(
+    column: $table.ownerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>?, List<String>, String>
+  get ownerPhones => $composableBuilder(
+    column: $table.ownerPhones,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get shopSize => $composableBuilder(
+    column: $table.shopSize,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get technicianCount => $composableBuilder(
+    column: $table.technicianCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cooperationLevel => $composableBuilder(
+    column: $table.cooperationLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasBias => $composableBuilder(
+    column: $table.hasBias,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get biasCompanyName => $composableBuilder(
+    column: $table.biasCompanyName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mainSupplierName => $composableBuilder(
+    column: $table.mainSupplierName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get supplierSatisfactionRating => $composableBuilder(
+    column: $table.supplierSatisfactionRating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get competitorGoodsAvailability => $composableBuilder(
+    column: $table.competitorGoodsAvailability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aljabaliGoodsAvailability => $composableBuilder(
+    column: $table.aljabaliGoodsAvailability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bestSellingItemAljabali => $composableBuilder(
+    column: $table.bestSellingItemAljabali,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bestSellingItemCompetitors => $composableBuilder(
+    column: $table.bestSellingItemCompetitors,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantitySold => $composableBuilder(
+    column: $table.quantitySold,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get positiveFeedback => $composableBuilder(
+    column: $table.positiveFeedback,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get negativeFeedback => $composableBuilder(
+    column: $table.negativeFeedback,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get consumerComplaints => $composableBuilder(
+    column: $table.consumerComplaints,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestionsNewParts => $composableBuilder(
+    column: $table.suggestionsNewParts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestionsMeters => $composableBuilder(
+    column: $table.suggestionsMeters,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestionsUnavailable => $composableBuilder(
+    column: $table.suggestionsUnavailable,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestionsImprovement => $composableBuilder(
+    column: $table.suggestionsImprovement,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workshopType => $composableBuilder(
+    column: $table.workshopType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>?, List<String>, String>
+  get installedSparePartsTypes => $composableBuilder(
+    column: $table.installedSparePartsTypes,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get mostRequestedParts => $composableBuilder(
+    column: $table.mostRequestedParts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get technicalNotes => $composableBuilder(
+    column: $table.technicalNotes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasFlangeOils => $composableBuilder(
+    column: $table.hasFlangeOils,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mostUsedOilType => $composableBuilder(
+    column: $table.mostUsedOilType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get oilUsageReason => $composableBuilder(
+    column: $table.oilUsageReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get oilSalesIncreaseRequirements => $composableBuilder(
+    column: $table.oilSalesIncreaseRequirements,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get opinionAljabaliOils => $composableBuilder(
+    column: $table.opinionAljabaliOils,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get opinionCompetitorOils => $composableBuilder(
+    column: $table.opinionCompetitorOils,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7006,6 +11561,172 @@ class $$ClientsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get shopName => $composableBuilder(
+    column: $table.shopName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shopPhones => $composableBuilder(
+    column: $table.shopPhones,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerName => $composableBuilder(
+    column: $table.ownerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerPhones => $composableBuilder(
+    column: $table.ownerPhones,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shopSize => $composableBuilder(
+    column: $table.shopSize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get technicianCount => $composableBuilder(
+    column: $table.technicianCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cooperationLevel => $composableBuilder(
+    column: $table.cooperationLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hasBias => $composableBuilder(
+    column: $table.hasBias,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get biasCompanyName => $composableBuilder(
+    column: $table.biasCompanyName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mainSupplierName => $composableBuilder(
+    column: $table.mainSupplierName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get supplierSatisfactionRating => $composableBuilder(
+    column: $table.supplierSatisfactionRating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get competitorGoodsAvailability => $composableBuilder(
+    column: $table.competitorGoodsAvailability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aljabaliGoodsAvailability => $composableBuilder(
+    column: $table.aljabaliGoodsAvailability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bestSellingItemAljabali => $composableBuilder(
+    column: $table.bestSellingItemAljabali,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bestSellingItemCompetitors => $composableBuilder(
+    column: $table.bestSellingItemCompetitors,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantitySold => $composableBuilder(
+    column: $table.quantitySold,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get positiveFeedback => $composableBuilder(
+    column: $table.positiveFeedback,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get negativeFeedback => $composableBuilder(
+    column: $table.negativeFeedback,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get consumerComplaints => $composableBuilder(
+    column: $table.consumerComplaints,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestionsNewParts => $composableBuilder(
+    column: $table.suggestionsNewParts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestionsMeters => $composableBuilder(
+    column: $table.suggestionsMeters,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestionsUnavailable => $composableBuilder(
+    column: $table.suggestionsUnavailable,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestionsImprovement => $composableBuilder(
+    column: $table.suggestionsImprovement,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workshopType => $composableBuilder(
+    column: $table.workshopType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get installedSparePartsTypes => $composableBuilder(
+    column: $table.installedSparePartsTypes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mostRequestedParts => $composableBuilder(
+    column: $table.mostRequestedParts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get technicalNotes => $composableBuilder(
+    column: $table.technicalNotes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hasFlangeOils => $composableBuilder(
+    column: $table.hasFlangeOils,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mostUsedOilType => $composableBuilder(
+    column: $table.mostUsedOilType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get oilUsageReason => $composableBuilder(
+    column: $table.oilUsageReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get oilSalesIncreaseRequirements =>
+      $composableBuilder(
+        column: $table.oilSalesIncreaseRequirements,
+        builder: (column) => ColumnOrderings(column),
+      );
+
+  ColumnOrderings<String> get opinionAljabaliOils => $composableBuilder(
+    column: $table.opinionAljabaliOils,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get opinionCompetitorOils => $composableBuilder(
+    column: $table.opinionCompetitorOils,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isDraft => $composableBuilder(
     column: $table.isDraft,
     builder: (column) => ColumnOrderings(column),
@@ -7108,6 +11829,167 @@ class $$ClientsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get shopName =>
+      $composableBuilder(column: $table.shopName, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>?, String> get shopPhones =>
+      $composableBuilder(
+        column: $table.shopPhones,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get ownerName =>
+      $composableBuilder(column: $table.ownerName, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>?, String> get ownerPhones =>
+      $composableBuilder(
+        column: $table.ownerPhones,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get shopSize =>
+      $composableBuilder(column: $table.shopSize, builder: (column) => column);
+
+  GeneratedColumn<int> get technicianCount => $composableBuilder(
+    column: $table.technicianCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cooperationLevel => $composableBuilder(
+    column: $table.cooperationLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hasBias =>
+      $composableBuilder(column: $table.hasBias, builder: (column) => column);
+
+  GeneratedColumn<String> get biasCompanyName => $composableBuilder(
+    column: $table.biasCompanyName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mainSupplierName => $composableBuilder(
+    column: $table.mainSupplierName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get supplierSatisfactionRating => $composableBuilder(
+    column: $table.supplierSatisfactionRating,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get competitorGoodsAvailability => $composableBuilder(
+    column: $table.competitorGoodsAvailability,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get aljabaliGoodsAvailability => $composableBuilder(
+    column: $table.aljabaliGoodsAvailability,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bestSellingItemAljabali => $composableBuilder(
+    column: $table.bestSellingItemAljabali,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bestSellingItemCompetitors => $composableBuilder(
+    column: $table.bestSellingItemCompetitors,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quantitySold => $composableBuilder(
+    column: $table.quantitySold,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get positiveFeedback => $composableBuilder(
+    column: $table.positiveFeedback,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get negativeFeedback => $composableBuilder(
+    column: $table.negativeFeedback,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get consumerComplaints => $composableBuilder(
+    column: $table.consumerComplaints,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get suggestionsNewParts => $composableBuilder(
+    column: $table.suggestionsNewParts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get suggestionsMeters => $composableBuilder(
+    column: $table.suggestionsMeters,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get suggestionsUnavailable => $composableBuilder(
+    column: $table.suggestionsUnavailable,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get suggestionsImprovement => $composableBuilder(
+    column: $table.suggestionsImprovement,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get workshopType => $composableBuilder(
+    column: $table.workshopType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<String>?, String>
+  get installedSparePartsTypes => $composableBuilder(
+    column: $table.installedSparePartsTypes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mostRequestedParts => $composableBuilder(
+    column: $table.mostRequestedParts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get technicalNotes => $composableBuilder(
+    column: $table.technicalNotes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hasFlangeOils => $composableBuilder(
+    column: $table.hasFlangeOils,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mostUsedOilType => $composableBuilder(
+    column: $table.mostUsedOilType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get oilUsageReason => $composableBuilder(
+    column: $table.oilUsageReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get oilSalesIncreaseRequirements =>
+      $composableBuilder(
+        column: $table.oilSalesIncreaseRequirements,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get opinionAljabaliOils => $composableBuilder(
+    column: $table.opinionAljabaliOils,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get opinionCompetitorOils => $composableBuilder(
+    column: $table.opinionCompetitorOils,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get isDraft =>
       $composableBuilder(column: $table.isDraft, builder: (column) => column);
 
@@ -7167,6 +12049,43 @@ class $$ClientsTableTableManager
                 Value<bool> isAgent = const Value.absent(),
                 Value<DateTime?> lastVisit = const Value.absent(),
                 Value<String?> loyaltyLevel = const Value.absent(),
+                Value<String?> shopName = const Value.absent(),
+                Value<List<String>?> shopPhones = const Value.absent(),
+                Value<String?> ownerName = const Value.absent(),
+                Value<List<String>?> ownerPhones = const Value.absent(),
+                Value<String?> shopSize = const Value.absent(),
+                Value<int?> technicianCount = const Value.absent(),
+                Value<String?> cooperationLevel = const Value.absent(),
+                Value<bool> hasBias = const Value.absent(),
+                Value<String?> biasCompanyName = const Value.absent(),
+                Value<String?> mainSupplierName = const Value.absent(),
+                Value<int?> supplierSatisfactionRating = const Value.absent(),
+                Value<String?> competitorGoodsAvailability =
+                    const Value.absent(),
+                Value<String?> aljabaliGoodsAvailability = const Value.absent(),
+                Value<String?> bestSellingItemAljabali = const Value.absent(),
+                Value<String?> bestSellingItemCompetitors =
+                    const Value.absent(),
+                Value<int?> quantitySold = const Value.absent(),
+                Value<String?> positiveFeedback = const Value.absent(),
+                Value<String?> negativeFeedback = const Value.absent(),
+                Value<String?> consumerComplaints = const Value.absent(),
+                Value<String?> suggestionsNewParts = const Value.absent(),
+                Value<String?> suggestionsMeters = const Value.absent(),
+                Value<String?> suggestionsUnavailable = const Value.absent(),
+                Value<String?> suggestionsImprovement = const Value.absent(),
+                Value<String?> workshopType = const Value.absent(),
+                Value<List<String>?> installedSparePartsTypes =
+                    const Value.absent(),
+                Value<String?> mostRequestedParts = const Value.absent(),
+                Value<String?> technicalNotes = const Value.absent(),
+                Value<bool> hasFlangeOils = const Value.absent(),
+                Value<String?> mostUsedOilType = const Value.absent(),
+                Value<String?> oilUsageReason = const Value.absent(),
+                Value<String?> oilSalesIncreaseRequirements =
+                    const Value.absent(),
+                Value<String?> opinionAljabaliOils = const Value.absent(),
+                Value<String?> opinionCompetitorOils = const Value.absent(),
                 Value<bool> isDraft = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -7192,6 +12111,39 @@ class $$ClientsTableTableManager
                 isAgent: isAgent,
                 lastVisit: lastVisit,
                 loyaltyLevel: loyaltyLevel,
+                shopName: shopName,
+                shopPhones: shopPhones,
+                ownerName: ownerName,
+                ownerPhones: ownerPhones,
+                shopSize: shopSize,
+                technicianCount: technicianCount,
+                cooperationLevel: cooperationLevel,
+                hasBias: hasBias,
+                biasCompanyName: biasCompanyName,
+                mainSupplierName: mainSupplierName,
+                supplierSatisfactionRating: supplierSatisfactionRating,
+                competitorGoodsAvailability: competitorGoodsAvailability,
+                aljabaliGoodsAvailability: aljabaliGoodsAvailability,
+                bestSellingItemAljabali: bestSellingItemAljabali,
+                bestSellingItemCompetitors: bestSellingItemCompetitors,
+                quantitySold: quantitySold,
+                positiveFeedback: positiveFeedback,
+                negativeFeedback: negativeFeedback,
+                consumerComplaints: consumerComplaints,
+                suggestionsNewParts: suggestionsNewParts,
+                suggestionsMeters: suggestionsMeters,
+                suggestionsUnavailable: suggestionsUnavailable,
+                suggestionsImprovement: suggestionsImprovement,
+                workshopType: workshopType,
+                installedSparePartsTypes: installedSparePartsTypes,
+                mostRequestedParts: mostRequestedParts,
+                technicalNotes: technicalNotes,
+                hasFlangeOils: hasFlangeOils,
+                mostUsedOilType: mostUsedOilType,
+                oilUsageReason: oilUsageReason,
+                oilSalesIncreaseRequirements: oilSalesIncreaseRequirements,
+                opinionAljabaliOils: opinionAljabaliOils,
+                opinionCompetitorOils: opinionCompetitorOils,
                 isDraft: isDraft,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -7219,6 +12171,43 @@ class $$ClientsTableTableManager
                 Value<bool> isAgent = const Value.absent(),
                 Value<DateTime?> lastVisit = const Value.absent(),
                 Value<String?> loyaltyLevel = const Value.absent(),
+                Value<String?> shopName = const Value.absent(),
+                Value<List<String>?> shopPhones = const Value.absent(),
+                Value<String?> ownerName = const Value.absent(),
+                Value<List<String>?> ownerPhones = const Value.absent(),
+                Value<String?> shopSize = const Value.absent(),
+                Value<int?> technicianCount = const Value.absent(),
+                Value<String?> cooperationLevel = const Value.absent(),
+                Value<bool> hasBias = const Value.absent(),
+                Value<String?> biasCompanyName = const Value.absent(),
+                Value<String?> mainSupplierName = const Value.absent(),
+                Value<int?> supplierSatisfactionRating = const Value.absent(),
+                Value<String?> competitorGoodsAvailability =
+                    const Value.absent(),
+                Value<String?> aljabaliGoodsAvailability = const Value.absent(),
+                Value<String?> bestSellingItemAljabali = const Value.absent(),
+                Value<String?> bestSellingItemCompetitors =
+                    const Value.absent(),
+                Value<int?> quantitySold = const Value.absent(),
+                Value<String?> positiveFeedback = const Value.absent(),
+                Value<String?> negativeFeedback = const Value.absent(),
+                Value<String?> consumerComplaints = const Value.absent(),
+                Value<String?> suggestionsNewParts = const Value.absent(),
+                Value<String?> suggestionsMeters = const Value.absent(),
+                Value<String?> suggestionsUnavailable = const Value.absent(),
+                Value<String?> suggestionsImprovement = const Value.absent(),
+                Value<String?> workshopType = const Value.absent(),
+                Value<List<String>?> installedSparePartsTypes =
+                    const Value.absent(),
+                Value<String?> mostRequestedParts = const Value.absent(),
+                Value<String?> technicalNotes = const Value.absent(),
+                Value<bool> hasFlangeOils = const Value.absent(),
+                Value<String?> mostUsedOilType = const Value.absent(),
+                Value<String?> oilUsageReason = const Value.absent(),
+                Value<String?> oilSalesIncreaseRequirements =
+                    const Value.absent(),
+                Value<String?> opinionAljabaliOils = const Value.absent(),
+                Value<String?> opinionCompetitorOils = const Value.absent(),
                 Value<bool> isDraft = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -7244,6 +12233,39 @@ class $$ClientsTableTableManager
                 isAgent: isAgent,
                 lastVisit: lastVisit,
                 loyaltyLevel: loyaltyLevel,
+                shopName: shopName,
+                shopPhones: shopPhones,
+                ownerName: ownerName,
+                ownerPhones: ownerPhones,
+                shopSize: shopSize,
+                technicianCount: technicianCount,
+                cooperationLevel: cooperationLevel,
+                hasBias: hasBias,
+                biasCompanyName: biasCompanyName,
+                mainSupplierName: mainSupplierName,
+                supplierSatisfactionRating: supplierSatisfactionRating,
+                competitorGoodsAvailability: competitorGoodsAvailability,
+                aljabaliGoodsAvailability: aljabaliGoodsAvailability,
+                bestSellingItemAljabali: bestSellingItemAljabali,
+                bestSellingItemCompetitors: bestSellingItemCompetitors,
+                quantitySold: quantitySold,
+                positiveFeedback: positiveFeedback,
+                negativeFeedback: negativeFeedback,
+                consumerComplaints: consumerComplaints,
+                suggestionsNewParts: suggestionsNewParts,
+                suggestionsMeters: suggestionsMeters,
+                suggestionsUnavailable: suggestionsUnavailable,
+                suggestionsImprovement: suggestionsImprovement,
+                workshopType: workshopType,
+                installedSparePartsTypes: installedSparePartsTypes,
+                mostRequestedParts: mostRequestedParts,
+                technicalNotes: technicalNotes,
+                hasFlangeOils: hasFlangeOils,
+                mostUsedOilType: mostUsedOilType,
+                oilUsageReason: oilUsageReason,
+                oilSalesIncreaseRequirements: oilSalesIncreaseRequirements,
+                opinionAljabaliOils: opinionAljabaliOils,
+                opinionCompetitorOils: opinionCompetitorOils,
                 isDraft: isDraft,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -10161,6 +15183,1198 @@ typedef $$SubTasksTableProcessedTableManager =
       SubTask,
       PrefetchHooks Function({bool taskId})
     >;
+typedef $$CategoriesTableCreateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<int> id,
+      Value<int?> remoteId,
+      required String name,
+      required String code,
+      Value<String?> description,
+      Value<int?> parentId,
+      Value<int> level,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$CategoriesTableUpdateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<int> id,
+      Value<int?> remoteId,
+      Value<String> name,
+      Value<String> code,
+      Value<String?> description,
+      Value<int?> parentId,
+      Value<int> level,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$CategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
+
+  GeneratedColumn<int> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$CategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CategoriesTable,
+          Category,
+          $$CategoriesTableFilterComposer,
+          $$CategoriesTableOrderingComposer,
+          $$CategoriesTableAnnotationComposer,
+          $$CategoriesTableCreateCompanionBuilder,
+          $$CategoriesTableUpdateCompanionBuilder,
+          (Category, BaseReferences<_$AppDatabase, $CategoriesTable, Category>),
+          Category,
+          PrefetchHooks Function()
+        > {
+  $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int?> parentId = const Value.absent(),
+                Value<int> level = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => CategoriesCompanion(
+                id: id,
+                remoteId: remoteId,
+                name: name,
+                code: code,
+                description: description,
+                parentId: parentId,
+                level: level,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                required String name,
+                required String code,
+                Value<String?> description = const Value.absent(),
+                Value<int?> parentId = const Value.absent(),
+                Value<int> level = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => CategoriesCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                name: name,
+                code: code,
+                description: description,
+                parentId: parentId,
+                level: level,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CategoriesTable,
+      Category,
+      $$CategoriesTableFilterComposer,
+      $$CategoriesTableOrderingComposer,
+      $$CategoriesTableAnnotationComposer,
+      $$CategoriesTableCreateCompanionBuilder,
+      $$CategoriesTableUpdateCompanionBuilder,
+      (Category, BaseReferences<_$AppDatabase, $CategoriesTable, Category>),
+      Category,
+      PrefetchHooks Function()
+    >;
+typedef $$ItemsTableCreateCompanionBuilder =
+    ItemsCompanion Function({
+      Value<int> id,
+      Value<int?> remoteId,
+      required String name,
+      Value<String?> code,
+      Value<String?> description,
+      Value<int?> categoryId,
+      Value<String> itemType,
+      Value<String?> unit,
+      Value<int> totalStock,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$ItemsTableUpdateCompanionBuilder =
+    ItemsCompanion Function({
+      Value<int> id,
+      Value<int?> remoteId,
+      Value<String> name,
+      Value<String?> code,
+      Value<String?> description,
+      Value<int?> categoryId,
+      Value<String> itemType,
+      Value<String?> unit,
+      Value<int> totalStock,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
+  $$ItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalStock => $composableBuilder(
+    column: $table.totalStock,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ItemsTable> {
+  $$ItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalStock => $composableBuilder(
+    column: $table.totalStock,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ItemsTable> {
+  $$ItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get itemType =>
+      $composableBuilder(column: $table.itemType, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<int> get totalStock => $composableBuilder(
+    column: $table.totalStock,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ItemsTable,
+          Item,
+          $$ItemsTableFilterComposer,
+          $$ItemsTableOrderingComposer,
+          $$ItemsTableAnnotationComposer,
+          $$ItemsTableCreateCompanionBuilder,
+          $$ItemsTableUpdateCompanionBuilder,
+          (Item, BaseReferences<_$AppDatabase, $ItemsTable, Item>),
+          Item,
+          PrefetchHooks Function()
+        > {
+  $$ItemsTableTableManager(_$AppDatabase db, $ItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> code = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
+                Value<String> itemType = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<int> totalStock = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => ItemsCompanion(
+                id: id,
+                remoteId: remoteId,
+                name: name,
+                code: code,
+                description: description,
+                categoryId: categoryId,
+                itemType: itemType,
+                unit: unit,
+                totalStock: totalStock,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                required String name,
+                Value<String?> code = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
+                Value<String> itemType = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<int> totalStock = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => ItemsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                name: name,
+                code: code,
+                description: description,
+                categoryId: categoryId,
+                itemType: itemType,
+                unit: unit,
+                totalStock: totalStock,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ItemsTable,
+      Item,
+      $$ItemsTableFilterComposer,
+      $$ItemsTableOrderingComposer,
+      $$ItemsTableAnnotationComposer,
+      $$ItemsTableCreateCompanionBuilder,
+      $$ItemsTableUpdateCompanionBuilder,
+      (Item, BaseReferences<_$AppDatabase, $ItemsTable, Item>),
+      Item,
+      PrefetchHooks Function()
+    >;
+typedef $$InventoryAssignmentsTableCreateCompanionBuilder =
+    InventoryAssignmentsCompanion Function({
+      Value<int> id,
+      Value<int?> remoteId,
+      required int marketerId,
+      required int itemId,
+      Value<int> quantity,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$InventoryAssignmentsTableUpdateCompanionBuilder =
+    InventoryAssignmentsCompanion Function({
+      Value<int> id,
+      Value<int?> remoteId,
+      Value<int> marketerId,
+      Value<int> itemId,
+      Value<int> quantity,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$InventoryAssignmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $InventoryAssignmentsTable> {
+  $$InventoryAssignmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get marketerId => $composableBuilder(
+    column: $table.marketerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$InventoryAssignmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventoryAssignmentsTable> {
+  $$InventoryAssignmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get marketerId => $composableBuilder(
+    column: $table.marketerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$InventoryAssignmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventoryAssignmentsTable> {
+  $$InventoryAssignmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get marketerId => $composableBuilder(
+    column: $table.marketerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$InventoryAssignmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventoryAssignmentsTable,
+          InventoryAssignment,
+          $$InventoryAssignmentsTableFilterComposer,
+          $$InventoryAssignmentsTableOrderingComposer,
+          $$InventoryAssignmentsTableAnnotationComposer,
+          $$InventoryAssignmentsTableCreateCompanionBuilder,
+          $$InventoryAssignmentsTableUpdateCompanionBuilder,
+          (
+            InventoryAssignment,
+            BaseReferences<
+              _$AppDatabase,
+              $InventoryAssignmentsTable,
+              InventoryAssignment
+            >,
+          ),
+          InventoryAssignment,
+          PrefetchHooks Function()
+        > {
+  $$InventoryAssignmentsTableTableManager(
+    _$AppDatabase db,
+    $InventoryAssignmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventoryAssignmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InventoryAssignmentsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$InventoryAssignmentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                Value<int> marketerId = const Value.absent(),
+                Value<int> itemId = const Value.absent(),
+                Value<int> quantity = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => InventoryAssignmentsCompanion(
+                id: id,
+                remoteId: remoteId,
+                marketerId: marketerId,
+                itemId: itemId,
+                quantity: quantity,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                required int marketerId,
+                required int itemId,
+                Value<int> quantity = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => InventoryAssignmentsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                marketerId: marketerId,
+                itemId: itemId,
+                quantity: quantity,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$InventoryAssignmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventoryAssignmentsTable,
+      InventoryAssignment,
+      $$InventoryAssignmentsTableFilterComposer,
+      $$InventoryAssignmentsTableOrderingComposer,
+      $$InventoryAssignmentsTableAnnotationComposer,
+      $$InventoryAssignmentsTableCreateCompanionBuilder,
+      $$InventoryAssignmentsTableUpdateCompanionBuilder,
+      (
+        InventoryAssignment,
+        BaseReferences<
+          _$AppDatabase,
+          $InventoryAssignmentsTable,
+          InventoryAssignment
+        >,
+      ),
+      InventoryAssignment,
+      PrefetchHooks Function()
+    >;
+typedef $$InventoryDistributionsTableCreateCompanionBuilder =
+    InventoryDistributionsCompanion Function({
+      Value<int> id,
+      Value<int?> remoteId,
+      required int marketerId,
+      required int clientId,
+      required int itemId,
+      required int quantity,
+      required DateTime distributedAt,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$InventoryDistributionsTableUpdateCompanionBuilder =
+    InventoryDistributionsCompanion Function({
+      Value<int> id,
+      Value<int?> remoteId,
+      Value<int> marketerId,
+      Value<int> clientId,
+      Value<int> itemId,
+      Value<int> quantity,
+      Value<DateTime> distributedAt,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$InventoryDistributionsTableFilterComposer
+    extends Composer<_$AppDatabase, $InventoryDistributionsTable> {
+  $$InventoryDistributionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get marketerId => $composableBuilder(
+    column: $table.marketerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get distributedAt => $composableBuilder(
+    column: $table.distributedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$InventoryDistributionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventoryDistributionsTable> {
+  $$InventoryDistributionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get marketerId => $composableBuilder(
+    column: $table.marketerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get distributedAt => $composableBuilder(
+    column: $table.distributedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$InventoryDistributionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventoryDistributionsTable> {
+  $$InventoryDistributionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get marketerId => $composableBuilder(
+    column: $table.marketerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<int> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get distributedAt => $composableBuilder(
+    column: $table.distributedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$InventoryDistributionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventoryDistributionsTable,
+          InventoryDistribution,
+          $$InventoryDistributionsTableFilterComposer,
+          $$InventoryDistributionsTableOrderingComposer,
+          $$InventoryDistributionsTableAnnotationComposer,
+          $$InventoryDistributionsTableCreateCompanionBuilder,
+          $$InventoryDistributionsTableUpdateCompanionBuilder,
+          (
+            InventoryDistribution,
+            BaseReferences<
+              _$AppDatabase,
+              $InventoryDistributionsTable,
+              InventoryDistribution
+            >,
+          ),
+          InventoryDistribution,
+          PrefetchHooks Function()
+        > {
+  $$InventoryDistributionsTableTableManager(
+    _$AppDatabase db,
+    $InventoryDistributionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventoryDistributionsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$InventoryDistributionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$InventoryDistributionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                Value<int> marketerId = const Value.absent(),
+                Value<int> clientId = const Value.absent(),
+                Value<int> itemId = const Value.absent(),
+                Value<int> quantity = const Value.absent(),
+                Value<DateTime> distributedAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => InventoryDistributionsCompanion(
+                id: id,
+                remoteId: remoteId,
+                marketerId: marketerId,
+                clientId: clientId,
+                itemId: itemId,
+                quantity: quantity,
+                distributedAt: distributedAt,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                required int marketerId,
+                required int clientId,
+                required int itemId,
+                required int quantity,
+                required DateTime distributedAt,
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => InventoryDistributionsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                marketerId: marketerId,
+                clientId: clientId,
+                itemId: itemId,
+                quantity: quantity,
+                distributedAt: distributedAt,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$InventoryDistributionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventoryDistributionsTable,
+      InventoryDistribution,
+      $$InventoryDistributionsTableFilterComposer,
+      $$InventoryDistributionsTableOrderingComposer,
+      $$InventoryDistributionsTableAnnotationComposer,
+      $$InventoryDistributionsTableCreateCompanionBuilder,
+      $$InventoryDistributionsTableUpdateCompanionBuilder,
+      (
+        InventoryDistribution,
+        BaseReferences<
+          _$AppDatabase,
+          $InventoryDistributionsTable,
+          InventoryDistribution
+        >,
+      ),
+      InventoryDistribution,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10187,4 +16401,15 @@ class $AppDatabaseManager {
       $$ClassificationsTableTableManager(_db, _db.classifications);
   $$SubTasksTableTableManager get subTasks =>
       $$SubTasksTableTableManager(_db, _db.subTasks);
+  $$CategoriesTableTableManager get categories =>
+      $$CategoriesTableTableManager(_db, _db.categories);
+  $$ItemsTableTableManager get items =>
+      $$ItemsTableTableManager(_db, _db.items);
+  $$InventoryAssignmentsTableTableManager get inventoryAssignments =>
+      $$InventoryAssignmentsTableTableManager(_db, _db.inventoryAssignments);
+  $$InventoryDistributionsTableTableManager get inventoryDistributions =>
+      $$InventoryDistributionsTableTableManager(
+        _db,
+        _db.inventoryDistributions,
+      );
 }

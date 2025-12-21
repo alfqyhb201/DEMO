@@ -4,7 +4,7 @@ import '../database/app_database.dart';
 extension ClientExtensions on Client {
   bool get isAgent => category == 'وكيل';
 
-  List<String> get shopPhoneNumbers {
+  List<String> get phoneNumbers {
     if (phone == null) return [];
     return phone!.expand((p) {
       if (p.trim().startsWith('[')) {
@@ -29,6 +29,10 @@ extension ClientExtensions on Client {
 
       return [p]; // Fallback to original if cleaning results in empty string
     }).toList();
+  }
+
+  List<String> get shopPhoneList {
+    return shopPhones ?? [];
   }
 
   /// Returns the profile image if available, otherwise falls back to the first available shop image.

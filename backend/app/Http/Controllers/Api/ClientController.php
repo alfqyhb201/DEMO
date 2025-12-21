@@ -42,6 +42,40 @@ class ClientController extends Controller
             'images_inside' => 'nullable',
             'images_outside' => 'nullable',
             'profile_image' => 'nullable|string',
+            // New Comprehensive Fields
+            'shop_name' => 'nullable|string',
+            'shop_phones' => 'nullable', // Array or string
+            'owner_name' => 'nullable|string',
+            'owner_phones' => 'nullable', // Array or string
+            'shop_size' => 'nullable|string',
+            'technician_count' => 'nullable|integer',
+            'cooperation_level' => 'nullable|string',
+            'has_bias' => 'boolean',
+            'bias_company_name' => 'nullable|string',
+            'main_supplier_name' => 'nullable|string',
+            'supplier_satisfaction_rating' => 'nullable|integer',
+            'competitor_goods_availability' => 'nullable|string',
+            'aljabali_goods_availability' => 'nullable|string',
+            'best_selling_item_aljabali' => 'nullable|string',
+            'best_selling_item_competitors' => 'nullable|string',
+            'quantity_sold' => 'nullable|integer',
+            'positive_feedback' => 'nullable|string',
+            'negative_feedback' => 'nullable|string',
+            'consumer_complaints' => 'nullable|string',
+            'suggestions_new_parts' => 'nullable|string',
+            'suggestions_meters' => 'nullable|string',
+            'suggestions_unavailable' => 'nullable|string',
+            'suggestions_improvement' => 'nullable|string',
+            'workshop_type' => 'nullable|string',
+            'installed_spare_parts_types' => 'nullable', // Array or string
+            'most_requested_parts' => 'nullable|string',
+            'technical_notes' => 'nullable|string',
+            'has_flange_oils' => 'boolean',
+            'most_used_oil_type' => 'nullable|string',
+            'oil_usage_reason' => 'nullable|string',
+            'oil_sales_increase_requirements' => 'nullable|string',
+            'opinion_aljabali_oils' => 'nullable|string',
+            'opinion_competitor_oils' => 'nullable|string',
         ]);
 
         // Handle phone if it comes as array from Flutter
@@ -82,7 +116,41 @@ class ClientController extends Controller
             'images' => 'sometimes|nullable',
             'images_inside' => 'sometimes|nullable',
             'images_outside' => 'sometimes|nullable',
-            'profile_image' => 'sometimes|nullable|string',
+            'profile_image' => 'nullable|string',
+            // New Comprehensive Fields
+            'shop_name' => 'nullable|string',
+            'shop_phones' => 'nullable', // Array or string
+            'owner_name' => 'nullable|string',
+            'owner_phones' => 'nullable', // Array or string
+            'shop_size' => 'nullable|string',
+            'technician_count' => 'nullable|integer',
+            'cooperation_level' => 'nullable|string',
+            'has_bias' => 'boolean',
+            'bias_company_name' => 'nullable|string',
+            'main_supplier_name' => 'nullable|string',
+            'supplier_satisfaction_rating' => 'nullable|integer',
+            'competitor_goods_availability' => 'nullable|string',
+            'aljabali_goods_availability' => 'nullable|string',
+            'best_selling_item_aljabali' => 'nullable|string',
+            'best_selling_item_competitors' => 'nullable|string',
+            'quantity_sold' => 'nullable|integer',
+            'positive_feedback' => 'nullable|string',
+            'negative_feedback' => 'nullable|string',
+            'consumer_complaints' => 'nullable|string',
+            'suggestions_new_parts' => 'nullable|string',
+            'suggestions_meters' => 'nullable|string',
+            'suggestions_unavailable' => 'nullable|string',
+            'suggestions_improvement' => 'nullable|string',
+            'workshop_type' => 'nullable|string',
+            'installed_spare_parts_types' => 'nullable', // Array or string
+            'most_requested_parts' => 'nullable|string',
+            'technical_notes' => 'nullable|string',
+            'has_flange_oils' => 'boolean',
+            'most_used_oil_type' => 'nullable|string',
+            'oil_usage_reason' => 'nullable|string',
+            'oil_sales_increase_requirements' => 'nullable|string',
+            'opinion_aljabali_oils' => 'nullable|string',
+            'opinion_competitor_oils' => 'nullable|string',
         ]);
 
         if (isset($validated['phone']) && is_array($validated['phone'])) {

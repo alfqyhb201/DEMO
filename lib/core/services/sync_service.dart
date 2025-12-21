@@ -330,10 +330,158 @@ class SyncService {
     await pullTasks();
     await pullCampaigns();
     await pullFieldReports();
+
+    // Inventory Sync
+    await pullCategories();
+    await pullItems();
+    await pullAssignments();
+    await pullDistributions();
+
     await syncPendingItems();
   }
 
-  // Pull clients from server
+  // --- Inventory Pull Methods ---
+
+  Future<void> pullCategories() async {
+    await _pullEntity('categories', (item) async {
+      final remoteId = int.tryParse(item['id'].toString());
+      if (remoteId == null) return;
+
+      final existing = await (_db.select(
+        _db.categories,
+      )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
+
+      final companion = CategoriesCompanion(
+        remoteId: drift.Value(remoteId),
+        name: drift.Value(item['name'] ?? ''),
+        code: drift.Value(item['code'] ?? ''),
+        description: drift.Value(item['description']),
+        parentId: drift.Value(
+          int.tryParse(item['parent_id']?.toString() ?? ''),
+        ),
+        level: drift.Value(int.tryParse(item['level']?.toString() ?? '1') ?? 1),
+        status: drift.Value(item['status'] ?? 'active'),
+      );
+
+      if (existing != null) {
+        await (_db.update(
+          _db.categories,
+        )..where((t) => t.remoteId.equals(remoteId))).write(companion);
+      } else {
+        await _db.into(_db.categories).insert(companion);
+      }
+    });
+  }
+
+  Future<void> pullItems() async {
+    await _pullEntity('items', (item) async {
+      final remoteId = int.tryParse(item['id'].toString());
+      if (remoteId == null) return;
+
+      final existing = await (_db.select(
+        _db.items,
+      )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
+
+      final companion = ItemsCompanion(
+        remoteId: drift.Value(remoteId),
+        name: drift.Value(item['name'] ?? ''),
+        code: drift.Value(item['code']),
+        description: drift.Value(item['description']),
+        categoryId: drift.Value(
+          int.tryParse(item['category_id']?.toString() ?? ''),
+        ),
+        itemType: drift.Value(item['item_type'] ?? 'gift'),
+        unit: drift.Value(item['unit']),
+        totalStock: drift.Value(
+          int.tryParse(item['total_stock']?.toString() ?? '0') ?? 0,
+        ),
+        status: drift.Value(item['status'] ?? 'active'),
+      );
+
+      if (existing != null) {
+        await (_db.update(
+          _db.items,
+        )..where((t) => t.remoteId.equals(remoteId))).write(companion);
+      } else {
+        await _db.into(_db.items).insert(companion);
+      }
+    });
+  }
+
+  Future<void> pullAssignments() async {
+    await _pullEntity('inventory_assignments', (item) async {
+      final remoteId = int.tryParse(item['id'].toString());
+      if (remoteId == null) return;
+
+      final existing = await (_db.select(
+        _db.inventoryAssignments,
+      )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
+
+      final companion = InventoryAssignmentsCompanion(
+        remoteId: drift.Value(remoteId),
+        marketerId: drift.Value(
+          int.tryParse(item['marketer_id']?.toString() ?? '0') ?? 0,
+        ),
+        itemId: drift.Value(
+          int.tryParse(item['item_id']?.toString() ?? '0') ?? 0,
+        ),
+        quantity: drift.Value(
+          int.tryParse(item['quantity']?.toString() ?? '0') ?? 0,
+        ),
+        status: drift.Value(item['status'] ?? 'active'),
+      );
+
+      if (existing != null) {
+        await (_db.update(
+          _db.inventoryAssignments,
+        )..where((t) => t.remoteId.equals(remoteId))).write(companion);
+      } else {
+        await _db.into(_db.inventoryAssignments).insert(companion);
+      }
+    });
+  }
+
+  Future<void> pullDistributions() async {
+    await _pullEntity('inventory_distributions', (item) async {
+      final remoteId = int.tryParse(item['id'].toString());
+      if (remoteId == null) return;
+
+      final existing = await (_db.select(
+        _db.inventoryDistributions,
+      )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
+
+      final companion = InventoryDistributionsCompanion(
+        remoteId: drift.Value(remoteId),
+        marketerId: drift.Value(
+          int.tryParse(item['marketer_id']?.toString() ?? '0') ?? 0,
+        ),
+        clientId: drift.Value(
+          int.tryParse(item['client_id']?.toString() ?? '0') ?? 0,
+        ),
+        itemId: drift.Value(
+          int.tryParse(item['item_id']?.toString() ?? '0') ?? 0,
+        ),
+        quantity: drift.Value(
+          int.tryParse(item['quantity']?.toString() ?? '0') ?? 0,
+        ),
+        distributedAt: drift.Value(
+          item['distributed_at'] != null
+              ? DateTime.parse(item['distributed_at'])
+              : DateTime.now(),
+        ),
+        notes: drift.Value(item['notes']),
+      );
+
+      if (existing != null) {
+        await (_db.update(
+          _db.inventoryDistributions,
+        )..where((t) => t.remoteId.equals(remoteId))).write(companion);
+      } else {
+        await _db.into(_db.inventoryDistributions).insert(companion);
+      }
+    });
+  }
+
   Future<void> pullClients() async {
     await _pullEntity('clients', (item) async {
       final remoteId = int.tryParse(item['id'].toString());
@@ -379,6 +527,78 @@ class SyncService {
                     ? List<String>.from(jsonDecode(item['images_outside']))
                     : []),
         ),
+        // New Comprehensive Fields
+        shopName: drift.Value(item['shop_name']),
+        shopPhones: drift.Value(
+          item['shop_phones'] is List
+              ? (item['shop_phones'] as List).cast<String>()
+              : (item['shop_phones'] != null
+                    ? List<String>.from(jsonDecode(item['shop_phones']))
+                    : []),
+        ),
+        ownerName: drift.Value(item['owner_name']),
+        ownerPhones: drift.Value(
+          item['owner_phones'] is List
+              ? (item['owner_phones'] as List).cast<String>()
+              : (item['owner_phones'] != null
+                    ? List<String>.from(jsonDecode(item['owner_phones']))
+                    : []),
+        ),
+        shopSize: drift.Value(item['shop_size']),
+        technicianCount: drift.Value(
+          int.tryParse(item['technician_count']?.toString() ?? ''),
+        ),
+        cooperationLevel: drift.Value(item['cooperation_level']),
+        hasBias: drift.Value(item['has_bias'] == 1 || item['has_bias'] == true),
+        biasCompanyName: drift.Value(item['bias_company_name']),
+        mainSupplierName: drift.Value(item['main_supplier_name']),
+        supplierSatisfactionRating: drift.Value(
+          int.tryParse(item['supplier_satisfaction_rating']?.toString() ?? ''),
+        ),
+        competitorGoodsAvailability: drift.Value(
+          item['competitor_goods_availability'],
+        ),
+        aljabaliGoodsAvailability: drift.Value(
+          item['aljabali_goods_availability'],
+        ),
+        bestSellingItemAljabali: drift.Value(
+          item['best_selling_item_aljabali'],
+        ),
+        bestSellingItemCompetitors: drift.Value(
+          item['best_selling_item_competitors'],
+        ),
+        quantitySold: drift.Value(
+          int.tryParse(item['quantity_sold']?.toString() ?? ''),
+        ),
+        positiveFeedback: drift.Value(item['positive_feedback']),
+        negativeFeedback: drift.Value(item['negative_feedback']),
+        consumerComplaints: drift.Value(item['consumer_complaints']),
+        suggestionsNewParts: drift.Value(item['suggestions_new_parts']),
+        suggestionsMeters: drift.Value(item['suggestions_meters']),
+        suggestionsUnavailable: drift.Value(item['suggestions_unavailable']),
+        suggestionsImprovement: drift.Value(item['suggestions_improvement']),
+        workshopType: drift.Value(item['workshop_type']),
+        installedSparePartsTypes: drift.Value(
+          item['installed_spare_parts_types'] is List
+              ? (item['installed_spare_parts_types'] as List).cast<String>()
+              : (item['installed_spare_parts_types'] != null
+                    ? List<String>.from(
+                        jsonDecode(item['installed_spare_parts_types']),
+                      )
+                    : []),
+        ),
+        mostRequestedParts: drift.Value(item['most_requested_parts']),
+        technicalNotes: drift.Value(item['technical_notes']),
+        hasFlangeOils: drift.Value(
+          item['has_flange_oils'] == 1 || item['has_flange_oils'] == true,
+        ),
+        mostUsedOilType: drift.Value(item['most_used_oil_type']),
+        oilUsageReason: drift.Value(item['oil_usage_reason']),
+        oilSalesIncreaseRequirements: drift.Value(
+          item['oil_sales_increase_requirements'],
+        ),
+        opinionAljabaliOils: drift.Value(item['opinion_aljabali_oils']),
+        opinionCompetitorOils: drift.Value(item['opinion_competitor_oils']),
       );
 
       if (existing != null) {

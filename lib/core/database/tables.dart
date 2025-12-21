@@ -47,6 +47,50 @@ class Clients extends Table {
   DateTimeColumn get lastVisit => dateTime().nullable()();
   TextColumn get loyaltyLevel => text().nullable()();
 
+  // New Comprehensive Fields
+  TextColumn get shopName => text().nullable()();
+  TextColumn get shopPhones => text().map(const JsonConverter()).nullable()();
+  TextColumn get ownerName => text().nullable()();
+  TextColumn get ownerPhones => text().map(const JsonConverter()).nullable()();
+  TextColumn get shopSize => text().nullable()();
+  IntColumn get technicianCount => integer().nullable()();
+
+  TextColumn get cooperationLevel => text().nullable()();
+  BoolColumn get hasBias => boolean().withDefault(const Constant(false))();
+  TextColumn get biasCompanyName => text().nullable()();
+
+  TextColumn get mainSupplierName => text().nullable()();
+  IntColumn get supplierSatisfactionRating => integer().nullable()();
+  TextColumn get competitorGoodsAvailability => text().nullable()();
+  TextColumn get aljabaliGoodsAvailability => text().nullable()();
+
+  TextColumn get bestSellingItemAljabali => text().nullable()();
+  TextColumn get bestSellingItemCompetitors => text().nullable()();
+  IntColumn get quantitySold => integer().nullable()();
+
+  TextColumn get positiveFeedback => text().nullable()();
+  TextColumn get negativeFeedback => text().nullable()();
+  TextColumn get consumerComplaints => text().nullable()();
+
+  TextColumn get suggestionsNewParts => text().nullable()();
+  TextColumn get suggestionsMeters => text().nullable()();
+  TextColumn get suggestionsUnavailable => text().nullable()();
+  TextColumn get suggestionsImprovement => text().nullable()();
+
+  TextColumn get workshopType => text().nullable()();
+  TextColumn get installedSparePartsTypes =>
+      text().map(const JsonConverter()).nullable()();
+  TextColumn get mostRequestedParts => text().nullable()();
+  TextColumn get technicalNotes => text().nullable()();
+
+  BoolColumn get hasFlangeOils =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get mostUsedOilType => text().nullable()();
+  TextColumn get oilUsageReason => text().nullable()();
+  TextColumn get oilSalesIncreaseRequirements => text().nullable()();
+  TextColumn get opinionAljabaliOils => text().nullable()();
+  TextColumn get opinionCompetitorOils => text().nullable()();
+
   BoolColumn get isDraft => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
@@ -206,6 +250,64 @@ class Classifications extends Table {
   TextColumn get name => text()();
   TextColumn get type => text().nullable()(); // Client, Task, etc.
 
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+// --- Inventory System Tables ---
+
+@DataClassName('Category')
+class Categories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get remoteId => integer().nullable()();
+  TextColumn get name => text()();
+  TextColumn get code => text()();
+  TextColumn get description => text().nullable()();
+  IntColumn get parentId => integer().nullable()();
+  IntColumn get level => integer().withDefault(const Constant(1))();
+  TextColumn get status => text().withDefault(const Constant('active'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DataClassName('Item')
+class Items extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get remoteId => integer().nullable()();
+  TextColumn get name => text()();
+  TextColumn get code => text().nullable()();
+  TextColumn get description => text().nullable()();
+  IntColumn get categoryId => integer().nullable()();
+  TextColumn get itemType => text().withDefault(const Constant('gift'))();
+  TextColumn get unit => text().nullable()();
+  IntColumn get totalStock => integer().withDefault(const Constant(0))();
+  TextColumn get status => text().withDefault(const Constant('active'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DataClassName('InventoryAssignment')
+class InventoryAssignments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get remoteId => integer().nullable()();
+  IntColumn get marketerId => integer()();
+  IntColumn get itemId => integer()();
+  IntColumn get quantity => integer().withDefault(const Constant(0))();
+  TextColumn get status => text().withDefault(const Constant('active'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DataClassName('InventoryDistribution')
+class InventoryDistributions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get remoteId => integer().nullable()();
+  IntColumn get marketerId => integer()();
+  IntColumn get clientId => integer()();
+  IntColumn get itemId => integer()();
+  IntColumn get quantity => integer()();
+  DateTimeColumn get distributedAt => dateTime()();
+  TextColumn get notes => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }

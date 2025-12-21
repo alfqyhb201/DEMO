@@ -88,12 +88,12 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
 
   Widget _buildFilterChips() {
     final filters = [
-      'الكل',
-      'تاجر دراجات نارية',
+      'معرض مترات / تاجر دراجات نارية',
       'تاجر قطع غيار',
-      'تاجر زيوت',
-      'متجر متخصص',
+      'بنشر / تاجر زيوت',
       'تاجر جملة',
+      'تاجر تجزئة',
+      'تاجر جملة وتجزئة',
       'ورشة / ميكانيكي',
     ];
 

@@ -6,6 +6,7 @@ import '../providers/reports_provider.dart';
 import '../../../core/layout/custom_drawer.dart';
 import 'widgets/interactive_yemen_map.dart';
 import 'map_analysis_screen.dart';
+import '../../../core/widgets/role_based_content.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -473,46 +474,59 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
                 Positioned(
                   bottom: 16,
                   right: 16,
-                  child: GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => MapAnalysisScreen(data: data),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.jabaliBlue, Color(0xFF3949AB)],
-                        ),
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.jabaliBlue.withValues(alpha: 0.4),
-                            blurRadius: 12,
-                            offset: const Offset(0, 6),
+                  child: RoleBasedContent(
+                    allowedRoles: const [
+                      'admin',
+                      'super_admin',
+                    ], // Fallback roles
+                    // We can also use a custom check in the widget if we updated it,
+                    // but for now we rely on the PermissionService logic which we need to expose or use a wrapper.
+                    // Wait, RoleBasedContent uses `hasRole` which checks roles.
+                    // We need a `PermissionBasedContent` widget or update `RoleBasedContent` to support permissions.
+                    // For now, let's update RoleBasedContent to support permissions or just use a Consumer here.
+                    child: GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => MapAnalysisScreen(data: data),
                           ),
-                        ],
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.map_rounded, color: Colors.white),
-                          SizedBox(width: 8),
-                          Text(
-                            'تحليل مفصل',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [AppColors.jabaliBlue, Color(0xFF3949AB)],
+                          ),
+                          borderRadius: BorderRadius.circular(30),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.jabaliBlue.withValues(
+                                alpha: 0.4,
+                              ),
+                              blurRadius: 12,
+                              offset: const Offset(0, 6),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.map_rounded, color: Colors.white),
+                            SizedBox(width: 8),
+                            Text(
+                              'تحليل مفصل',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

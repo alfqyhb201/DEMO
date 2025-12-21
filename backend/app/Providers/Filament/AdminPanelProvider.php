@@ -41,8 +41,10 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('images/logo.png'))
             ->brandLogoHeight('4rem')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Blue,
+                'gray' => Color::Slate,
             ])
+            ->maxContentWidth(\Filament\Support\Enums\MaxWidth::Full)
             ->navigation(function (NavigationBuilder $builder): NavigationBuilder {
                 return $builder
                     ->groups([
@@ -78,6 +80,15 @@ class AdminPanelProvider extends PanelProvider
                                 ...CampaignResource::getNavigationItems(),
                                 ...TaskResource::getNavigationItems(),
 
+                            ]),
+                        NavigationGroup::make()
+                            ->label('إدارة المخزون')
+                            ->icon('heroicon-o-archive-box')
+                            ->items([
+                                ...\App\Filament\Admin\Resources\CategoryResource::getNavigationItems(),
+                                ...\App\Filament\Admin\Resources\ItemResource::getNavigationItems(),
+                                ...\App\Filament\Admin\Resources\StockMovementResource::getNavigationItems(),
+                                ...\App\Filament\Admin\Resources\InventoryAssignmentResource::getNavigationItems(),
                             ]),
                         NavigationGroup::make()
                             ->label('النظام')

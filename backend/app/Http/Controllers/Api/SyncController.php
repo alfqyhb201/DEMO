@@ -92,7 +92,7 @@ class SyncController extends Controller
         $validator = Validator::make($request->all(), [
             'last_sync' => 'nullable|date',
             'entities' => 'nullable|array',
-            'entities.*' => 'in:clients,tasks,campaigns,field_reports,client_employees,branches,cities,classifications',
+            'entities.*' => 'in:clients,tasks,campaigns,field_reports,client_employees,branches,cities,classifications,categories,items,inventory_assignments,inventory_distributions',
         ]);
 
         if ($validator->fails()) {
@@ -103,7 +103,20 @@ class SyncController extends Controller
         }
 
         $lastSync = $request->last_sync ?? now()->subYears(10);
-        $entities = $request->entities ?? ['clients', 'tasks', 'campaigns', 'field_reports', 'client_employees', 'branches', 'cities', 'classifications'];
+        $entities = $request->entities ?? [
+            'clients',
+            'tasks',
+            'campaigns',
+            'field_reports',
+            'client_employees',
+            'branches',
+            'cities',
+            'classifications',
+            'categories',
+            'items',
+            'inventory_assignments',
+            'inventory_distributions'
+        ];
 
         $data = [];
 
@@ -173,6 +186,24 @@ class SyncController extends Controller
 
         if (in_array('classifications', $entities)) {
             $data['classifications'] = Classification::where('updated_at', '>', $lastSync)->get();
+        }
+
+        // --- Inventory Sync ---
+
+        if (in_array('categories', $entities)) {
+            $data['categories'] = \App\Models\Category::where('updated_at', '>', $lastSync)->get();
+        }
+
+        if (in_array('items', $entities)) {
+            $data['items'] = \App\Models\Item::where('updated_at', '>', $lastSync)->get();
+        }
+
+        if (in_array('inventory_assignments', $entities)) {
+            $data['inventory_assignments'] = \App\Models\InventoryAssignment::where('updated_at', '>', $lastSync)->get();
+        }
+
+        if (in_array('inventory_distributions', $entities)) {
+            $data['inventory_distributions'] = \App\Models\InventoryDistribution::where('updated_at', '>', $lastSync)->get();
         }
 
         return response()->json([

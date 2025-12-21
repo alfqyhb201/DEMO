@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../constants/app_colors.dart';
 import '../providers/theme_provider.dart';
 import '../services/auth_service.dart';
+import '../services/permission_service.dart';
 
 class CustomDrawer extends ConsumerWidget {
   const CustomDrawer({super.key});
@@ -12,6 +13,8 @@ class CustomDrawer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeProvider);
     final isDark = themeMode == ThemeMode.dark;
+    final permissionService = ref.watch(permissionServiceProvider);
+    final isAdmin = permissionService.isAdmin;
 
     return Drawer(
       elevation: 20,
@@ -44,7 +47,7 @@ class CustomDrawer extends ConsumerWidget {
                   title: 'العملاء',
                   onTap: () {
                     Navigator.pop(context);
-                    context.push('/clients');
+                    context.go('/customers');
                   },
                 ),
                 const SizedBox(height: 8),
@@ -54,7 +57,21 @@ class CustomDrawer extends ConsumerWidget {
                   title: 'المهام',
                   onTap: () {
                     Navigator.pop(context);
-                    context.push('/tasks');
+                    context.go('/tasks');
+                  },
+                ),
+                const SizedBox(height: 8),
+                _buildDrawerItem(
+                  context,
+                  icon: Icons.inventory_2_rounded,
+                  title: 'المخزون',
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (isAdmin) {
+                      context.push('/admin-inventory');
+                    } else {
+                      context.go('/inventory');
+                    }
                   },
                 ),
                 const SizedBox(height: 8),
@@ -64,7 +81,7 @@ class CustomDrawer extends ConsumerWidget {
                   title: 'التقارير',
                   onTap: () {
                     Navigator.pop(context);
-                    context.push('/reports');
+                    context.go('/reports');
                   },
                 ),
                 const Padding(
@@ -80,16 +97,19 @@ class CustomDrawer extends ConsumerWidget {
                     context.push('/settings');
                   },
                 ),
-                const SizedBox(height: 8),
-                _buildDrawerItem(
-                  context,
-                  icon: Icons.admin_panel_settings_rounded,
-                  title: 'لوحة المدير',
-                  onTap: () {
-                    Navigator.pop(context);
-                    context.push('/manager-login');
-                  },
-                ),
+
+                if (isAdmin) ...[
+                  const SizedBox(height: 8),
+                  _buildDrawerItem(
+                    context,
+                    icon: Icons.admin_panel_settings_rounded,
+                    title: 'لوحة المدير',
+                    onTap: () {
+                      Navigator.pop(context);
+                      context.push('/manager-login');
+                    },
+                  ),
+                ],
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   child: Divider(height: 1),

@@ -20,13 +20,17 @@ part 'app_database.g.dart';
     Cities,
     Classifications,
     SubTasks,
+    Categories,
+    Items,
+    InventoryAssignments,
+    InventoryDistributions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 6; // Incremented version
+  int get schemaVersion => 8; // Incremented version
 
   // --- Clients Operations ---
   Future<List<Client>> getAllClients() => select(clients).get();
@@ -111,6 +115,24 @@ class AppDatabase extends _$AppDatabase {
   Future<int> deleteCampaign(int id) =>
       (delete(campaigns)..where((c) => c.id.equals(id))).go();
 
+  // --- Inventory Operations ---
+  Future<List<Category>> getAllCategories() => select(categories).get();
+  Future<int> insertCategory(CategoriesCompanion category) =>
+      into(categories).insert(category);
+
+  Future<List<Item>> getAllItems() => select(items).get();
+  Future<int> insertItem(ItemsCompanion item) => into(items).insert(item);
+
+  Future<List<InventoryAssignment>> getMyAssignments(int marketerId) => (select(
+    inventoryAssignments,
+  )..where((a) => a.marketerId.equals(marketerId))).get();
+
+  Future<int> insertAssignment(InventoryAssignmentsCompanion assignment) =>
+      into(inventoryAssignments).insert(assignment);
+
+  Future<int> insertDistribution(InventoryDistributionsCompanion dist) =>
+      into(inventoryDistributions).insert(dist);
+
   // --- Sync Queue Operations ---
   Future<List<SyncQueueData>> getPendingSyncItems() =>
       (select(syncQueue)..where((s) => s.status.equals('pending'))).get();
@@ -157,6 +179,13 @@ class AppDatabase extends _$AppDatabase {
               'Migration warning: new image columns might already exist: $e',
             );
           }
+        }
+
+        if (from < 8) {
+          await m.createTable(categories);
+          await m.createTable(items);
+          await m.createTable(inventoryAssignments);
+          await m.createTable(inventoryDistributions);
         }
       },
     );
