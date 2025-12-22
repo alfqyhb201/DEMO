@@ -159,7 +159,7 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen>
                     icon: Icon(Icons.assignment_rounded, size: 20),
                   ),
                   Tab(
-                    text: 'التوزيعات',
+                    text: 'السجل',
                     icon: Icon(Icons.history_rounded, size: 20),
                   ),
                 ],
@@ -732,35 +732,6 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen>
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildDetailRow(
-    IconData icon,
-    String label,
-    String value, {
-    Color? color,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: Colors.grey[400]),
-        const SizedBox(width: 12),
-        Text(
-          '$label:',
-          style: TextStyle(color: Colors.grey[600], fontSize: 14),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            value,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-              color: color ?? const Color(0xFF2D3436),
-            ),
-          ),
-        ),
-      ],
     );
   }
 
