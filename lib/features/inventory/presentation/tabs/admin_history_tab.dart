@@ -22,9 +22,7 @@ class _AdminHistoryTabState extends ConsumerState<AdminHistoryTab> {
   int _page = 1;
   bool _hasMore = true;
   final ScrollController _scrollController = ScrollController();
-  Set<String> _selectedScope = {
-    'others',
-  }; // Default to others (Employee Operations) as it's more likely for admin
+  Set<String> _selectedScope = {'others'};
 
   @override
   void initState() {
@@ -69,15 +67,9 @@ class _AdminHistoryTabState extends ConsumerState<AdminHistoryTab> {
         },
       );
 
-      print('DEBUG: History Response Status: ${response.statusCode}');
-      // print('DEBUG: History Response Body: ${response.body}');
-
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        // Laravel pagination structure:
-        // { success: true, data: { current_page: 1, data: [...], ... } }
         final List newItems = data['data']['data'];
-        final meta = data['data'];
 
         setState(() {
           if (_page == 1) {
@@ -95,7 +87,6 @@ class _AdminHistoryTabState extends ConsumerState<AdminHistoryTab> {
         throw Exception('Failed to load history: ${response.statusCode}');
       }
     } catch (e) {
-      print('DEBUG: History Error: $e');
       setState(() {
         _error = e.toString();
         _isLoading = false;
@@ -106,7 +97,7 @@ class _AdminHistoryTabState extends ConsumerState<AdminHistoryTab> {
   Future<void> _refresh() async {
     _page = 1;
     _hasMore = true;
-    _movements.clear(); // Clear existing to avoid confusion
+    _movements.clear();
     await _fetchMovements();
   }
 
@@ -121,42 +112,57 @@ class _AdminHistoryTabState extends ConsumerState<AdminHistoryTab> {
     _fetchMovements();
   }
 
-  Color _getTypeColor(String type) {
-    switch (type) {
-      case 'in':
-        return Colors.green;
-      case 'out':
-        return Colors.red;
-      case 'return':
-        return Colors.blue;
-      case 'adjustment':
-        return Colors.orange;
-      default:
-        return Colors.grey;
+  Map<String, List<dynamic>> _groupMovementsByDate(List<dynamic> movements) {
+    final Map<String, List<dynamic>> grouped = {};
+    for (var movement in movements) {
+      final date = DateTime.parse(movement['created_at']);
+      final dateKey = DateFormat('yyyy-MM-dd').format(date);
+      if (!grouped.containsKey(dateKey)) {
+        grouped[dateKey] = [];
+      }
+      grouped[dateKey]!.add(movement);
     }
+    return grouped;
   }
 
-  String _getTypeLabel(String type) {
-    switch (type) {
-      case 'in':
-        return 'إضافة';
-      case 'out':
-        return 'صرف';
-      case 'return':
-        return 'مرتجع';
-      case 'adjustment':
-        return 'تسويه';
-      default:
-        return type;
+  String _formatDateHeader(String dateKey) {
+    final date = DateTime.parse(dateKey);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final checkDate = DateTime(date.year, date.month, date.day);
+
+    if (checkDate == today) {
+      return 'اليوم';
+    } else if (checkDate == yesterday) {
+      return 'أمس';
+    } else {
+      return DateFormat('EEEE, d MMMM', 'ar').format(date);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final groupedMovements = _groupMovementsByDate(_movements);
+    final sortedKeys = groupedMovements.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
+
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.all(16.0),
+        // Scope Selector
+        Container(
+          margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(25),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: SegmentedButton<String>(
             segments: const [
               ButtonSegment<String>(
@@ -179,7 +185,7 @@ class _AdminHistoryTabState extends ConsumerState<AdminHistoryTab> {
                 if (states.contains(WidgetState.selected)) {
                   return AppColors.jabaliBlue;
                 }
-                return null;
+                return Colors.transparent;
               }),
               foregroundColor: WidgetStateProperty.resolveWith<Color?>((
                 Set<WidgetState> states,
@@ -189,154 +195,266 @@ class _AdminHistoryTabState extends ConsumerState<AdminHistoryTab> {
                 }
                 return AppColors.textPrimary;
               }),
+              side: WidgetStateProperty.all(BorderSide.none),
+              shape: WidgetStateProperty.all(
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+              ),
             ),
           ),
         ),
-        Expanded(child: _buildContent()),
+
+        // Timeline List
+        Expanded(
+          child: _isLoading && _movements.isEmpty
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.all(16),
+                    itemCount: sortedKeys.length + (_hasMore ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == sortedKeys.length) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(16.0),
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+
+                      final dateKey = sortedKeys[index];
+                      final movements = groupedMovements[dateKey]!;
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Date Header
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 8,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.jabaliBlue.withValues(
+                                      alpha: 0.1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    _formatDateHeader(dateKey),
+                                    style: const TextStyle(
+                                      color: AppColors.jabaliBlue,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                const Expanded(child: Divider(indent: 16)),
+                              ],
+                            ),
+                          ),
+                          // Timeline Items
+                          ...movements.map((movement) {
+                            return _buildTimelineItem(movement);
+                          }),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+        ),
       ],
     );
   }
 
-  Widget _buildContent() {
-    if (_isLoading && _movements.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+  Widget _buildTimelineItem(dynamic movement) {
+    final type = movement['type'];
+    final quantity = movement['quantity'];
+    final itemName = movement['item']?['name'] ?? 'Unknown';
+    final date = DateTime.parse(movement['created_at']);
+    final time = DateFormat('hh:mm a').format(date);
+    final creator = movement['creator']?['name'] ?? 'Unknown';
+
+    Color color;
+    IconData icon;
+    String label;
+
+    switch (type) {
+      case 'in':
+        color = Colors.green;
+        icon = Icons.download_rounded;
+        label = 'توريد';
+        break;
+      case 'out':
+        color = Colors.red;
+        icon = Icons.upload_rounded;
+        label = 'صرف';
+        break;
+      case 'return':
+        color = Colors.orange;
+        icon = Icons.replay_rounded;
+        label = 'مرتجع';
+        break;
+      default:
+        color = Colors.blue;
+        icon = Icons.swap_horiz_rounded;
+        label = 'نقل';
     }
 
-    if (_error != null && _movements.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('حدث خطأ: $_error'),
-            ElevatedButton(
-              onPressed: _refresh,
-              child: const Text('إعادة المحاولة'),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: ListView.builder(
-        controller: _scrollController,
-        padding: const EdgeInsets.all(16),
-        itemCount: _movements.length + (_hasMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index == _movements.length) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(16.0),
-                child: CircularProgressIndicator(),
-              ),
-            );
-          }
-
-          final movement = _movements[index];
-          final type = movement['type'];
-          final quantity = movement['quantity'];
-          final itemName = movement['item']?['name'] ?? 'Unknown';
-          final date = DateTime.parse(movement['created_at']);
-          final formattedDate = DateFormat('yyyy-MM-dd HH:mm').format(date);
-
-          // Construct description
-          String description = '';
-          if (type == 'out') {
-            final dest = movement['destination'];
-            if (dest != null) {
-              // Try to guess type or use generic
-              // Ideally backend sends 'destination_type' but we didn't eager load it maybe?
-              // The controller uses `with(['destination'])`.
-              // The `destination` object might have a `name`.
-              description = 'إلى: ${dest['name'] ?? 'Unknown'}';
-            }
-          } else if (type == 'in') {
-            description = 'شراء / توريد';
-          }
-
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            elevation: 2,
-            child: InkWell(
-              onTap: () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) =>
-                      MovementDetailsSheet(movement: movement),
-                );
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: _getTypeColor(
-                        type,
-                      ).withValues(alpha: 0.1),
-                      child: Icon(
-                        type == 'in'
-                            ? Icons.arrow_downward
-                            : Icons.arrow_upward,
-                        color: _getTypeColor(type),
+    return IntrinsicHeight(
+      child: Row(
+        children: [
+          // Timeline Line & Dot
+          SizedBox(
+            width: 40,
+            child: Column(
+              children: [
+                Container(width: 2, height: 20, color: Colors.grey[300]),
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.4),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    ],
+                  ),
+                ),
+                Expanded(child: Container(width: 2, color: Colors.grey[300])),
+              ],
+            ),
+          ),
+
+          // Content Card
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: GestureDetector(
+                onTap: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) =>
+                        MovementDetailsSheet(movement: movement),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      // Icon Box
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(icon, color: color, size: 24),
+                      ),
+                      const SizedBox(width: 16),
+                      // Details
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              itemName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: Color(0xFF2D3436),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.person_outline,
+                                  size: 14,
+                                  color: Colors.grey[500],
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  creator,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Icon(
+                                  Icons.access_time,
+                                  size: 14,
+                                  color: Colors.grey[500],
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  time,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Quantity
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            itemName,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            '${type == 'in' || type == 'return' ? '+' : '-'}$quantity',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                              color: color,
+                            ),
                           ),
-                          const SizedBox(height: 4),
                           Text(
-                            description,
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            formattedDate,
+                            label,
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey[600],
+                              color: color.withValues(alpha: 0.8),
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '${quantity > 0 ? '+' : ''}$quantity',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: _getTypeColor(type),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Icon(
-                          Icons.info_outline,
-                          size: 16,
-                          color: Colors.grey,
-                        ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
