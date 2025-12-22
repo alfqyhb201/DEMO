@@ -200,7 +200,7 @@ class _CreateItemDialogState extends ConsumerState<CreateItemDialog> {
         },
         body: jsonEncode({
           'name': _nameController.text,
-          // 'code': _codeController.text, // Hidden as requested
+          // 'code': _codeController.text, // Removed as requested
           'item_type': _itemType,
           'unit': _unitController.text,
           'description': _descriptionController.text,

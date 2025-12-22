@@ -140,6 +140,54 @@ class SyncService {
           }
         }
 
+        // Resolve Foreign Keys for Inventory Distributions
+        if (item.entity == 'inventory_distributions') {
+          // Resolve Client ID
+          final localClientId = payloadMap['client_id'];
+          if (localClientId != null && localClientId is int) {
+            final remoteClientId = await _getRemoteId('clients', localClientId);
+            if (remoteClientId != null) {
+              payloadMap['client_id'] = remoteClientId;
+            } else {
+              print(
+                'Sync Skipped: Remote Client ID not found (Local: $localClientId)',
+              );
+              return false;
+            }
+          }
+
+          // Resolve Item ID
+          final localItemId = payloadMap['item_id'];
+          if (localItemId != null && localItemId is int) {
+            final remoteItemId = await _getRemoteId('items', localItemId);
+            if (remoteItemId != null) {
+              payloadMap['item_id'] = remoteItemId;
+            } else {
+              print(
+                'Sync Skipped: Remote Item ID not found (Local: $localItemId)',
+              );
+              return false;
+            }
+          }
+
+          // Resolve Marketer ID (User)
+          final localMarketerId = payloadMap['marketer_id'];
+          if (localMarketerId != null && localMarketerId is int) {
+            final remoteMarketerId = await _getRemoteId(
+              'users',
+              localMarketerId,
+            );
+            if (remoteMarketerId != null) {
+              payloadMap['marketer_id'] = remoteMarketerId;
+            } else {
+              print(
+                'Sync Skipped: Remote Marketer ID not found (Local: $localMarketerId)',
+              );
+              return false;
+            }
+          }
+        }
+
         payloadMap = await _handleFileUploads(payloadMap, item.entity);
         final processedPayload = jsonEncode(payloadMap);
 
@@ -272,6 +320,16 @@ class SyncService {
         await (_db.update(_db.branches)..where((t) => t.id.equals(localId)))
             .write(BranchesCompanion(remoteId: drift.Value(remoteId)));
         break;
+      case 'items':
+        await (_db.update(_db.items)..where((t) => t.id.equals(localId))).write(
+          ItemsCompanion(remoteId: drift.Value(remoteId)),
+        );
+        break;
+      case 'users':
+        await (_db.update(_db.users)..where((t) => t.id.equals(localId))).write(
+          UsersCompanion(remoteId: drift.Value(remoteId)),
+        );
+        break;
     }
   }
 
@@ -290,6 +348,16 @@ class SyncService {
       case 'branches':
         final item = await (_db.select(
           _db.branches,
+        )..where((t) => t.id.equals(localId))).getSingleOrNull();
+        return item?.remoteId;
+      case 'items':
+        final item = await (_db.select(
+          _db.items,
+        )..where((t) => t.id.equals(localId))).getSingleOrNull();
+        return item?.remoteId;
+      case 'users':
+        final item = await (_db.select(
+          _db.users,
         )..where((t) => t.id.equals(localId))).getSingleOrNull();
         return item?.remoteId;
     }
@@ -337,10 +405,41 @@ class SyncService {
     await pullAssignments();
     await pullDistributions();
 
+    await pullDistributions();
+    await pullUsers();
+
     await syncPendingItems();
   }
 
   // --- Inventory Pull Methods ---
+
+  Future<void> pullUsers() async {
+    await _pullEntity('users', (item) async {
+      final remoteId = int.tryParse(item['id'].toString());
+      if (remoteId == null) return;
+
+      final existing = await (_db.select(
+        _db.users,
+      )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
+
+      final companion = UsersCompanion(
+        remoteId: drift.Value(remoteId),
+        name: drift.Value(item['name'] ?? ''),
+        email: drift.Value(item['email']),
+        role: drift.Value(
+          item['role'],
+        ), // Ensure backend sends role or we infer it
+      );
+
+      if (existing != null) {
+        await (_db.update(
+          _db.users,
+        )..where((t) => t.remoteId.equals(remoteId))).write(companion);
+      } else {
+        await _db.into(_db.users).insert(companion);
+      }
+    });
+  }
 
   Future<void> pullCategories() async {
     await _pullEntity('categories', (item) async {

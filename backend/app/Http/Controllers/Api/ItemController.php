@@ -26,7 +26,6 @@ class ItemController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'required|string|unique:items,code',
             'category_id' => 'nullable|exists:categories,id',
             'description' => 'nullable|string',
             'item_type' => 'required|in:gift,sale',
@@ -36,7 +35,7 @@ class ItemController extends Controller
 
         $item = Item::create([
             'name' => $validated['name'],
-            'code' => $validated['code'],
+            'code' => null, // Code is no longer used
             'category_id' => $validated['category_id'],
             'description' => $validated['description'],
             'item_type' => $validated['item_type'],

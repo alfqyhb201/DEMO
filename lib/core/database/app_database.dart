@@ -24,13 +24,14 @@ part 'app_database.g.dart';
     Items,
     InventoryAssignments,
     InventoryDistributions,
+    Users,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 8; // Incremented version
+  int get schemaVersion => 9; // Incremented version
 
   // --- Clients Operations ---
   Future<List<Client>> getAllClients() => select(clients).get();
@@ -186,6 +187,10 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(items);
           await m.createTable(inventoryAssignments);
           await m.createTable(inventoryDistributions);
+        }
+
+        if (from < 9) {
+          await m.createTable(users);
         }
       },
     );

@@ -27,6 +27,7 @@ import '../../features/manager/screens/manager_reports_screen.dart';
 import '../../features/manager/screens/user_management_screen.dart';
 import '../../features/settings/presentation/sync_settings_screen.dart';
 import '../../features/inventory/presentation/marketer_inventory_screen.dart';
+import '../../features/inventory/presentation/marketer_history_screen.dart';
 import '../../features/inventory/presentation/admin_inventory_screen.dart';
 import '../layout/main_layout.dart';
 
@@ -195,6 +196,12 @@ GoRouter goRouter(Ref ref) {
           GoRoute(
             path: '/inventory',
             builder: (context, state) => const MarketerInventoryScreen(),
+            routes: [
+              GoRoute(
+                path: 'history',
+                builder: (context, state) => const MarketerHistoryScreen(),
+              ),
+            ],
           ),
         ],
       ),

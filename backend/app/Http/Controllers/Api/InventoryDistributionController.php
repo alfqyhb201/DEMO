@@ -76,18 +76,17 @@ class InventoryDistributionController extends Controller
             }
 
             // Record Stock Movement (Marketer -> Client)
-            // This is "Out" from Marketer's virtual stock
-            // We might not need a global StockMovement if we track Marketer Stock separately.
-            // But let's record it for history.
-            StockMovement::create([
-                'item_id' => $validated['item_id'],
-                'type' => 'out', // or 'distribution'
-                'quantity' => $validated['quantity'],
-                'reference_type' => InventoryDistribution::class,
-                'reference_id' => $distribution->id,
-                'notes' => 'Distributed to Client ' . $validated['client_id'],
-                'created_by' => $request->user()->id,
-            ]);
+            // Source: Marketer, Destination: Client
+            $service = new \App\Services\StockMovementService();
+            $service->logMovement(
+                $validated['item_id'],
+                'out', // Distribution is an OUT from Marketer's stock
+                $validated['quantity'],
+                \App\Models\User::find($validated['marketer_id']), // Source: Marketer
+                \App\Models\Client::find($validated['client_id']), // Destination: Client
+                $distribution,
+                'Distributed to Client ' . $validated['client_id']
+            );
 
             DB::commit();
 

@@ -7,6 +7,7 @@ class AppHeader extends StatelessWidget {
   final bool showBackButton;
   final VoidCallback? onMenuPressed;
   final Color? backgroundColor;
+  final Gradient? gradient;
 
   const AppHeader({
     super.key,
@@ -15,6 +16,7 @@ class AppHeader extends StatelessWidget {
     this.showBackButton = true,
     this.onMenuPressed,
     this.backgroundColor,
+    this.gradient,
   });
 
   @override
@@ -28,6 +30,7 @@ class AppHeader extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: backgroundColor ?? AppColors.darkCard,
+        gradient: gradient,
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(32),
           bottomRight: Radius.circular(32),

@@ -52,4 +52,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('inventory_distributions', \App\Http\Controllers\Api\InventoryDistributionController::class);
     Route::apiResource('categories', \App\Http\Controllers\Api\CategoryController::class);
     Route::apiResource('items', \App\Http\Controllers\Api\ItemController::class);
+    Route::get('stock-movements', [\App\Http\Controllers\Api\StockMovementController::class, 'index']);
+    Route::post('stock-movements', [\App\Http\Controllers\Api\StockMovementController::class, 'store']);
 });

@@ -55,6 +55,13 @@ return new class extends Migration
             $table->foreignId('item_id')->constrained('items')->cascadeOnDelete();
             $table->string('type'); // in, out, return, adjustment
             $table->integer('quantity'); // Positive for IN/RETURN, Negative for OUT
+
+            // Source (Where it came from)
+            $table->nullableMorphs('source'); // e.g., App\Models\User (Warehouse/Marketer)
+
+            // Destination (Where it went)
+            $table->nullableMorphs('destination'); // e.g., App\Models\Client, App\Models\User
+
             $table->nullableMorphs('reference'); // Polymorphic relation to source (e.g., Assignment, Order)
             $table->text('notes')->nullable();
             $table->foreignId('created_by')->constrained('users');

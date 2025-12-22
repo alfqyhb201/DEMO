@@ -5,8 +5,26 @@ import '../constants/app_colors.dart';
 class SpeedDialFAB extends StatefulWidget {
   final List<SpeedDialChild> children;
   final String? heroTag;
+  final String? label;
+  final Color? closedBackgroundColor;
+  final Color? openBackgroundColor;
+  final Gradient? closedGradient;
+  final Gradient? openGradient;
+  final IconData? closedIcon;
+  final IconData? openIcon;
 
-  const SpeedDialFAB({super.key, required this.children, this.heroTag});
+  const SpeedDialFAB({
+    super.key,
+    required this.children,
+    this.heroTag,
+    this.label,
+    this.closedBackgroundColor,
+    this.openBackgroundColor,
+    this.closedGradient,
+    this.openGradient,
+    this.closedIcon,
+    this.openIcon,
+  });
 
   @override
   State<SpeedDialFAB> createState() => _SpeedDialFABState();
@@ -45,6 +63,18 @@ class _SpeedDialFABState extends State<SpeedDialFAB>
 
   @override
   Widget build(BuildContext context) {
+    // Smart Defaults:
+    // 1. If closedColor is null, default to Red (or whatever app default).
+    // 2. If openColor is null, default to closedColor (so it doesn't flash Red).
+    final effectiveClosedColor =
+        widget.closedBackgroundColor ?? AppColors.jabaliRed;
+    final effectiveOpenColor =
+        widget.openBackgroundColor ?? effectiveClosedColor;
+
+    final effectiveClosedGradient = widget.closedGradient;
+    final effectiveOpenGradient =
+        widget.openGradient ?? effectiveClosedGradient;
+
     return Stack(
       alignment: Alignment.bottomLeft,
       clipBehavior: Clip.none,
@@ -114,35 +144,68 @@ class _SpeedDialFABState extends State<SpeedDialFAB>
           left: 16,
           child: GestureDetector(
             onTap: _toggle,
-            child: Container(
-              width: 56,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
               height: 56,
+              // Fix: Remove explicit width to avoid interpolation errors.
+              // Use padding to control the shape (Circle vs Pill).
+              // When open (or no label), we want a circle (56x56). Icon is 28.
+              // So padding = (56 - 28) / 2 = 14.
+              // When closed with label, we want more padding (e.g. 24).
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.label != null && !_isOpen ? 24 : 14,
+              ),
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [AppColors.jabaliRed, Color(0xFFD32F2F)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                borderRadius: BorderRadius.circular(30),
+                gradient: _isOpen
+                    ? effectiveOpenGradient
+                    : effectiveClosedGradient,
+                color: _isOpen ? effectiveOpenColor : effectiveClosedColor,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.jabaliRed.withValues(alpha: 0.4),
+                    color: (_isOpen ? effectiveOpenColor : effectiveClosedColor)
+                        .withValues(alpha: 0.4),
                     blurRadius: 12,
                     offset: const Offset(0, 6),
                   ),
                 ],
               ),
-              child: Center(
-                child: AnimatedRotation(
-                  turns: _isOpen ? 0.125 : 0,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOutBack,
-                  child: Icon(
-                    _isOpen ? Icons.close : Icons.add,
-                    color: Colors.white,
-                    size: 28,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedRotation(
+                    turns: _isOpen ? 0.125 : 0,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOutBack,
+                    child: Icon(
+                      _isOpen
+                          ? (widget.openIcon ?? Icons.close)
+                          : (widget.closedIcon ?? Icons.add),
+                      color: Colors.white,
+                      size: 28,
+                    ),
                   ),
-                ),
+                  if (widget.label != null) ...[
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 200),
+                      child: SizedBox(width: _isOpen ? 0 : 12),
+                    ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 200),
+                      child: _isOpen
+                          ? const SizedBox.shrink()
+                          : Text(
+                              widget.label!,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
@@ -156,25 +219,31 @@ class _SpeedDialFABState extends State<SpeedDialFAB>
       mainAxisSize: MainAxisSize.min,
       children: [
         // Label
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+        GestureDetector(
+          onTap: () {
+            _toggle();
+            child.onTap();
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Text(
+              child.label,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: Colors.black87,
               ),
-            ],
-          ),
-          child: Text(
-            child.label,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-              color: Colors.black87,
             ),
           ),
         ),

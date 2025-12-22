@@ -9,9 +9,14 @@ import 'package:drift/drift.dart' as drift;
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/grid_background.dart';
+import '../../../core/widgets/speed_dial_fab.dart';
 import '../../../core/services/sync_service.dart';
 import 'admin_assignment_dialog.dart';
 import 'create_item_dialog.dart';
+import 'tabs/admin_history_tab.dart';
+import 'widgets/item_selection_dialog.dart';
+import 'widgets/admin_stock_movement_dialog.dart';
+import 'widgets/assignment_details_dialog.dart';
 
 class AdminInventoryScreen extends ConsumerStatefulWidget {
   const AdminInventoryScreen({super.key});
@@ -45,6 +50,18 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen>
       await ref.read(syncServiceProvider).pullItems();
       await ref.read(syncServiceProvider).pullAssignments();
       await ref.read(syncServiceProvider).pullDistributions();
+      await ref.read(syncServiceProvider).pullUsers();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم تحديث البيانات بنجاح')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('حدث خطأ أثناء التحديث: $e')));
+      }
     } finally {
       if (mounted) setState(() => _isSyncing = false);
     }
@@ -69,6 +86,11 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen>
               builder: (context) => AppHeader(
                 title: 'إدارة المخزون',
                 showBackButton: false,
+                gradient: const LinearGradient(
+                  colors: [AppColors.jabaliBlue, Color(0xFF0D47A1)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 onMenuPressed: () => Scaffold.of(context).openDrawer(),
                 actions: [
                   IconButton(
@@ -154,7 +176,7 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen>
                     _buildDashboardTab(),
                     _buildItemsTab(),
                     _buildAssignmentsTab(),
-                    _buildDistributionsTab(),
+                    const AdminHistoryTab(),
                   ],
                 ),
               ),
@@ -162,144 +184,82 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen>
           ],
         ),
       ),
-      floatingActionButton: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.jabaliGold, Colors.orange],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.jabaliGold.withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: FloatingActionButton.extended(
-          onPressed: () => _showActionSheet(context),
-          label: const Text(
-            'إجراء جديد',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          icon: const Icon(Icons.add_rounded),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-        ),
-      ),
+      floatingActionButton: _buildFab(context),
     );
   }
 
-  void _showActionSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-        ),
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 24),
-            _buildActionItem(
-              context,
-              'إسناد عهدة',
-              'إسناد أصناف لمسوق أو مندوب',
-              Icons.assignment_add,
-              AppColors.jabaliBlue,
-              () {
-                Navigator.pop(context);
-                _showAssignStockDialog(context);
-              },
-            ),
-            const SizedBox(height: 16),
-            _buildActionItem(
-              context,
-              'إنشاء صنف جديد',
-              'إضافة صنف جديد لقاعدة البيانات',
-              Icons.add_box_rounded,
-              AppColors.jabaliGold,
-              () {
-                Navigator.pop(context);
-                _showCreateItemDialog(context);
-              },
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
+  Widget _buildFab(BuildContext context) {
+    return SpeedDialFAB(
+      label: 'إجراء جديد',
+      openBackgroundColor: AppColors.jabaliGold,
+      closedBackgroundColor: AppColors.jabaliGold,
+      closedGradient: const LinearGradient(
+        colors: [AppColors.jabaliGold, Colors.orange],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
       ),
-    );
-  }
-
-  Widget _buildActionItem(
-    BuildContext context,
-    String title,
-    String subtitle,
-    IconData icon,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.grey[50],
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey[200]!),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: color, size: 28),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 16,
-              color: Colors.grey[400],
-            ),
-          ],
-        ),
+      // Keep the same gradient when open to avoid annoying flash
+      openGradient: const LinearGradient(
+        colors: [AppColors.jabaliGold, Colors.orange],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
       ),
+      children: [
+        SpeedDialChild(
+          label: 'إضافة للمخزون (شراء/توريد)',
+          icon: Icons.add_circle_outline,
+          backgroundColor: Colors.green,
+          onTap: () async {
+            final item = await showDialog<Item>(
+              context: context,
+              builder: (context) => const ItemSelectionDialog(),
+            );
+            if (item != null && mounted) {
+              await showDialog(
+                context: context,
+                builder: (context) =>
+                    AdminStockMovementDialog(item: item, type: 'in'),
+              );
+              _syncData(); // Refresh
+            }
+          },
+        ),
+        SpeedDialChild(
+          label: 'صرف من المخزون (تالف/استخدام)',
+          icon: Icons.remove_circle_outline,
+          backgroundColor: Colors.red,
+          onTap: () async {
+            final item = await showDialog<Item>(
+              context: context,
+              builder: (context) => const ItemSelectionDialog(),
+            );
+            if (item != null && mounted) {
+              await showDialog(
+                context: context,
+                builder: (context) =>
+                    AdminStockMovementDialog(item: item, type: 'out'),
+              );
+              _syncData(); // Refresh
+            }
+          },
+        ),
+        SpeedDialChild(
+          label: 'إسناد عهدة',
+          icon: Icons.assignment_add,
+          backgroundColor: AppColors.jabaliBlue,
+          onTap: () {
+            _showAssignStockDialog(context);
+          },
+        ),
+        SpeedDialChild(
+          label: 'إنشاء صنف جديد',
+          icon: Icons.add_box_rounded,
+          backgroundColor: AppColors.jabaliGold,
+          onTap: () {
+            _showCreateItemDialog(context);
+          },
+        ),
+      ],
     );
   }
 
@@ -574,6 +534,12 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen>
                 database.inventoryAssignments.itemId,
               ),
             ),
+            drift.leftOuterJoin(
+              database.users,
+              database.users.remoteId.equalsExp(
+                database.inventoryAssignments.marketerId,
+              ),
+            ),
           ]).watch(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -589,6 +555,16 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen>
 
         final rows = snapshot.data as List<drift.TypedResult>;
 
+        // DEBUG: Print first row details to check data
+        if (rows.isNotEmpty) {
+          final firstRow = rows.first;
+          final assignment = firstRow.readTable(database.inventoryAssignments);
+          final user = firstRow.readTableOrNull(database.users);
+          print(
+            'DEBUG: Assignment ${assignment.id}, MarketerID: ${assignment.marketerId}, User found: ${user != null}, UserName: ${user?.name}',
+          );
+        }
+
         return ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: rows.length,
@@ -596,161 +572,195 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen>
             final row = rows[index];
             final assignment = row.readTable(database.inventoryAssignments);
             final item = row.readTable(database.items);
+            final user = row.readTableOrNull(database.users);
 
-            return _buildAssignmentCard(assignment, item);
+            return _buildAssignmentCard(assignment, item, user);
           },
         );
       },
     );
   }
 
-  Widget _buildAssignmentCard(InventoryAssignment assignment, Item item) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        title: Text(
-          item.name,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Text(
-              'الكمية: ${assignment.quantity}',
-              style: TextStyle(color: Colors.grey[800]),
-            ),
-            Text(
-              'المسوق: ${assignment.marketerId}',
-              style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-            ),
-          ],
-        ),
-        trailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: (assignment.status == 'active' ? Colors.green : Colors.grey)
-                .withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color:
-                  (assignment.status == 'active' ? Colors.green : Colors.grey)
-                      .withValues(alpha: 0.3),
-            ),
-          ),
-          child: Text(
-            assignment.status == 'active' ? 'نشط' : 'مسترجع',
-            style: TextStyle(
-              color: assignment.status == 'active' ? Colors.green : Colors.grey,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDistributionsTab() {
-    final database = ref.watch(appDatabaseProvider);
-
-    return StreamBuilder(
-      stream:
-          (database.select(
-            database.inventoryDistributions,
-          )..orderBy([(t) => drift.OrderingTerm.desc(t.distributedAt)])).join([
-            drift.innerJoin(
-              database.items,
-              database.items.remoteId.equalsExp(
-                database.inventoryDistributions.itemId,
-              ),
-            ),
-            drift.innerJoin(
-              database.clients,
-              database.clients.remoteId.equalsExp(
-                database.inventoryDistributions.clientId,
-              ),
-            ),
-          ]).watch(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        if (!snapshot.hasData || (snapshot.data as List).isEmpty) {
-          return _buildEmptyState('لا توجد توزيعات', Icons.history_outlined);
-        }
-
-        final rows = snapshot.data as List<drift.TypedResult>;
-
-        return ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: rows.length,
-          itemBuilder: (context, index) {
-            final row = rows[index];
-            final distribution = row.readTable(database.inventoryDistributions);
-            final item = row.readTable(database.items);
-            final client = row.readTable(database.clients);
-
-            return _buildDistributionCard(distribution, item, client);
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildDistributionCard(
-    InventoryDistribution distribution,
+  Widget _buildAssignmentCard(
+    InventoryAssignment assignment,
     Item item,
-    Client client,
+    User? user,
   ) {
+    final isGift = item.itemType == 'gift';
+    final statusColor = assignment.status == 'active'
+        ? Colors.green
+        : Colors.orange;
+    final statusText = assignment.status == 'active' ? 'نشط' : 'مسترجع';
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
-      child: ListTile(
-        leading: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.purple.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            showDialog(
+              context: context,
+              builder: (context) => AssignmentDetailsDialog(
+                assignment: assignment,
+                item: item,
+                user: user,
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                // Icon Container
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: isGift
+                          ? [AppColors.jabaliGold, Colors.orange]
+                          : [AppColors.jabaliBlue, const Color(0xFF3949AB)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            (isGift
+                                    ? AppColors.jabaliGold
+                                    : AppColors.jabaliBlue)
+                                .withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    isGift ? Icons.card_giftcard : Icons.inventory_2_outlined,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 16),
+
+                // Content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: Color(0xFF2D3436),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.person_outline,
+                            size: 14,
+                            color: Colors.grey[500],
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            user?.name ?? 'مسوق #${assignment.marketerId}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: user?.name != null
+                                  ? Colors.grey[700]
+                                  : Colors.red[300],
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Trailing Info
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${assignment.quantity}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: Color(0xFF2D3436),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        statusText,
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          child: const Icon(Icons.history, color: Colors.purple),
-        ),
-        title: Text(
-          '${item.name} -> ${client.name}',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(
-          'الكمية: ${distribution.quantity} | ${distribution.distributedAt.toString().split(' ')[0]}',
-          style: TextStyle(color: Colors.grey[600], fontSize: 12),
-        ),
-        trailing: Text(
-          '#${distribution.marketerId}',
-          style: TextStyle(color: Colors.grey[400], fontSize: 10),
         ),
       ),
+    );
+  }
+
+  Widget _buildDetailRow(
+    IconData icon,
+    String label,
+    String value, {
+    Color? color,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: Colors.grey[400]),
+        const SizedBox(width: 12),
+        Text(
+          '$label:',
+          style: TextStyle(color: Colors.grey[600], fontSize: 14),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: color ?? const Color(0xFF2D3436),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

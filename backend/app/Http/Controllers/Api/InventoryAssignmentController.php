@@ -45,24 +45,43 @@ class InventoryAssignmentController extends Controller
 
         DB::beginTransaction();
         try {
-            // Create Assignment
-            $assignment = InventoryAssignment::create([
-                'marketer_id' => $validated['marketer_id'],
-                'item_id' => $validated['item_id'],
-                'quantity' => $validated['quantity'],
-                'status' => 'active',
-            ]);
+            // Check for existing assignment
+            $assignment = InventoryAssignment::where('marketer_id', $validated['marketer_id'])
+                ->where('item_id', $validated['item_id'])
+                ->first();
+
+            if ($assignment) {
+                // Update existing assignment
+                $assignment->increment('quantity', $validated['quantity']);
+                if ($assignment->status !== 'active') {
+                    $assignment->update(['status' => 'active']);
+                }
+            } else {
+                // Create new Assignment
+                $assignment = InventoryAssignment::create([
+                    'marketer_id' => $validated['marketer_id'],
+                    'item_id' => $validated['item_id'],
+                    'quantity' => $validated['quantity'],
+                    'status' => 'active',
+                ]);
+            }
 
             // Deduct from Global Stock (Movement OUT)
-            StockMovement::create([
-                'item_id' => $validated['item_id'],
-                'type' => 'out',
-                'quantity' => $validated['quantity'],
-                'reference_type' => InventoryAssignment::class,
-                'reference_id' => $assignment->id,
-                'notes' => 'Assignment to marketer via App',
-                'created_by' => $request->user()->id,
-            ]);
+            // Deduct from Global Stock (Movement OUT from Warehouse to Marketer)
+            // Source: Admin/Warehouse (null or current user), Destination: Marketer
+            $service = new \App\Services\StockMovementService();
+            $service->logMovement(
+                $validated['item_id'],
+                'out', // It's an OUT from warehouse perspective, but also an assignment. 
+                // Actually, for "Assignment", it's a transfer. 
+                // But the current logic treats it as OUT from main stock.
+                // Let's keep it as 'out' from main stock, but specify source/dest.
+                $validated['quantity'],
+                $request->user(), // Source: Admin who assigned
+                \App\Models\User::find($validated['marketer_id']), // Destination: Marketer
+                $assignment,
+                'Assignment to marketer via App'
+            );
 
             // Update Item Stock
             $item->decrement('total_stock', $validated['quantity']);

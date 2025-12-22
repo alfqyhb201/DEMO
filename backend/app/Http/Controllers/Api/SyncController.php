@@ -92,7 +92,7 @@ class SyncController extends Controller
         $validator = Validator::make($request->all(), [
             'last_sync' => 'nullable|date',
             'entities' => 'nullable|array',
-            'entities.*' => 'in:clients,tasks,campaigns,field_reports,client_employees,branches,cities,classifications,categories,items,inventory_assignments,inventory_distributions',
+            'entities.*' => 'in:clients,tasks,campaigns,field_reports,client_employees,branches,cities,classifications,categories,items,inventory_assignments,inventory_distributions,users',
         ]);
 
         if ($validator->fails()) {
@@ -115,7 +115,8 @@ class SyncController extends Controller
             'categories',
             'items',
             'inventory_assignments',
-            'inventory_distributions'
+            'inventory_distributions',
+            'users'
         ];
 
         $data = [];
@@ -204,6 +205,12 @@ class SyncController extends Controller
 
         if (in_array('inventory_distributions', $entities)) {
             $data['inventory_distributions'] = \App\Models\InventoryDistribution::where('updated_at', '>', $lastSync)->get();
+        }
+
+        if (in_array('users', $entities)) {
+            // Return basic user info for dropdowns
+            $data['users'] = \App\Models\User::where('updated_at', '>', $lastSync)
+                ->get(['id', 'name', 'email', 'updated_at']);
         }
 
         return response()->json([

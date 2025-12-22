@@ -82,6 +82,18 @@ class StockMovementResource extends Resource
                         'return' => 'مرتجع',
                         default => $state,
                     }),
+                Tables\Columns\TextColumn::make('source_type')
+                    ->label('المصدر')
+                    ->formatStateUsing(function ($state, $record) {
+                        if (!$record->source) return 'مخزون رئيسي';
+                        return class_basename($state) . ': ' . ($record->source->name ?? $record->source->id);
+                    }),
+                Tables\Columns\TextColumn::make('destination_type')
+                    ->label('الوجهة')
+                    ->formatStateUsing(function ($state, $record) {
+                        if (!$record->destination) return '-';
+                        return class_basename($state) . ': ' . ($record->destination->name ?? $record->destination->id);
+                    }),
                 Tables\Columns\TextColumn::make('quantity')
                     ->label('الكمية')
                     ->numeric()

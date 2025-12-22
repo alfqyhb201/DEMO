@@ -14,6 +14,10 @@ class StockMovement extends Model
         'quantity',
         'reference_type',
         'reference_id',
+        'source_type',
+        'source_id',
+        'destination_type',
+        'destination_id',
         'notes',
         'created_by',
     ];
@@ -29,6 +33,16 @@ class StockMovement extends Model
     }
 
     public function reference(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function source(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function destination(): MorphTo
     {
         return $this->morphTo();
     }
