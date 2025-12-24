@@ -2,52 +2,68 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Campaign extends Model
 {
-    use HasFactory, SoftDeletes, HasUuids;
+    use HasFactory;
 
-    public $incrementing = false;
-    protected $keyType = 'string';
+    protected $table = 'marketing_campaigns';
 
     protected $fillable = [
-        'code',
-        'title',
-        'campaign_type',
-        'objective',
+        'name',
+        'type',
+        'description',
         'status',
         'start_date',
         'end_date',
-        'budget',
-        'owner_id',
-        'result_summary',
+        'creator_id',
+        'is_template',
+        'template_data',
+        'metadata',
     ];
 
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
-        'budget' => 'decimal:2',
-        'result_summary' => 'array',
+        'is_template' => 'boolean',
+        'template_data' => 'array',
+        'metadata' => 'array',
     ];
 
-    protected static function boot()
+    public function creator(): BelongsTo
     {
-        parent::boot();
-
-        static::creating(function ($model) {
-            if (empty($model->code)) {
-                $model->code = 'CMP-' . strtoupper(Str::random(8));
-            }
-        });
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
-    public function owner()
+    public function tasks(): HasMany
     {
-        return $this->belongsTo(User::class, 'owner_id');
+        return $this->hasMany(Task::class, 'campaign_id');
+    }
+
+    public function updateProgress(): void
+    {
+        $totalTasks = $this->tasks()->count();
+
+        if ($totalTasks === 0) {
+            $this->update(['progress' => 0]);
+            return;
+        }
+
+        // Calculate average progress of all tasks
+        $totalProgress = $this->tasks()->sum('progress');
+        $averageProgress = (int) round($totalProgress / $totalTasks);
+
+        $this->update(['progress' => $averageProgress]);
+
+        // Update status based on progress
+        if ($averageProgress === 100 && $this->status !== 'completed') {
+            $this->update(['status' => 'completed']);
+        } elseif ($averageProgress > 0 && $averageProgress < 100 && $this->status === 'draft') {
+            $this->update(['status' => 'active']);
+        }
     }
 }

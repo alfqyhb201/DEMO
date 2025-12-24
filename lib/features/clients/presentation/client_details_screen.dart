@@ -17,6 +17,10 @@ import '../../customers/presentation/customer_form_screen.dart';
 import 'client_employees_screen.dart';
 import '../../../core/services/permission_service.dart';
 import '../../inventory/presentation/client_distribution_dialog.dart';
+import '../../tasks/data/task_repository.dart';
+import '../../tasks/domain/task_model.dart' as tm;
+import '../../tasks/presentation/tasks_list.dart'; // For tasksFutureProvider
+import '../../tasks/presentation/task_details_screen.dart';
 
 class ClientDetailsScreen extends ConsumerWidget {
   final int clientId;
@@ -54,44 +58,48 @@ class ClientDetailsScreen extends ConsumerWidget {
                     ),
                     _buildAnimatedItem(
                       1,
+                      _buildTasksSection(context, ref, client),
+                    ),
+                    _buildAnimatedItem(
+                      2,
                       _buildEmployeesSection(context, client),
                     ),
                     if (client.gpsLocation != null &&
                         ref.read(permissionServiceProvider).canViewMap())
                       _buildAnimatedItem(
-                        2,
+                        3,
                         _buildLocationSection(context, client),
                       ),
                     _buildAnimatedItem(
-                      3,
+                      4,
                       _buildShopInfoSection(context, client),
                     ),
                     _buildAnimatedItem(
-                      4,
+                      5,
                       _buildCooperationAndSalesSection(context, client),
                     ),
                     _buildAnimatedItem(
-                      5,
+                      6,
                       _buildFeedbackAndSuggestionsSection(context, client),
                     ),
                     _buildAnimatedItem(
-                      6,
+                      7,
                       _buildSpecificDataSection(context, client),
                     ),
                     _buildAnimatedItem(
-                      7,
+                      8,
                       _buildVisitInfoSection(context, client),
                     ),
                     if (client.imagesInside != null &&
                         client.imagesInside!.isNotEmpty)
                       _buildAnimatedItem(
-                        8,
+                        9,
                         _buildInsideImagesSection(context, client),
                       ),
                     if (client.imagesOutside != null &&
                         client.imagesOutside!.isNotEmpty)
                       _buildAnimatedItem(
-                        9,
+                        10,
                         _buildOutsideImagesSection(context, client),
                       ),
                   ]),
@@ -576,6 +584,86 @@ class ClientDetailsScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildTasksSection(
+    BuildContext context,
+    WidgetRef ref,
+    Client client,
+  ) {
+    final tasksAsync = ref.watch(tasksFutureProvider);
+
+    return _buildSectionCard(
+      context: context,
+      title: 'المهام المرتبطة',
+      icon: Icons.task_alt,
+      children: [
+        tasksAsync.when(
+          data: (tasks) {
+            final List<tm.Task> taskList = tasks;
+            final clientTasks = taskList
+                .where((t) => t.clientId == client.id)
+                .toList();
+
+            if (clientTasks.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.0),
+                child: Text('لا توجد مهام مرتبطة بهذا العميل'),
+              );
+            }
+
+            return Column(
+              children: clientTasks
+                  .map((task) => _buildClientTaskItem(context, task))
+                  .toList(),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, s) => Text('خطأ في تحميل المهام: $e'),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('الميزة قيد التطوير')),
+              );
+            },
+            icon: const Icon(Icons.add),
+            label: const Text('إضافة مهمة جديدة'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildClientTaskItem(BuildContext context, tm.Task task) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.grey[50],
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: ListTile(
+        title: Text(
+          task.title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(task.status),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) =>
+                  TaskDetailsScreen(taskId: task.id.toString()),
+            ),
+          );
+        },
       ),
     );
   }

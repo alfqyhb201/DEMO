@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/layout/custom_drawer.dart';
 import '../../campaigns/domain/campaign_model.dart';
 import '../../campaigns/presentation/widgets/campaign_card.dart';
+import '../../tasks/presentation/campaigns_list.dart'; // For campaignsFutureProvider
 import 'widgets/recent_tasks_list.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/providers/design_provider.dart';
@@ -510,32 +511,53 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildCampaignsList(BuildContext context) {
-    if (dummyCampaigns.isEmpty) {
-      return const SizedBox(
-        height: 150,
-        child: Center(child: Text('لا توجد حملات حالياً')),
-      );
-    }
+    // We need a ref here, but _buildCampaignsList doesn't accept it.
+    // However, build method has ref. We can pass it or use Consumer.
+    // Since this is a helper method, let's change signature to accept ref.
+    // But wait, I can't easily change signature in multi_replace without changing call site.
+    // Actually, HomeScreen IS a ConsumerWidget, so I can pass ref from build.
+    // Let's assume I will update the call site too.
+    return Consumer(
+      builder: (context, ref, child) {
+        final campaignsAsync = ref.watch(campaignsFutureProvider);
 
-    return SizedBox(
-      height: 220,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: dummyCampaigns.length,
-        itemBuilder: (context, index) {
-          return Container(
-            width: 300,
-            margin: const EdgeInsets.only(left: 16.0),
-            child: CampaignCard(
-              campaign: dummyCampaigns[index],
-              onTap: () {
-                context.push('/campaigns/${dummyCampaigns[index].id}');
-              },
-            ),
-          );
-        },
-      ),
+        return campaignsAsync.when(
+          data: (campaigns) {
+            if (campaigns.isEmpty) {
+              return const SizedBox(
+                height: 150,
+                child: Center(child: Text('لا توجد حملات حالياً')),
+              );
+            }
+
+            return SizedBox(
+              height: 220,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: campaigns.length,
+                itemBuilder: (context, index) {
+                  return Container(
+                    width: 300,
+                    margin: const EdgeInsets.only(left: 16.0),
+                    child: CampaignCard(
+                      campaign: campaigns[index],
+                      onTap: () {
+                        context.push('/campaigns/${campaigns[index].id}');
+                      },
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+          loading: () => const SizedBox(
+            height: 220,
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (error, stack) => Center(child: Text('Error: $error')),
+        );
+      },
     );
   }
 

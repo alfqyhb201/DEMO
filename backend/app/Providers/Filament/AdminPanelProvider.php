@@ -41,9 +41,15 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('images/logo.png'))
             ->brandLogoHeight('4rem')
             ->colors([
-                'primary' => Color::Blue,
+                'primary' => Color::hex('#0F4C81'), // Jabali Blue
+                'secondary' => Color::hex('#D4AF37'), // Jabali Gold
                 'gray' => Color::Slate,
+                'success' => Color::Emerald,
+                'danger' => Color::Rose,
+                'warning' => Color::Amber,
+                'info' => Color::Cyan,
             ])
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->maxContentWidth(\Filament\Support\Enums\MaxWidth::Full)
             ->navigation(function (NavigationBuilder $builder): NavigationBuilder {
                 return $builder
@@ -105,7 +111,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
             ->pages([
-                Pages\Dashboard::class,
+                \App\Filament\Admin\Pages\Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
             ->widgets([

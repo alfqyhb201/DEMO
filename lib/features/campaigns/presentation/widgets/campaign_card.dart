@@ -7,11 +7,7 @@ class CampaignCard extends StatelessWidget {
   final Campaign campaign;
   final VoidCallback onTap;
 
-  const CampaignCard({
-    super.key,
-    required this.campaign,
-    required this.onTap,
-  });
+  const CampaignCard({super.key, required this.campaign, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +46,10 @@ class CampaignCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
@@ -65,7 +64,9 @@ class CampaignCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    dateFormat.format(campaign.endDate),
+                    campaign.endDate != null
+                        ? dateFormat.format(campaign.endDate!)
+                        : 'No date',
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
@@ -75,7 +76,7 @@ class CampaignCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                campaign.title,
+                campaign.name,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -84,7 +85,7 @@ class CampaignCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                campaign.description,
+                campaign.description ?? 'No description',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -97,7 +98,7 @@ class CampaignCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${campaign.completedTasksCount} / ${campaign.assignedTasksCount} زيارة',
+                    '${campaign.completedTasksCount ?? 0} / ${campaign.tasksCount ?? 0} زيارة',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -105,7 +106,7 @@ class CampaignCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${(campaign.progress * 100).toInt()}%',
+                    '${campaign.progress}%',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -118,7 +119,7 @@ class CampaignCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
-                  value: campaign.progress,
+                  value: campaign.progress / 100.0,
                   backgroundColor: Colors.grey.shade200,
                   valueColor: AlwaysStoppedAnimation<Color>(statusColor),
                   minHeight: 6,

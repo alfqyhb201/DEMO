@@ -74,26 +74,42 @@ class InventoryAssignmentResource extends Resource
                 Tables\Columns\TextColumn::make('marketer.name')
                     ->label('المسوق')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->icon('heroicon-m-user')
+                    ->weight('bold'),
                 Tables\Columns\TextColumn::make('item.name')
                     ->label('الصنف')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->description(fn(InventoryAssignment $record): string => $record->item->code ?? '-'),
                 Tables\Columns\TextColumn::make('quantity')
-                    ->label('الكمية')
+                    ->label('الكمية الحالية')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->weight('bold')
+                    ->color('primary'),
                 Tables\Columns\TextColumn::make('status')
                     ->label('الحالة')
                     ->badge()
+                    ->icon(fn(string $state): string => match ($state) {
+                        'active' => 'heroicon-m-check-circle',
+                        'returned' => 'heroicon-m-arrow-uturn-left',
+                    })
                     ->color(fn(string $state): string => match ($state) {
                         'active' => 'success',
                         'returned' => 'gray',
+                    })
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                        'active' => 'نشط',
+                        'returned' => 'مسترجع',
+                        default => $state,
                     }),
                 Tables\Columns\TextColumn::make('updated_at')
                     ->label('آخر تحديث')
-                    ->dateTime()
-                    ->sortable(),
+                    ->dateTime('d/m/Y h:i A')
+                    ->sortable()
+                    ->icon('heroicon-m-clock')
+                    ->toggleable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('marketer')

@@ -2,87 +2,66 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Task extends Model
 {
-    use HasFactory, SoftDeletes, HasUuids;
+    use HasFactory;
 
-    public $incrementing = false;
-    protected $keyType = 'string';
+    protected $table = 'marketing_tasks';
 
     protected $fillable = [
+        'campaign_id',
         'title',
         'description',
-        'status',
         'priority',
-        'start_at',
-        'due_at',
-        'assignee_id',
-        'campaign_id',
-        'client_id',
-        'location',
-        'attachments',
-        'parent_task_id',
-        'progress_percentage',
-        'uuid',
-        'sync_status',
-        'created_by',
+        'due_date',
+        'status',
+        'progress',
+        'assigned_to',
     ];
 
     protected $casts = [
-        'start_at' => 'datetime',
-        'due_at' => 'datetime',
-        'attachments' => 'array',
-        'progress_percentage' => 'integer',
+        'due_date' => 'datetime',
     ];
 
-    protected static function boot()
+    public function campaign(): BelongsTo
     {
-        parent::boot();
-
-        static::creating(function ($model) {
-            if (empty($model->uuid)) {
-                $model->uuid = (string) Str::uuid();
-            }
-        });
+        return $this->belongsTo(Campaign::class, 'campaign_id');
     }
 
-    public function assignees()
+    public function assignee(): BelongsTo
     {
-        return $this->belongsToMany(User::class, 'task_user');
+        return $this->belongsTo(User::class, 'assigned_to');
     }
 
-    public function campaign()
+    public function checkpoints(): HasMany
     {
-        return $this->belongsTo(Campaign::class);
+        return $this->hasMany(TaskCheckpoint::class, 'task_id');
     }
 
-    public function client()
+    public function updateProgress(): void
     {
-        return $this->belongsTo(Client::class);
-    }
+        $totalCheckpoints = $this->checkpoints()->count();
 
-    public function creator()
-    {
-        return $this->belongsTo(User::class, 'created_by');
-    }
+        if ($totalCheckpoints === 0) {
+            $this->update(['progress' => 0]);
+            return;
+        }
 
-    public function parentTask()
-    {
-        return $this->belongsTo(Task::class, 'parent_task_id');
-    }
+        $completedCheckpoints = $this->checkpoints()->where('status', 'completed')->count();
+        $progress = (int) round(($completedCheckpoints / $totalCheckpoints) * 100);
 
-    public function subTasks()
-    {
-        return $this->hasMany(Task::class, 'parent_task_id');
-    }
-    public function evaluations(): \Illuminate\Database\Eloquent\Relations\MorphMany
-    {
-        return $this->morphMany(Evaluation::class, 'evaluable');
+        $this->update(['progress' => $progress]);
+
+        // Also update status if progress is 100
+        if ($progress === 100 && $this->status !== 'done') {
+            $this->update(['status' => 'done']);
+        } elseif ($progress > 0 && $progress < 100 && $this->status === 'todo') {
+            $this->update(['status' => 'in_progress']);
+        }
     }
 }

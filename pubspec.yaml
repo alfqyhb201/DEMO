@@ -63,6 +63,8 @@ dependencies:
   flutter_widget_from_html: ^0.17.1
   path_drawing: ^1.0.1
   native_exif: ^0.6.2
+  screenshot: ^3.0.0
+  gal: ^2.3.0
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4

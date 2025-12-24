@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/app_header.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/grid_background.dart';
 import '../widgets/manager_drawer.dart';
 
@@ -34,7 +33,7 @@ class ManagerCampaignsScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          // Navigate to create campaign screen (to be implemented)
+          context.push('/campaign-wizard');
         },
         icon: const Icon(Icons.add),
         label: const Text('حملة جديدة'),
@@ -44,11 +43,13 @@ class ManagerCampaignsScreen extends StatelessWidget {
   }
 
   Widget _buildCampaignCard(BuildContext context, int index) {
-    return AppCard(
-      onTap: () {
-        // Navigate to campaign details
-        context.push('/campaigns/$index');
-      },
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+      ),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -58,7 +59,7 @@ class ManagerCampaignsScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.jabaliBlue.withValues(alpha: 0.1),
+                  color: AppColors.jabaliBlue.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Text(

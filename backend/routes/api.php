@@ -29,6 +29,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('campaigns', CampaignController::class);
     Route::get('campaigns/{id}/statistics', [CampaignController::class, 'statistics']);
 
+    // Tasks
+    Route::get('tasks', [\App\Http\Controllers\Api\TaskController::class, 'index']);
+    Route::get('tasks/{id}', [\App\Http\Controllers\Api\TaskController::class, 'show']);
+    Route::post('tasks/{id}/checkpoints/{checkpointId}', [\App\Http\Controllers\Api\TaskController::class, 'completeCheckpoint']);
+
+    // Activities
+    Route::post('activities', [\App\Http\Controllers\Api\ActivityController::class, 'store']);
+
     // Evaluations
     Route::apiResource('evaluations', EvaluationController::class);
     Route::get('evaluation-templates', [EvaluationController::class, 'templates']);

@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \App\Models\Campaign::observe(\App\Observers\CampaignObserver::class);
+        \App\Models\Task::observe(\App\Observers\TaskObserver::class);
+        \App\Models\TaskCheckpoint::observe(\App\Observers\TaskCheckpointObserver::class);
+
         \Illuminate\Support\Facades\Gate::before(function ($user, $ability) {
             return $user->hasRole('super_admin') ? true : null;
         });

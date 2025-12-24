@@ -7,7 +7,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/sync_service.dart';
 import 'campaigns_list.dart';
-import '../../../core/widgets/coming_soon_widget.dart';
+import 'tasks_list.dart';
 import '../../../core/layout/custom_drawer.dart';
 
 class TasksScreen extends ConsumerStatefulWidget {
@@ -189,29 +189,21 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
         elevation: 4,
       );
     }
-    // If on Campaigns tab (index 1), show Add Campaign ONLY if manager
+    // If on Campaigns tab (index 1), show Add Campaign
     else {
-      if (isManager) {
-        return FloatingActionButton.extended(
-          onPressed: () {
-            // Navigate to create campaign
-            // _showAddCampaignDialog(context, ref);
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('الميزة قيد التطوير')));
-          },
-          label: const Text(
-            'حملة جديدة',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          icon: const Icon(Icons.campaign_rounded),
-          backgroundColor: AppColors.jabaliGold,
-          foregroundColor: Colors.black,
-          elevation: 4,
-        );
-      } else {
-        return const SizedBox(); // Hide FAB for non-managers
-      }
+      return FloatingActionButton.extended(
+        onPressed: () {
+          context.push('/campaign-wizard');
+        },
+        label: const Text(
+          'حملة جديدة',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        icon: const Icon(Icons.campaign_rounded),
+        backgroundColor: AppColors.jabaliGold,
+        foregroundColor: Colors.black,
+        elevation: 4,
+      );
     }
   }
 
@@ -252,11 +244,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
   }
 
   Widget _buildTasksTab() {
-    return const ComingSoonWidget(
-      title: 'المهام',
-      subtitle:
-          'نعمل حالياً على تطوير نظام إدارة المهام ليكون أكثر كفاءة وسهولة.',
-      icon: Icons.task_alt_rounded,
-    );
+    return const TasksList();
   }
 }

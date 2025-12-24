@@ -20,6 +20,8 @@ import '../../features/employees/presentation/employee_details_screen.dart';
 import '../../features/tasks/presentation/create_task_screen.dart';
 import '../../features/tasks/presentation/task_details_screen.dart';
 import '../../features/campaigns/presentation/campaigns_list_screen.dart';
+import '../../features/campaigns/presentation/create_campaign_screen.dart';
+import '../../features/campaigns/presentation/campaign_wizard_screen.dart';
 import '../../features/manager/screens/manager_dashboard_screen.dart';
 import '../../features/manager/screens/manager_campaigns_screen.dart';
 import '../../features/manager/screens/team_performance_screen.dart';
@@ -65,18 +67,6 @@ GoRouter goRouter(Ref ref) {
     routes: [
       GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-      GoRoute(
-        path: '/manager-home',
-        builder: (context, state) => const ManagerDashboardScreen(),
-      ),
-      GoRoute(
-        path: '/manager-campaigns',
-        builder: (context, state) => const ManagerCampaignsScreen(),
-      ),
-      GoRoute(
-        path: '/team-performance',
-        builder: (context, state) => const TeamPerformanceScreen(),
-      ),
       GoRoute(
         path: '/manager-reports',
         builder: (context, state) => const ManagerReportsScreen(),
@@ -209,6 +199,16 @@ GoRouter goRouter(Ref ref) {
         path: '/admin-inventory',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AdminInventoryScreen(),
+      ),
+      GoRoute(
+        path: '/create-campaign',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const CampaignWizardScreen(),
+      ),
+      GoRoute(
+        path: '/campaign-wizard',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const CampaignWizardScreen(),
       ),
     ],
   );

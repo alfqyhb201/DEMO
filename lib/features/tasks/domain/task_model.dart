@@ -1,81 +1,77 @@
-class Task {
-  final String id;
-  final String title;
-  final String campaignName;
-  final String customerName;
-  final String location;
-  final DateTime dueDate;
-  final String status; // 'pending', 'in_progress', 'completed', 'overdue'
-  final String priority; // 'high', 'medium', 'low'
-  final double progress;
+import 'task_checkpoint_model.dart';
 
-  const Task({
+class Task {
+  final int id;
+  final String title;
+  final String? description;
+  final String status;
+  final String priority;
+  final DateTime? dueDate;
+  final int progress;
+  final int? campaignId;
+  final int? clientId;
+  final String? assignedTo;
+  final List<TaskCheckpoint> checkpoints;
+
+  Task({
     required this.id,
     required this.title,
-    required this.campaignName,
-    required this.customerName,
-    required this.location,
-    required this.dueDate,
+    this.description,
     required this.status,
     required this.priority,
-    required this.progress,
+    this.dueDate,
+    this.progress = 0,
+    this.campaignId,
+    this.clientId,
+    this.assignedTo,
+    this.checkpoints = const [],
   });
-}
 
-final List<Task> dummyTasks = [
-  Task(
-    id: '1',
-    title: 'زيارة ميدانية - الجبلي ',
-    campaignName: 'حملة الترويج الصيفية',
-    customerName: 'الجبلي ',
-    location: 'شارع الستين، صنعاء',
-    dueDate: DateTime.now().add(const Duration(hours: 2)),
-    status: 'pending',
-    priority: 'high',
-    progress: 0.0,
-  ),
-  Task(
-    id: '2',
-    title: 'تحديث بيانات -تاجر زيوت',
-    campaignName: 'تحديث بيانات كبار العملاء',
-    customerName: 'تاجر زيوت',
-    location: 'شارع الزبيري، صنعاء',
-    dueDate: DateTime.now().add(const Duration(days: 1)),
-    status: 'in_progress',
-    priority: 'medium',
-    progress: 0.5,
-  ),
-  Task(
-    id: '3',
-    title: 'متابعة الديون ',
-    campaignName: 'تحصيل الديون المتأخرة',
-    customerName: 'الجبلي تاجر زيوت',
-    location: 'شارع تعز، صنعاء',
-    dueDate: DateTime.now().add(const Duration(days: 3)),
-    status: 'pending',
-    priority: 'high',
-    progress: 0.0,
-  ),
-  Task(
-    id: '4',
-    title: 'زيارة روتينية ',
-    campaignName: 'حملة الترويج الصيفية',
-    customerName: 'الجبلي تاجر زيوت',
-    location: 'حي السبعين، صنعاء',
-    dueDate: DateTime.now().subtract(const Duration(days: 1)),
-    status: 'overdue',
-    priority: 'high',
-    progress: 0.0,
-  ),
-  Task(
-    id: '5',
-    title: 'تقييم الخدمة - الجبلي ',
-    campaignName: 'تحديث بيانات كبار العملاء',
-    customerName: 'الجبلي تاجر زيوت',
-    location: 'شارع الثورة، صنعاء',
-    dueDate: DateTime.now().add(const Duration(days: 2)),
-    status: 'completed',
-    priority: 'low',
-    progress: 1.0,
-  ),
-];
+  factory Task.fromJson(Map<String, dynamic> json) {
+    return Task(
+      id: json['id'] is int ? json['id'] : int.parse(json['id'].toString()),
+      title: json['title'] ?? '',
+      description: json['description'],
+      status: json['status'] ?? 'todo',
+      priority: json['priority'] ?? 'medium',
+      dueDate: json['due_date'] != null
+          ? DateTime.parse(json['due_date'])
+          : null,
+      progress: json['progress'] is int
+          ? json['progress']
+          : int.tryParse(json['progress'].toString()) ?? 0,
+      campaignId: json['campaign_id'] != null
+          ? (json['campaign_id'] is int
+                ? json['campaign_id']
+                : int.tryParse(json['campaign_id'].toString()))
+          : null,
+      clientId: json['client_id'] != null
+          ? (json['client_id'] is int
+                ? json['client_id']
+                : int.tryParse(json['client_id'].toString()))
+          : null,
+      assignedTo: json['assigned_to'],
+      checkpoints: json['checkpoints'] != null
+          ? (json['checkpoints'] as List)
+                .map((e) => TaskCheckpoint.fromJson(e))
+                .toList()
+          : [],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'status': status,
+      'priority': priority,
+      'due_date': dueDate?.toIso8601String(),
+      'progress': progress,
+      'campaign_id': campaignId,
+      'client_id': clientId,
+      'assigned_to': assignedTo,
+      'checkpoints': checkpoints.map((e) => e.toJson()).toList(),
+    };
+  }
+}
