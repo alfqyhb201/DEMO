@@ -69,11 +69,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       );
 
       if (mounted) {
-        setState(() => _isLoading = false);
-
         if (result['success']) {
-          _onLoginSuccess(result['data']);
+          // Keep loading true while syncing
+          await _onLoginSuccess(result['data']);
         } else {
+          setState(() => _isLoading = false);
           _showErrorSnackBar(result['message'] ?? 'فشل تسجيل الدخول');
         }
       }

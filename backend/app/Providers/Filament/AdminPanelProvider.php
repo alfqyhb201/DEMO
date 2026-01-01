@@ -41,15 +41,16 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('images/logo.png'))
             ->brandLogoHeight('4rem')
             ->colors([
-                'primary' => Color::hex('#0F4C81'), // Jabali Blue
-                'secondary' => Color::hex('#D4AF37'), // Jabali Gold
+                'primary' => Color::hex('#0F172A'), // Slate 900 (Jabali Primary)
+                'secondary' => Color::hex('#3B82F6'), // Blue 500 (Jabali Secondary)
+                'accent' => Color::hex('#D4AF37'), // Gold (Jabali Accent)
                 'gray' => Color::Slate,
-                'success' => Color::Emerald,
-                'danger' => Color::Rose,
-                'warning' => Color::Amber,
+                'success' => Color::hex('#10B981'), // Emerald 500
+                'danger' => Color::hex('#EF4444'), // Red 500
+                'warning' => Color::hex('#F59E0B'), // Amber 500
                 'info' => Color::Cyan,
             ])
-            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->viteTheme('resources/css/filament/admin/jabali-theme.css')
             ->maxContentWidth(\Filament\Support\Enums\MaxWidth::Full)
             ->navigation(function (NavigationBuilder $builder): NavigationBuilder {
                 return $builder
@@ -60,7 +61,10 @@ class AdminPanelProvider extends PanelProvider
                             ->icon('heroicon-o-user-group')
                             ->items([
                                 ...UserResource::getNavigationItems(),
-                                ...RoleResource::getNavigationItems(),
+                                \Filament\Navigation\NavigationItem::make('الأدوار والصلاحيات')
+                                    ->icon('heroicon-o-shield-check')
+                                    ->url(RoleResource::getUrl())
+                                    ->isActiveWhen(fn() => request()->routeIs('filament.admin.resources.roles.*')),
                             ]),
 
                         NavigationGroup::make()
@@ -104,7 +108,7 @@ class AdminPanelProvider extends PanelProvider
                             ]),
                     ]);
             })
-            ->font('Cairo')
+            ->font('IBM Plex Sans Arabic')
             ->favicon(asset('images/logo.png'))
             ->sidebarCollapsibleOnDesktop()
             ->login()

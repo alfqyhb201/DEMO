@@ -1,0 +1,155 @@
+@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap");
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+@plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
+
+@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap");
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+@plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
+
+@source "../../../app/Filament/**/*.php";
+@source "../../../resources/views/**/*.blade.php";
+@source "../../../../vendor/filament/**/resources/views/**/*.blade.php";
+
+/* =========================================
+   1. GLOBAL RESET & TYPOGRAPHY
+   ========================================= */
+
+:root {
+    --font-family-sans: "Tajawal", sans-serif;
+}
+
+* {
+    direction: rtl !important;
+}
+
+body {
+    font-family: var(--font-family-sans);
+    background-color: #0F0E17; /* Deep Dark BG */
+    color: #F5F3FF; /* Lightest Violet-White */
+}
+
+/* =========================================
+   2. NEON GLASS SIDEBAR
+   ========================================= */
+
+.fi-sidebar {
+    background-color: rgba(5, 5, 10, 0.8) !important; /* Deep Black Glass */
+    backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(124, 58, 237, 0.1); /* Subtle Purple Border */
+}
+
+.fi-sidebar-item-active {
+    background: linear-gradient(90deg, rgba(124, 58, 237, 0.15) 0%, transparent 100%);
+    border-right: 3px solid #7C3AED; /* Electric Purple */
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.2); /* Purple Glow */
+}
+
+.fi-sidebar-item-active span {
+    color: #A78BFA !important; /* Light Purple */
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(167, 139, 250, 0.5);
+}
+
+/* =========================================
+   3. NEON CARDS & SECTIONS
+   ========================================= */
+
+.fi-section,
+.fi-fo-wizard-step,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    background: rgba(30, 27, 75, 0.4) !important; /* Deep Violet Glass */
+    backdrop-filter: blur(12px);
+    border-radius: 1.25rem; /* 20px */
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+
+.fi-section:hover,
+.fi-wi-stats-overview-stat:hover {
+    border-color: rgba(124, 58, 237, 0.3);
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.15); /* Hover Glow */
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   4. GLOWING INPUTS
+   ========================================= */
+
+input,
+select,
+textarea,
+.fi-input,
+.fi-select-input {
+    background-color: rgba(15, 14, 23, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #F5F3FF !important;
+    border-radius: 0.75rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.fi-input:focus-within {
+    border-color: #7C3AED !important; /* Electric Purple */
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.4) !important; /* Strong Purple Glow */
+    background-color: rgba(30, 27, 75, 0.8) !important;
+}
+
+/* =========================================
+   5. NEON BUTTONS
+   ========================================= */
+
+.fi-btn-primary {
+    background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.fi-btn-primary:hover {
+    box-shadow: 0 0 25px rgba(124, 58, 237, 0.6);
+    transform: scale(1.02);
+}
+
+/* =========================================
+   6. GLASS TABLES
+   ========================================= */
+
+.fi-ta-header-cell {
+    color: #A78BFA; /* Light Purple */
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: rgba(124, 58, 237, 0.05);
+}
+
+.fi-ta-row {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.fi-ta-row:hover {
+    background-color: rgba(124, 58, 237, 0.05) !important;
+}
+
+/* =========================================
+   7. SCROLLBAR
+   ========================================= */
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #4C1D95; /* Deep Purple */
+    border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #7C3AED; /* Electric Purple */
+}

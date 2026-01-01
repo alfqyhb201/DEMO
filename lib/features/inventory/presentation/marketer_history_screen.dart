@@ -184,7 +184,10 @@ class _MarketerHistoryScreenState extends ConsumerState<MarketerHistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('سجل توزيعاتي'),
+        title: const Text(
+          'سجل توزيعاتي ',
+          style: TextStyle(color: Colors.white),
+        ),
         backgroundColor: AppColors.jabaliBlue,
         foregroundColor: Colors.white,
         elevation: 0,

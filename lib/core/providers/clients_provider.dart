@@ -82,7 +82,11 @@ class ClientController extends Notifier<AsyncValue<void>> {
     return const AsyncValue.data(null);
   }
 
-  Future<void> addClient(ClientsCompanion client) async {
+  Future<void> addClient(
+    ClientsCompanion client, {
+    String? taskId,
+    String? campaignId,
+  }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       // 1. Insert into local DB
@@ -93,6 +97,8 @@ class ClientController extends Notifier<AsyncValue<void>> {
       // This is a bit manual with Drift Companions.
       final data = {
         'id': id, // Local ID
+        'task_id': taskId,
+        'campaign_id': campaignId,
         'name': client.name.value,
         'phone': client.phone.value, // Will be List<String>
         'email': client.email.value,
@@ -150,6 +156,58 @@ class ClientController extends Notifier<AsyncValue<void>> {
       };
 
       await _syncService.queueOperation('clients', 'insert', data);
+
+      // 3. Update Local Task if taskId is present
+      if (taskId != null) {
+        final taskExists = await (_db.select(
+          _db.tasks,
+        )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+
+        if (taskExists != null) {
+          // Only update if not already done (Primary Completion)
+          if (taskExists.status != 'done') {
+            await (_db.update(
+              _db.tasks,
+            )..where((t) => t.id.equals(taskId))).write(
+              const TasksCompanion(
+                status: Value('done'),
+                progressPercentage: Value(100),
+                syncStatus: Value('pending'),
+              ),
+            );
+          }
+          // If already done, it's a Bonus Achievement.
+          // We don't need to change task status locally,
+          // but we still want to update campaign progress if needed (e.g. if we track bonus count later).
+          // For now, we proceed to update campaign progress logic which recalculates based on 'done' tasks.
+
+          // 4. Update Local Campaign Progress if campaignId is present
+          if (campaignId != null) {
+            final cId = int.tryParse(campaignId) ?? 0;
+            if (cId > 0) {
+              // Get all tasks for this campaign
+              final campaignTasks = await (_db.select(
+                _db.tasks,
+              )..where((t) => t.campaignId.equals(cId))).get();
+
+              if (campaignTasks.isNotEmpty) {
+                final totalTasks = campaignTasks.length;
+                final completedTasks = campaignTasks
+                    .where((t) => t.status == 'done')
+                    .length;
+
+                // Calculate new progress
+                final progress = (completedTasks / totalTasks * 100).round();
+
+                // Update Campaign
+                await (_db.update(_db.campaigns)
+                      ..where((c) => c.id.equals(cId)))
+                    .write(CampaignsCompanion(progress: Value(progress)));
+              }
+            }
+          }
+        }
+      }
     });
   }
 

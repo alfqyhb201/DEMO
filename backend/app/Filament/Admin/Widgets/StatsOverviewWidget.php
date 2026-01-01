@@ -14,6 +14,11 @@ class StatsOverviewWidget extends BaseWidget
     protected int | string | array $columnSpan = 'full';
     protected static string $view = 'filament.admin.widgets.stats-overview-widget';
 
+    public static function canView(): bool
+    {
+        return auth()->user()->can('view_stats_widget');
+    }
+
     protected function getStats(): array
     {
         return [

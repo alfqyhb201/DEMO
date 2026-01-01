@@ -21,11 +21,17 @@ class AgentResource extends Resource
     protected static ?string $navigationGroup = 'إدارة العملاء';
     protected static ?int $navigationSort = 3;
 
+    public static function canCreate(): bool
+    {
+        return auth()->user()->can('create_client');
+    }
+
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
                 Forms\Components\Section::make('معلومات الوكيل')
+                    ->columns(4)
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->label('الاسم')
@@ -44,7 +50,7 @@ class AgentResource extends Resource
                             ->relationship('user', 'name')
                             ->searchable()
                             ->preload(),
-                    ])->columns(2),
+                    ])->columnSpanFull(),
             ]);
     }
 

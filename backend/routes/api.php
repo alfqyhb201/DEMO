@@ -33,6 +33,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('tasks', [\App\Http\Controllers\Api\TaskController::class, 'index']);
     Route::get('tasks/{id}', [\App\Http\Controllers\Api\TaskController::class, 'show']);
     Route::post('tasks/{id}/checkpoints/{checkpointId}', [\App\Http\Controllers\Api\TaskController::class, 'completeCheckpoint']);
+    Route::post('tasks/{id}/force-complete', [\App\Http\Controllers\Api\TaskController::class, 'forceComplete']);
+
+    // Admin Dashboard
+    Route::get('admin/dashboard-stats', [\App\Http\Controllers\Api\AdminDashboardController::class, 'getStats']);
 
     // Activities
     Route::post('activities', [\App\Http\Controllers\Api\ActivityController::class, 'store']);
@@ -62,4 +66,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('items', \App\Http\Controllers\Api\ItemController::class);
     Route::get('stock-movements', [\App\Http\Controllers\Api\StockMovementController::class, 'index']);
     Route::post('stock-movements', [\App\Http\Controllers\Api\StockMovementController::class, 'store']);
+
+    // Lookups
+    Route::get('governorates', [\App\Http\Controllers\Api\GovernorateController::class, 'index']);
 });

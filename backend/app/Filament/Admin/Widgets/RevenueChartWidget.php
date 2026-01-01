@@ -14,6 +14,11 @@ class RevenueChartWidget extends ChartWidget
     ];
     protected static ?string $maxHeight = '300px'; // Limit height
 
+    public static function canView(): bool
+    {
+        return auth()->user()->can('view_stats_widget');
+    }
+
     protected function getData(): array
     {
         return [

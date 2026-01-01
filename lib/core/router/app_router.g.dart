@@ -21,7 +21,7 @@ final class GoRouterProvider
         argument: null,
         retry: null,
         name: r'goRouterProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -48,4 +48,4 @@ final class GoRouterProvider
   }
 }
 
-String _$goRouterHash() => r'9636d783d9e6c12d2f5f6d4d37515afe5003a056';
+String _$goRouterHash() => r'c6fe7184961fae6be3192ae64315591d4f2bea6d';

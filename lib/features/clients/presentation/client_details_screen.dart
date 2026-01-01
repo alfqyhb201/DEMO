@@ -17,9 +17,7 @@ import '../../customers/presentation/customer_form_screen.dart';
 import 'client_employees_screen.dart';
 import '../../../core/services/permission_service.dart';
 import '../../inventory/presentation/client_distribution_dialog.dart';
-import '../../tasks/data/task_repository.dart';
-import '../../tasks/domain/task_model.dart' as tm;
-import '../../tasks/presentation/tasks_list.dart'; // For tasksFutureProvider
+import '../../../core/providers/tasks_provider.dart';
 import '../../tasks/presentation/task_details_screen.dart';
 
 class ClientDetailsScreen extends ConsumerWidget {
@@ -593,7 +591,7 @@ class ClientDetailsScreen extends ConsumerWidget {
     WidgetRef ref,
     Client client,
   ) {
-    final tasksAsync = ref.watch(tasksFutureProvider);
+    final tasksAsync = ref.watch(allTasksProvider);
 
     return _buildSectionCard(
       context: context,
@@ -602,8 +600,7 @@ class ClientDetailsScreen extends ConsumerWidget {
       children: [
         tasksAsync.when(
           data: (tasks) {
-            final List<tm.Task> taskList = tasks;
-            final clientTasks = taskList
+            final clientTasks = tasks
                 .where((t) => t.clientId == client.id)
                 .toList();
 
@@ -640,7 +637,7 @@ class ClientDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildClientTaskItem(BuildContext context, tm.Task task) {
+  Widget _buildClientTaskItem(BuildContext context, Task task) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
@@ -659,8 +656,7 @@ class ClientDetailsScreen extends ConsumerWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) =>
-                  TaskDetailsScreen(taskId: task.id.toString()),
+              builder: (context) => TaskDetailsScreen(taskId: task.id),
             ),
           );
         },
@@ -1318,10 +1314,14 @@ class ClientDetailsScreen extends ConsumerWidget {
         });
       },
       backgroundColor: AppColors.jabaliBlue,
-      icon: const Icon(Icons.call),
+      icon: const Icon(Icons.call, color: Colors.white),
       label: const Text(
         'اتصال',
-        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 16,
+          color: Colors.white,
+        ),
       ),
     );
   }

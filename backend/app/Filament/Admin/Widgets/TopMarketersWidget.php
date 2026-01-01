@@ -14,6 +14,11 @@ class TopMarketersWidget extends BaseWidget
         'xl' => 2,
     ];
 
+    public static function canView(): bool
+    {
+        return auth()->user()->can('view_performance_widget');
+    }
+
     protected function getStats(): array
     {
         // Placeholder logic - ideally we query the DB for top performers

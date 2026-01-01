@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../tasks/domain/task_model.dart';
+import '../../../core/database/app_database.dart' show Task;
 import '../../tasks/presentation/task_details_screen.dart';
 import '../domain/campaign_model.dart';
-import '../../tasks/data/task_repository.dart';
-import '../../tasks/presentation/tasks_list.dart'; // For tasksFutureProvider
+import '../../../core/providers/tasks_provider.dart';
 import '../data/campaign_repository.dart';
 
 final campaignDetailsProvider = FutureProvider.family<Campaign, int>((
@@ -29,7 +28,7 @@ class CampaignDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tasksAsync = ref.watch(tasksFutureProvider);
+    final tasksAsync = ref.watch(allTasksProvider);
 
     final AsyncValue<Campaign> campaignAsync = campaign != null
         ? AsyncValue.data(campaign!)
@@ -45,11 +44,11 @@ class CampaignDetailsScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  _buildInfoSection(context, campaignData),
+                  _buildStatsGrid(context, campaignData),
                   const SizedBox(height: 24),
-                  _buildProgressSection(context, campaignData),
-                  const SizedBox(height: 24),
-                  _buildTasksSection(context, ref, tasksAsync, campaignData),
+                  _buildSectionTitle('المهام'),
+                  const SizedBox(height: 16),
+                  _buildTasksList(context, ref, tasksAsync, campaignData),
                 ]),
               ),
             ),
@@ -63,7 +62,7 @@ class CampaignDetailsScreen extends ConsumerWidget {
 
   Widget _buildSliverAppBar(BuildContext context, Campaign campaign) {
     return SliverAppBar(
-      expandedHeight: 200.0,
+      expandedHeight: 220.0,
       floating: false,
       pinned: true,
       backgroundColor: AppColors.jabaliBlue,
@@ -87,34 +86,53 @@ class CampaignDetailsScreen extends ConsumerWidget {
           child: Stack(
             children: [
               Positioned(
-                right: -30,
-                top: -30,
+                right: -40,
+                top: -40,
                 child: Icon(
-                  Icons.campaign,
-                  size: 200,
+                  Icons.campaign_rounded,
+                  size: 240,
                   color: Colors.white.withOpacity(0.1),
                 ),
               ),
               Positioned(
-                bottom: 16,
-                left: 16,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    campaign.status.toUpperCase(),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                bottom: 60,
+                right: 20,
+                left: 20,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.3),
+                        ),
+                      ),
+                      child: Text(
+                        campaign.status.toUpperCase(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    Text(
+                      campaign.description ?? 'لا يوجد وصف',
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.9),
+                        fontSize: 14,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -124,95 +142,51 @@ class CampaignDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoSection(BuildContext context, Campaign campaign) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'تفاصيل الحملة',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2D3436),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            campaign.description ?? 'لا يوجد وصف',
-            style: const TextStyle(
-              fontSize: 15,
-              color: Color(0xFF636E72),
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              _buildInfoItem(
-                Icons.calendar_today,
-                'تاريخ البدء',
-                campaign.startDate != null
-                    ? DateFormat('yyyy-MM-dd').format(campaign.startDate!)
-                    : 'غير محدد',
-              ),
-              const SizedBox(width: 24),
-              _buildInfoItem(
-                Icons.event,
-                'تاريخ الانتهاء',
-                campaign.endDate != null
-                    ? DateFormat('yyyy-MM-dd').format(campaign.endDate!)
-                    : 'غير محدد',
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoItem(IconData icon, String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildStatsGrid(BuildContext context, Campaign campaign) {
+    return Row(
       children: [
-        Row(
-          children: [
-            Icon(icon, size: 16, color: Colors.grey),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-          ],
+        Expanded(
+          child: _buildStatCard(
+            'التقدم',
+            '${campaign.progress}%',
+            Icons.pie_chart,
+            Colors.blue,
+          ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF2D3436),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildStatCard(
+            'البدء',
+            campaign.startDate != null
+                ? DateFormat('MMM d').format(campaign.startDate!)
+                : '-',
+            Icons.calendar_today,
+            Colors.orange,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildStatCard(
+            'الانتهاء',
+            campaign.endDate != null
+                ? DateFormat('MMM d').format(campaign.endDate!)
+                : '-',
+            Icons.event,
+            Colors.red,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildProgressSection(BuildContext context, Campaign campaign) {
+  Widget _buildStatCard(
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -225,111 +199,92 @@ class CampaignDetailsScreen extends ConsumerWidget {
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'التقدم العام',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2D3436),
-                ),
-              ),
-              Text(
-                '${campaign.progress}%',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.jabaliBlue,
-                ),
-              ),
-            ],
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 20),
           ),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: LinearProgressIndicator(
-              value: campaign.progress / 100,
-              backgroundColor: Colors.grey[100],
-              color: AppColors.jabaliBlue,
-              minHeight: 10,
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: AppColors.textPrimary,
             ),
           ),
+          const SizedBox(height: 4),
+          Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
         ],
       ),
     );
   }
 
-  Widget _buildTasksSection(
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+        color: AppColors.textPrimary,
+      ),
+    );
+  }
+
+  Widget _buildTasksList(
     BuildContext context,
     WidgetRef ref,
     AsyncValue<List<Task>> tasksAsync,
     Campaign campaign,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
-            'المهام',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2D3436),
+    return tasksAsync.when(
+      data: (tasks) {
+        final campaignTasks = tasks
+            .where((t) => t.campaignId == campaign.id)
+            .toList();
+
+        if (campaignTasks.isEmpty) {
+          return Container(
+            padding: const EdgeInsets.all(32),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.grey[200]!),
             ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        tasksAsync.when(
-          data: (tasks) {
-            final campaignTasks = tasks
-                .where((t) => t.campaignId == campaign.id)
-                .toList();
-
-            if (campaignTasks.isEmpty) {
-              return Container(
-                padding: const EdgeInsets.all(32),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey[200]!),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.assignment_outlined,
+                  size: 48,
+                  color: Colors.grey[300],
                 ),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.assignment_outlined,
-                      size: 48,
-                      color: Colors.grey[300],
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'لا توجد مهام في هذه الحملة',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  ],
+                const SizedBox(height: 16),
+                const Text(
+                  'لا توجد مهام في هذه الحملة',
+                  style: TextStyle(color: Colors.grey),
                 ),
-              );
-            }
+              ],
+            ),
+          );
+        }
 
-            return ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: campaignTasks.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                return _buildTaskCard(context, campaignTasks[index]);
-              },
-            );
+        return ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: campaignTasks.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            return _buildTaskCard(context, campaignTasks[index]);
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, s) => Text('خطأ: $e'),
-        ),
-      ],
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, s) => Text('خطأ: $e'),
     );
   }
 
@@ -339,7 +294,7 @@ class CampaignDetailsScreen extends ConsumerWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => TaskDetailsScreen(taskId: task.id.toString()),
+            builder: (context) => TaskDetailsScreen(taskId: task.id),
           ),
         );
       },
@@ -394,8 +349,8 @@ class CampaignDetailsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        task.dueDate != null
-                            ? DateFormat('MMM d').format(task.dueDate!)
+                        task.dueAt != null
+                            ? DateFormat('MMM d').format(task.dueAt!)
                             : 'No date',
                         style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                       ),
@@ -423,9 +378,9 @@ class CampaignDetailsScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            if (task.progress > 0)
+            if (task.progressPercentage > 0)
               CircularProgressIndicator(
-                value: task.progress / 100,
+                value: task.progressPercentage / 100,
                 backgroundColor: Colors.grey[100],
                 color: AppColors.jabaliBlue,
                 strokeWidth: 3,

@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/layout/custom_drawer.dart';
-import '../../campaigns/domain/campaign_model.dart';
+
 import '../../campaigns/presentation/widgets/campaign_card.dart';
-import '../../tasks/presentation/campaigns_list.dart'; // For campaignsFutureProvider
+import '../../../core/providers/tasks_provider.dart';
 import 'widgets/recent_tasks_list.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/providers/design_provider.dart';
@@ -511,15 +511,10 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildCampaignsList(BuildContext context) {
-    // We need a ref here, but _buildCampaignsList doesn't accept it.
-    // However, build method has ref. We can pass it or use Consumer.
-    // Since this is a helper method, let's change signature to accept ref.
-    // But wait, I can't easily change signature in multi_replace without changing call site.
-    // Actually, HomeScreen IS a ConsumerWidget, so I can pass ref from build.
-    // Let's assume I will update the call site too.
     return Consumer(
       builder: (context, ref, child) {
-        final campaignsAsync = ref.watch(campaignsFutureProvider);
+        final campaignsAsync = ref.watch(allCampaignsProvider);
+        final tasksAsync = ref.watch(allTasksProvider);
 
         return campaignsAsync.when(
           data: (campaigns) {
@@ -530,25 +525,47 @@ class HomeScreen extends ConsumerWidget {
               );
             }
 
-            return SizedBox(
-              height: 220,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                itemCount: campaigns.length,
-                itemBuilder: (context, index) {
-                  return Container(
-                    width: 300,
-                    margin: const EdgeInsets.only(left: 16.0),
-                    child: CampaignCard(
-                      campaign: campaigns[index],
-                      onTap: () {
-                        context.push('/campaigns/${campaigns[index].id}');
-                      },
-                    ),
-                  );
-                },
+            return tasksAsync.when(
+              data: (tasks) {
+                return SizedBox(
+                  height: 280,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: campaigns.length,
+                    itemBuilder: (context, index) {
+                      final campaign = campaigns[index];
+                      final campaignTasks = tasks
+                          .where((t) => t.campaignId == campaign.id)
+                          .toList();
+                      final completedTasks = campaignTasks
+                          .where(
+                            (t) =>
+                                t.status == 'done' || t.status == 'completed',
+                          )
+                          .length;
+
+                      return Container(
+                        width: 300,
+                        margin: const EdgeInsets.only(left: 16.0),
+                        child: CampaignCard(
+                          campaign: campaign,
+                          tasksCount: campaignTasks.length,
+                          completedTasksCount: completedTasks,
+                          onTap: () {
+                            context.push('/campaigns/${campaign.id}');
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+              loading: () => const SizedBox(
+                height: 220,
+                child: Center(child: CircularProgressIndicator()),
               ),
+              error: (error, stack) => Center(child: Text('Error: $error')),
             );
           },
           loading: () => const SizedBox(

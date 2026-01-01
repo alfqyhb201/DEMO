@@ -20,10 +20,17 @@ class Activity extends Model
         'subject_id',
         'description',
         'properties',
+        'ip_address',
+        'user_agent',
+        'platform',
+        'old_values',
+        'new_values',
     ];
 
     protected $casts = [
         'properties' => 'array',
+        'old_values' => 'array',
+        'new_values' => 'array',
     ];
 
     public function user(): BelongsTo

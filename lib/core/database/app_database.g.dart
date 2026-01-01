@@ -3354,6 +3354,18 @@ class $CampaignsTable extends Campaigns
     requiredDuringInsert: false,
     defaultValue: const Constant(0.0),
   );
+  static const VerificationMeta _progressMeta = const VerificationMeta(
+    'progress',
+  );
+  @override
+  late final GeneratedColumn<int> progress = GeneratedColumn<int>(
+    'progress',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3389,6 +3401,7 @@ class $CampaignsTable extends Campaigns
     endDate,
     objective,
     budget,
+    progress,
     createdAt,
     updatedAt,
   ];
@@ -3465,6 +3478,12 @@ class $CampaignsTable extends Campaigns
         budget.isAcceptableOrUnknown(data['budget']!, _budgetMeta),
       );
     }
+    if (data.containsKey('progress')) {
+      context.handle(
+        _progressMeta,
+        progress.isAcceptableOrUnknown(data['progress']!, _progressMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3522,6 +3541,10 @@ class $CampaignsTable extends Campaigns
         DriftSqlType.double,
         data['${effectivePrefix}budget'],
       )!,
+      progress: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}progress'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3549,6 +3572,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
   final DateTime? endDate;
   final String? objective;
   final double budget;
+  final int progress;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Campaign({
@@ -3561,6 +3585,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     this.endDate,
     this.objective,
     required this.budget,
+    required this.progress,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -3584,6 +3609,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       map['objective'] = Variable<String>(objective);
     }
     map['budget'] = Variable<double>(budget);
+    map['progress'] = Variable<int>(progress);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -3608,6 +3634,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
           ? const Value.absent()
           : Value(objective),
       budget: Value(budget),
+      progress: Value(progress),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -3628,6 +3655,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       endDate: serializer.fromJson<DateTime?>(json['endDate']),
       objective: serializer.fromJson<String?>(json['objective']),
       budget: serializer.fromJson<double>(json['budget']),
+      progress: serializer.fromJson<int>(json['progress']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -3645,6 +3673,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       'endDate': serializer.toJson<DateTime?>(endDate),
       'objective': serializer.toJson<String?>(objective),
       'budget': serializer.toJson<double>(budget),
+      'progress': serializer.toJson<int>(progress),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -3660,6 +3689,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     Value<DateTime?> endDate = const Value.absent(),
     Value<String?> objective = const Value.absent(),
     double? budget,
+    int? progress,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Campaign(
@@ -3672,6 +3702,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     endDate: endDate.present ? endDate.value : this.endDate,
     objective: objective.present ? objective.value : this.objective,
     budget: budget ?? this.budget,
+    progress: progress ?? this.progress,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -3690,6 +3721,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       endDate: data.endDate.present ? data.endDate.value : this.endDate,
       objective: data.objective.present ? data.objective.value : this.objective,
       budget: data.budget.present ? data.budget.value : this.budget,
+      progress: data.progress.present ? data.progress.value : this.progress,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -3707,6 +3739,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
           ..write('endDate: $endDate, ')
           ..write('objective: $objective, ')
           ..write('budget: $budget, ')
+          ..write('progress: $progress, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -3724,6 +3757,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     endDate,
     objective,
     budget,
+    progress,
     createdAt,
     updatedAt,
   );
@@ -3740,6 +3774,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
           other.endDate == this.endDate &&
           other.objective == this.objective &&
           other.budget == this.budget &&
+          other.progress == this.progress &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -3754,6 +3789,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
   final Value<DateTime?> endDate;
   final Value<String?> objective;
   final Value<double> budget;
+  final Value<int> progress;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const CampaignsCompanion({
@@ -3766,6 +3802,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     this.endDate = const Value.absent(),
     this.objective = const Value.absent(),
     this.budget = const Value.absent(),
+    this.progress = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -3779,6 +3816,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     this.endDate = const Value.absent(),
     this.objective = const Value.absent(),
     this.budget = const Value.absent(),
+    this.progress = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : title = Value(title),
@@ -3793,6 +3831,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     Expression<DateTime>? endDate,
     Expression<String>? objective,
     Expression<double>? budget,
+    Expression<int>? progress,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -3806,6 +3845,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
       if (endDate != null) 'end_date': endDate,
       if (objective != null) 'objective': objective,
       if (budget != null) 'budget': budget,
+      if (progress != null) 'progress': progress,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -3821,6 +3861,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     Value<DateTime?>? endDate,
     Value<String?>? objective,
     Value<double>? budget,
+    Value<int>? progress,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -3834,6 +3875,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
       endDate: endDate ?? this.endDate,
       objective: objective ?? this.objective,
       budget: budget ?? this.budget,
+      progress: progress ?? this.progress,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -3869,6 +3911,9 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     if (budget.present) {
       map['budget'] = Variable<double>(budget.value);
     }
+    if (progress.present) {
+      map['progress'] = Variable<int>(progress.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3890,6 +3935,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
           ..write('endDate: $endDate, ')
           ..write('objective: $objective, ')
           ..write('budget: $budget, ')
+          ..write('progress: $progress, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -11033,6 +11079,57 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _locationMeta = const VerificationMeta(
+    'location',
+  );
+  @override
+  late final GeneratedColumn<String> location = GeneratedColumn<String>(
+    'location',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addressMeta = const VerificationMeta(
+    'address',
+  );
+  @override
+  late final GeneratedColumn<String> address = GeneratedColumn<String>(
+    'address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _profileImageMeta = const VerificationMeta(
+    'profileImage',
+  );
+  @override
+  late final GeneratedColumn<String> profileImage = GeneratedColumn<String>(
+    'profile_image',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bioMeta = const VerificationMeta('bio');
+  @override
+  late final GeneratedColumn<String> bio = GeneratedColumn<String>(
+    'bio',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _skillsMeta = const VerificationMeta('skills');
+  @override
+  late final GeneratedColumn<String> skills = GeneratedColumn<String>(
+    'skills',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -11064,6 +11161,11 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     name,
     email,
     role,
+    location,
+    address,
+    profileImage,
+    bio,
+    skills,
     createdAt,
     updatedAt,
   ];
@@ -11108,6 +11210,39 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         role.isAcceptableOrUnknown(data['role']!, _roleMeta),
       );
     }
+    if (data.containsKey('location')) {
+      context.handle(
+        _locationMeta,
+        location.isAcceptableOrUnknown(data['location']!, _locationMeta),
+      );
+    }
+    if (data.containsKey('address')) {
+      context.handle(
+        _addressMeta,
+        address.isAcceptableOrUnknown(data['address']!, _addressMeta),
+      );
+    }
+    if (data.containsKey('profile_image')) {
+      context.handle(
+        _profileImageMeta,
+        profileImage.isAcceptableOrUnknown(
+          data['profile_image']!,
+          _profileImageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bio')) {
+      context.handle(
+        _bioMeta,
+        bio.isAcceptableOrUnknown(data['bio']!, _bioMeta),
+      );
+    }
+    if (data.containsKey('skills')) {
+      context.handle(
+        _skillsMeta,
+        skills.isAcceptableOrUnknown(data['skills']!, _skillsMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -11149,6 +11284,26 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         DriftSqlType.string,
         data['${effectivePrefix}role'],
       ),
+      location: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location'],
+      ),
+      address: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address'],
+      ),
+      profileImage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_image'],
+      ),
+      bio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bio'],
+      ),
+      skills: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skills'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -11172,6 +11327,11 @@ class User extends DataClass implements Insertable<User> {
   final String name;
   final String? email;
   final String? role;
+  final String? location;
+  final String? address;
+  final String? profileImage;
+  final String? bio;
+  final String? skills;
   final DateTime createdAt;
   final DateTime updatedAt;
   const User({
@@ -11180,6 +11340,11 @@ class User extends DataClass implements Insertable<User> {
     required this.name,
     this.email,
     this.role,
+    this.location,
+    this.address,
+    this.profileImage,
+    this.bio,
+    this.skills,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -11197,6 +11362,21 @@ class User extends DataClass implements Insertable<User> {
     if (!nullToAbsent || role != null) {
       map['role'] = Variable<String>(role);
     }
+    if (!nullToAbsent || location != null) {
+      map['location'] = Variable<String>(location);
+    }
+    if (!nullToAbsent || address != null) {
+      map['address'] = Variable<String>(address);
+    }
+    if (!nullToAbsent || profileImage != null) {
+      map['profile_image'] = Variable<String>(profileImage);
+    }
+    if (!nullToAbsent || bio != null) {
+      map['bio'] = Variable<String>(bio);
+    }
+    if (!nullToAbsent || skills != null) {
+      map['skills'] = Variable<String>(skills);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -11213,6 +11393,19 @@ class User extends DataClass implements Insertable<User> {
           ? const Value.absent()
           : Value(email),
       role: role == null && nullToAbsent ? const Value.absent() : Value(role),
+      location: location == null && nullToAbsent
+          ? const Value.absent()
+          : Value(location),
+      address: address == null && nullToAbsent
+          ? const Value.absent()
+          : Value(address),
+      profileImage: profileImage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(profileImage),
+      bio: bio == null && nullToAbsent ? const Value.absent() : Value(bio),
+      skills: skills == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skills),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -11229,6 +11422,11 @@ class User extends DataClass implements Insertable<User> {
       name: serializer.fromJson<String>(json['name']),
       email: serializer.fromJson<String?>(json['email']),
       role: serializer.fromJson<String?>(json['role']),
+      location: serializer.fromJson<String?>(json['location']),
+      address: serializer.fromJson<String?>(json['address']),
+      profileImage: serializer.fromJson<String?>(json['profileImage']),
+      bio: serializer.fromJson<String?>(json['bio']),
+      skills: serializer.fromJson<String?>(json['skills']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -11242,6 +11440,11 @@ class User extends DataClass implements Insertable<User> {
       'name': serializer.toJson<String>(name),
       'email': serializer.toJson<String?>(email),
       'role': serializer.toJson<String?>(role),
+      'location': serializer.toJson<String?>(location),
+      'address': serializer.toJson<String?>(address),
+      'profileImage': serializer.toJson<String?>(profileImage),
+      'bio': serializer.toJson<String?>(bio),
+      'skills': serializer.toJson<String?>(skills),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -11253,6 +11456,11 @@ class User extends DataClass implements Insertable<User> {
     String? name,
     Value<String?> email = const Value.absent(),
     Value<String?> role = const Value.absent(),
+    Value<String?> location = const Value.absent(),
+    Value<String?> address = const Value.absent(),
+    Value<String?> profileImage = const Value.absent(),
+    Value<String?> bio = const Value.absent(),
+    Value<String?> skills = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => User(
@@ -11261,6 +11469,11 @@ class User extends DataClass implements Insertable<User> {
     name: name ?? this.name,
     email: email.present ? email.value : this.email,
     role: role.present ? role.value : this.role,
+    location: location.present ? location.value : this.location,
+    address: address.present ? address.value : this.address,
+    profileImage: profileImage.present ? profileImage.value : this.profileImage,
+    bio: bio.present ? bio.value : this.bio,
+    skills: skills.present ? skills.value : this.skills,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -11271,6 +11484,13 @@ class User extends DataClass implements Insertable<User> {
       name: data.name.present ? data.name.value : this.name,
       email: data.email.present ? data.email.value : this.email,
       role: data.role.present ? data.role.value : this.role,
+      location: data.location.present ? data.location.value : this.location,
+      address: data.address.present ? data.address.value : this.address,
+      profileImage: data.profileImage.present
+          ? data.profileImage.value
+          : this.profileImage,
+      bio: data.bio.present ? data.bio.value : this.bio,
+      skills: data.skills.present ? data.skills.value : this.skills,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -11284,6 +11504,11 @@ class User extends DataClass implements Insertable<User> {
           ..write('name: $name, ')
           ..write('email: $email, ')
           ..write('role: $role, ')
+          ..write('location: $location, ')
+          ..write('address: $address, ')
+          ..write('profileImage: $profileImage, ')
+          ..write('bio: $bio, ')
+          ..write('skills: $skills, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -11291,8 +11516,20 @@ class User extends DataClass implements Insertable<User> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, remoteId, name, email, role, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    name,
+    email,
+    role,
+    location,
+    address,
+    profileImage,
+    bio,
+    skills,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -11302,6 +11539,11 @@ class User extends DataClass implements Insertable<User> {
           other.name == this.name &&
           other.email == this.email &&
           other.role == this.role &&
+          other.location == this.location &&
+          other.address == this.address &&
+          other.profileImage == this.profileImage &&
+          other.bio == this.bio &&
+          other.skills == this.skills &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -11312,6 +11554,11 @@ class UsersCompanion extends UpdateCompanion<User> {
   final Value<String> name;
   final Value<String?> email;
   final Value<String?> role;
+  final Value<String?> location;
+  final Value<String?> address;
+  final Value<String?> profileImage;
+  final Value<String?> bio;
+  final Value<String?> skills;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const UsersCompanion({
@@ -11320,6 +11567,11 @@ class UsersCompanion extends UpdateCompanion<User> {
     this.name = const Value.absent(),
     this.email = const Value.absent(),
     this.role = const Value.absent(),
+    this.location = const Value.absent(),
+    this.address = const Value.absent(),
+    this.profileImage = const Value.absent(),
+    this.bio = const Value.absent(),
+    this.skills = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -11329,6 +11581,11 @@ class UsersCompanion extends UpdateCompanion<User> {
     required String name,
     this.email = const Value.absent(),
     this.role = const Value.absent(),
+    this.location = const Value.absent(),
+    this.address = const Value.absent(),
+    this.profileImage = const Value.absent(),
+    this.bio = const Value.absent(),
+    this.skills = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : name = Value(name);
@@ -11338,6 +11595,11 @@ class UsersCompanion extends UpdateCompanion<User> {
     Expression<String>? name,
     Expression<String>? email,
     Expression<String>? role,
+    Expression<String>? location,
+    Expression<String>? address,
+    Expression<String>? profileImage,
+    Expression<String>? bio,
+    Expression<String>? skills,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -11347,6 +11609,11 @@ class UsersCompanion extends UpdateCompanion<User> {
       if (name != null) 'name': name,
       if (email != null) 'email': email,
       if (role != null) 'role': role,
+      if (location != null) 'location': location,
+      if (address != null) 'address': address,
+      if (profileImage != null) 'profile_image': profileImage,
+      if (bio != null) 'bio': bio,
+      if (skills != null) 'skills': skills,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -11358,6 +11625,11 @@ class UsersCompanion extends UpdateCompanion<User> {
     Value<String>? name,
     Value<String?>? email,
     Value<String?>? role,
+    Value<String?>? location,
+    Value<String?>? address,
+    Value<String?>? profileImage,
+    Value<String?>? bio,
+    Value<String?>? skills,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -11367,6 +11639,11 @@ class UsersCompanion extends UpdateCompanion<User> {
       name: name ?? this.name,
       email: email ?? this.email,
       role: role ?? this.role,
+      location: location ?? this.location,
+      address: address ?? this.address,
+      profileImage: profileImage ?? this.profileImage,
+      bio: bio ?? this.bio,
+      skills: skills ?? this.skills,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -11390,6 +11667,21 @@ class UsersCompanion extends UpdateCompanion<User> {
     if (role.present) {
       map['role'] = Variable<String>(role.value);
     }
+    if (location.present) {
+      map['location'] = Variable<String>(location.value);
+    }
+    if (address.present) {
+      map['address'] = Variable<String>(address.value);
+    }
+    if (profileImage.present) {
+      map['profile_image'] = Variable<String>(profileImage.value);
+    }
+    if (bio.present) {
+      map['bio'] = Variable<String>(bio.value);
+    }
+    if (skills.present) {
+      map['skills'] = Variable<String>(skills.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -11407,6 +11699,11 @@ class UsersCompanion extends UpdateCompanion<User> {
           ..write('name: $name, ')
           ..write('email: $email, ')
           ..write('role: $role, ')
+          ..write('location: $location, ')
+          ..write('address: $address, ')
+          ..write('profileImage: $profileImage, ')
+          ..write('bio: $bio, ')
+          ..write('skills: $skills, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -12742,6 +13039,7 @@ typedef $$CampaignsTableCreateCompanionBuilder =
       Value<DateTime?> endDate,
       Value<String?> objective,
       Value<double> budget,
+      Value<int> progress,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -12756,6 +13054,7 @@ typedef $$CampaignsTableUpdateCompanionBuilder =
       Value<DateTime?> endDate,
       Value<String?> objective,
       Value<double> budget,
+      Value<int> progress,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -12811,6 +13110,11 @@ class $$CampaignsTableFilterComposer
 
   ColumnFilters<double> get budget => $composableBuilder(
     column: $table.budget,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get progress => $composableBuilder(
+    column: $table.progress,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12879,6 +13183,11 @@ class $$CampaignsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get progress => $composableBuilder(
+    column: $table.progress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -12930,6 +13239,9 @@ class $$CampaignsTableAnnotationComposer
   GeneratedColumn<double> get budget =>
       $composableBuilder(column: $table.budget, builder: (column) => column);
 
+  GeneratedColumn<int> get progress =>
+      $composableBuilder(column: $table.progress, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -12974,6 +13286,7 @@ class $$CampaignsTableTableManager
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<String?> objective = const Value.absent(),
                 Value<double> budget = const Value.absent(),
+                Value<int> progress = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => CampaignsCompanion(
@@ -12986,6 +13299,7 @@ class $$CampaignsTableTableManager
                 endDate: endDate,
                 objective: objective,
                 budget: budget,
+                progress: progress,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -13000,6 +13314,7 @@ class $$CampaignsTableTableManager
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<String?> objective = const Value.absent(),
                 Value<double> budget = const Value.absent(),
+                Value<int> progress = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => CampaignsCompanion.insert(
@@ -13012,6 +13327,7 @@ class $$CampaignsTableTableManager
                 endDate: endDate,
                 objective: objective,
                 budget: budget,
+                progress: progress,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -16821,6 +17137,11 @@ typedef $$UsersTableCreateCompanionBuilder =
       required String name,
       Value<String?> email,
       Value<String?> role,
+      Value<String?> location,
+      Value<String?> address,
+      Value<String?> profileImage,
+      Value<String?> bio,
+      Value<String?> skills,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -16831,6 +17152,11 @@ typedef $$UsersTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String?> email,
       Value<String?> role,
+      Value<String?> location,
+      Value<String?> address,
+      Value<String?> profileImage,
+      Value<String?> bio,
+      Value<String?> skills,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -16865,6 +17191,31 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
 
   ColumnFilters<String> get role => $composableBuilder(
     column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get profileImage => $composableBuilder(
+    column: $table.profileImage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skills => $composableBuilder(
+    column: $table.skills,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16913,6 +17264,31 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get profileImage => $composableBuilder(
+    column: $table.profileImage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skills => $composableBuilder(
+    column: $table.skills,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -16947,6 +17323,23 @@ class $$UsersTableAnnotationComposer
 
   GeneratedColumn<String> get role =>
       $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => column);
+
+  GeneratedColumn<String> get address =>
+      $composableBuilder(column: $table.address, builder: (column) => column);
+
+  GeneratedColumn<String> get profileImage => $composableBuilder(
+    column: $table.profileImage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bio =>
+      $composableBuilder(column: $table.bio, builder: (column) => column);
+
+  GeneratedColumn<String> get skills =>
+      $composableBuilder(column: $table.skills, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -16988,6 +17381,11 @@ class $$UsersTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> email = const Value.absent(),
                 Value<String?> role = const Value.absent(),
+                Value<String?> location = const Value.absent(),
+                Value<String?> address = const Value.absent(),
+                Value<String?> profileImage = const Value.absent(),
+                Value<String?> bio = const Value.absent(),
+                Value<String?> skills = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => UsersCompanion(
@@ -16996,6 +17394,11 @@ class $$UsersTableTableManager
                 name: name,
                 email: email,
                 role: role,
+                location: location,
+                address: address,
+                profileImage: profileImage,
+                bio: bio,
+                skills: skills,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -17006,6 +17409,11 @@ class $$UsersTableTableManager
                 required String name,
                 Value<String?> email = const Value.absent(),
                 Value<String?> role = const Value.absent(),
+                Value<String?> location = const Value.absent(),
+                Value<String?> address = const Value.absent(),
+                Value<String?> profileImage = const Value.absent(),
+                Value<String?> bio = const Value.absent(),
+                Value<String?> skills = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => UsersCompanion.insert(
@@ -17014,6 +17422,11 @@ class $$UsersTableTableManager
                 name: name,
                 email: email,
                 role: role,
+                location: location,
+                address: address,
+                profileImage: profileImage,
+                bio: bio,
+                skills: skills,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),

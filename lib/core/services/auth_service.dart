@@ -126,6 +126,7 @@ class AuthService {
         'role': 'admin',
       }),
     );
+    await _storage.write(key: 'last_user', value: 'demo');
   }
 
   Future<void> logout() async {
@@ -139,5 +140,19 @@ class AuthService {
 
   Future<bool> isLoggedIn() async {
     return await _storage.containsKey(key: 'auth_token');
+  }
+
+  Future<Map<String, dynamic>?> getCurrentUserData() async {
+    try {
+      final username = await _storage.read(key: 'last_user');
+      if (username == null) return null;
+
+      final userDataString = await _storage.read(key: 'user_data_$username');
+      if (userDataString == null) return null;
+
+      return jsonDecode(userDataString);
+    } catch (e) {
+      return null;
+    }
   }
 }

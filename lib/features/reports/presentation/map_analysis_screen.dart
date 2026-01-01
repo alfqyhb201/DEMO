@@ -158,12 +158,38 @@ class _MapAnalysisScreenState extends ConsumerState<MapAnalysisScreen>
                                     value: null,
                                     child: Text('تحليل التوزيع الجغرافي'),
                                   ),
-                                  ...YemenMapData.paths.map((gov) {
-                                    return DropdownMenuItem<String>(
-                                      value: gov['id'] as String,
-                                      child: Text(gov['ar_name'] as String),
-                                    );
-                                  }),
+                                  ...YemenMapData.paths
+                                      .where((gov) {
+                                        final provinceName = gov['ar_name'];
+                                        final clientsInProvince =
+                                            widget
+                                                .data
+                                                .clientsByProvinceList[provinceName] ??
+                                            [];
+
+                                        if (clientsInProvince.isEmpty)
+                                          return false;
+
+                                        if (_selectedFilter == 'all')
+                                          return true;
+                                        if (_selectedFilter == 'clients') {
+                                          return clientsInProvince.any(
+                                            (c) => !c.isAgent,
+                                          );
+                                        }
+                                        if (_selectedFilter == 'agents') {
+                                          return clientsInProvince.any(
+                                            (c) => c.isAgent,
+                                          );
+                                        }
+                                        return false;
+                                      })
+                                      .map((gov) {
+                                        return DropdownMenuItem<String>(
+                                          value: gov['id'] as String,
+                                          child: Text(gov['ar_name'] as String),
+                                        );
+                                      }),
                                 ],
                                 onChanged: (value) {
                                   if (value != null) {

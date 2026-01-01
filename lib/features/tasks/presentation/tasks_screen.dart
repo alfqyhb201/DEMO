@@ -6,7 +6,7 @@ import '../../../core/constants/app_colors.dart';
 
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/sync_service.dart';
-import 'campaigns_list.dart';
+import '../../campaigns/presentation/widgets/campaigns_list.dart';
 import 'tasks_list.dart';
 import '../../../core/layout/custom_drawer.dart';
 
@@ -193,7 +193,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen>
     else {
       return FloatingActionButton.extended(
         onPressed: () {
-          context.push('/campaign-wizard');
+          context.push('/create-campaign');
         },
         label: const Text(
           'حملة جديدة',

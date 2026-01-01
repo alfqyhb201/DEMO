@@ -80,6 +80,7 @@ class AppDatabase extends _$AppDatabase {
 
   // --- Tasks Operations ---
   Future<List<Task>> getAllTasks() => select(tasks).get();
+  Stream<List<Task>> watchAllTasks() => select(tasks).watch();
 
   Future<Task> getTask(String id) =>
       (select(tasks)..where((t) => t.id.equals(id))).getSingle();
@@ -106,6 +107,7 @@ class AppDatabase extends _$AppDatabase {
 
   // --- Campaigns Operations ---
   Future<List<Campaign>> getAllCampaigns() => select(campaigns).get();
+  Stream<List<Campaign>> watchAllCampaigns() => select(campaigns).watch();
 
   Future<int> insertCampaign(CampaignsCompanion campaign) =>
       into(campaigns).insert(campaign);

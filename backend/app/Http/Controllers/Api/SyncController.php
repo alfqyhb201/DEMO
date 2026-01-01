@@ -294,7 +294,99 @@ class SyncController extends Controller
     {
         switch ($operation) {
             case 'create':
-                return Client::create($data);
+                // Extract phone numbers to check for duplicates
+                $phones = $data['phone'] ?? [];
+                // Normalize phones to array
+                if (is_string($phones)) {
+                    $decoded = json_decode($phones, true);
+                    $phones = (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) ? $decoded : [$phones];
+                } elseif (!is_array($phones)) {
+                    $phones = [$phones];
+                }
+
+                $existingClient = null;
+                if (!empty($phones)) {
+                    $primaryPhone = $phones[0];
+                    \Illuminate\Support\Facades\Log::info("SyncClient: Searching for existing client with phone: $primaryPhone");
+
+                    // Use whereJsonContains for JSON column
+                    $existingClient = Client::whereJsonContains('phone', $primaryPhone)->first();
+
+                    // Fallback to LIKE if JSON query fails or for legacy data compatibility
+                    if (!$existingClient) {
+                        $existingClient = Client::where('phone', 'LIKE', '%"' . $primaryPhone . '"%')->first();
+                    }
+                } else {
+                    \Illuminate\Support\Facades\Log::warning("SyncClient: No phone number provided in payload", ['data' => $data]);
+                }
+
+                $client = null;
+                if ($existingClient) {
+                    // UPSERT: Update existing client
+                    \Illuminate\Support\Facades\Log::info("SyncClient: Found existing client ID: {$existingClient->id}. Updating...");
+                    $existingClient->update($data);
+                    $client = $existingClient->fresh();
+                } else {
+                    // CREATE: New client
+                    \Illuminate\Support\Facades\Log::info("SyncClient: No existing client found. Creating new record.");
+                    $client = Client::create($data);
+                }
+
+                // Handle Task Completion & Campaign Update
+                \Illuminate\Support\Facades\Log::info('SyncClient: Checking for task_id', ['data' => $data]);
+
+                if (isset($data['task_id'])) {
+                    $task = Task::find($data['task_id']);
+                    if ($task) {
+                        $user = Auth::user();
+                        if ($task->status === 'done') {
+                            // Bonus Achievement
+                            \App\Models\Activity::create([
+                                'description' => 'task_bonus_achievement',
+                                'subject_type' => 'App\Models\Task',
+                                'subject_id' => $task->id,
+                                'causer_type' => 'App\Models\User',
+                                'causer_id' => $user->id,
+                                'properties' => [
+                                    'client_id' => $client->id,
+                                    'campaign_id' => $task->campaign_id,
+                                    'note' => 'Bonus client added after task completion'
+                                ]
+                            ]);
+                            \Illuminate\Support\Facades\Log::info('SyncClient: Bonus achievement recorded', ['task_id' => $task->id]);
+                        } else {
+                            // Primary Completion
+                            $task->update([
+                                'status' => 'done',
+                                'progress' => 100,
+                            ]);
+
+                            \App\Models\Activity::create([
+                                'description' => 'task_completed',
+                                'subject_type' => 'App\Models\Task',
+                                'subject_id' => $task->id,
+                                'causer_type' => 'App\Models\User',
+                                'causer_id' => $user->id,
+                                'properties' => ['client_id' => $client->id],
+                            ]);
+
+                            // Update Campaign Progress if linked
+                            if ($task->campaign_id) {
+                                $campaign = Campaign::find($task->campaign_id);
+                                if ($campaign) {
+                                    \Illuminate\Support\Facades\Log::info('SyncClient: Updating campaign progress', ['campaign_id' => $campaign->id]);
+                                    $campaign->updateProgress();
+                                } else {
+                                    \Illuminate\Support\Facades\Log::warning('SyncClient: Campaign not found', ['campaign_id' => $task->campaign_id]);
+                                }
+                            } else {
+                                \Illuminate\Support\Facades\Log::info('SyncClient: Task not linked to campaign');
+                            }
+                        }
+                    }
+                }
+
+                return $client;
             case 'update':
                 $client = Client::find($data['id']);
                 if ($client) {

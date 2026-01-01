@@ -7,6 +7,25 @@ import '../../../core/widgets/shimmer_loading.dart';
 import '../../tasks/data/task_repository.dart';
 import '../../tasks/domain/task_model.dart';
 import '../../tasks/domain/task_checkpoint_model.dart';
+import '../../../core/providers/database_provider.dart';
+
+final localTaskProvider = StreamProvider.family<Task?, String>((ref, taskId) {
+  final db = ref.watch(appDatabaseProvider);
+  return (db.select(
+    db.tasks,
+  )..where((t) => t.id.equals(taskId))).watchSingleOrNull().map((row) {
+    if (row == null) return null;
+    return Task(
+      id: int.tryParse(row.id) ?? 0,
+      title: row.title,
+      status: row.status,
+      priority: row.priority,
+      progress: row.progressPercentage,
+      // Other fields are not critical for immediate status update
+      // We rely on API for full details
+    );
+  });
+});
 
 class TaskDetailsScreen extends ConsumerStatefulWidget {
   final String taskId;
@@ -21,6 +40,7 @@ class _TaskDetailsScreenState extends ConsumerState<TaskDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final taskAsync = ref.watch(taskDetailsProvider(widget.taskId));
+    final localTaskAsync = ref.watch(localTaskProvider(widget.taskId));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
@@ -44,12 +64,25 @@ class _TaskDetailsScreenState extends ConsumerState<TaskDetailsScreen> {
         ),
       ),
       body: taskAsync.when(
-        data: (task) => _buildContent(context, task),
+        data: (task) {
+          // Merge local data if available
+          Task displayTask = task;
+          localTaskAsync.whenData((local) {
+            if (local != null) {
+              displayTask = task.copyWith(
+                status: local.status,
+                progress: local.progress,
+              );
+            }
+          });
+          return _buildContent(context, displayTask);
+        },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(child: Text('Error: $error')),
       ),
     );
   }
+  // ... (rest of methods)
 
   Widget _buildContent(BuildContext context, Task task) {
     return SingleChildScrollView(
@@ -60,6 +93,7 @@ class _TaskDetailsScreenState extends ConsumerState<TaskDetailsScreen> {
           _buildHeader(task),
           const SizedBox(height: 24),
           _buildCheckpointsList(task),
+          _buildAdminActions(task),
         ],
       ),
     );
@@ -83,84 +117,175 @@ class _TaskDetailsScreenState extends ConsumerState<TaskDetailsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(
-                  task.title,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              _buildTypeBadge(task.createdByType),
               _buildStatusBadge(task.status),
             ],
           ),
+          const SizedBox(height: 16),
+          Text(
+            task.title,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
           if (task.description != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
               task.description!,
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey[700],
+                color: Colors.grey[600],
                 height: 1.5,
               ),
             ),
           ],
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           Row(
             children: [
-              _buildInfoChip(
-                Icons.flag_rounded,
-                task.priority,
-                _getPriorityColor(task.priority),
-              ),
-              const SizedBox(width: 12),
-              if (task.dueDate != null)
-                _buildInfoChip(
-                  Icons.calendar_today_rounded,
-                  DateFormat('yyyy-MM-dd').format(task.dueDate!),
-                  Colors.blue,
-                ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'التقدم',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    '${task.progress}%',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.jabaliBlue,
+              Expanded(
+                child: Column(
+                  children: [
+                    _buildInfoRow(
+                      Icons.flag_rounded,
+                      'الأولوية',
+                      task.priority,
+                      _getPriorityColor(task.priority),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: task.progress / 100.0,
-                  backgroundColor: Colors.grey[200],
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.jabaliBlue,
-                  ),
-                  minHeight: 8,
+                    const SizedBox(height: 12),
+                    _buildInfoRow(
+                      Icons.calendar_today_rounded,
+                      'تاريخ الاستحقاق',
+                      task.dueDate != null
+                          ? DateFormat('yyyy-MM-dd').format(task.dueDate!)
+                          : 'غير محدد',
+                      Colors.blue,
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(width: 16),
+              _buildProgressRing(task.progress),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildProgressRing(int progress) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          width: 80,
+          height: 80,
+          child: CircularProgressIndicator(
+            value: progress / 100.0,
+            backgroundColor: Colors.grey[100],
+            color: AppColors.jabaliBlue,
+            strokeWidth: 8,
+            strokeCap: StrokeCap.round,
+          ),
+        ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$progress%',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.jabaliBlue,
+              ),
+            ),
+            const Text(
+              'إنجاز',
+              style: TextStyle(fontSize: 10, color: Colors.grey),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTypeBadge(String? type) {
+    String label = 'مهمة';
+    Color color = Colors.grey;
+    IconData icon = Icons.task_alt;
+
+    if (type == 'campaign') {
+      label = 'حملة';
+      color = Colors.purple;
+      icon = Icons.campaign;
+    } else if (type == 'admin') {
+      label = 'إدارية';
+      color = Colors.orange;
+      icon = Icons.admin_panel_settings;
+    } else if (type == 'system') {
+      label = 'نظام';
+      color = Colors.blue;
+      icon = Icons.settings_system_daydream;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(IconData icon, String label, String value, Color color) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 16, color: color),
+        ),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+            ),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -210,35 +335,133 @@ class _TaskDetailsScreenState extends ConsumerState<TaskDetailsScreen> {
           width: 1,
         ),
       ),
-      child: ListTile(
-        leading: Checkbox(
-          value: isCompleted,
-          onChanged: isCompleted
-              ? null // Cannot uncheck for now
-              : (value) {
-                  if (value == true) {
-                    _completeCheckpoint(task, checkpoint);
-                  }
-                },
-          activeColor: Colors.green,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        ),
-        title: Text(
-          checkpoint.title,
-          style: TextStyle(
-            decoration: isCompleted ? TextDecoration.lineThrough : null,
-            color: isCompleted ? Colors.grey : Colors.black,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        subtitle: checkpoint.completedAt != null
-            ? Text(
-                'تم في ${DateFormat('HH:mm').format(checkpoint.completedAt!)}',
-                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    checkpoint.title,
+                    style: TextStyle(
+                      decoration: isCompleted
+                          ? TextDecoration.lineThrough
+                          : null,
+                      color: isCompleted ? Colors.grey : Colors.black,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (checkpoint.completedAt != null)
+                    Text(
+                      'تم في ${DateFormat('HH:mm').format(checkpoint.completedAt!)}',
+                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                    ),
+                ],
+              ),
+            ),
+            if (!isCompleted && task.status != 'done')
+              ElevatedButton.icon(
+                onPressed: () => _executeTaskAction(context, task, checkpoint),
+                icon: const Icon(Icons.play_arrow_rounded, size: 16),
+                label: const Text('إنجاز'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.jabaliBlue,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
               )
-            : null,
+            else if (isCompleted || task.status == 'done')
+              // Bonus Achievement Button
+              ElevatedButton.icon(
+                onPressed: () => _executeTaskAction(context, task, checkpoint),
+                icon: const Icon(Icons.star_rounded, size: 16),
+                label: const Text('إنجاز إضافي'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.withOpacity(0.1),
+                  foregroundColor: Colors.green,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(color: Colors.green.withOpacity(0.5)),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
+  }
+
+  void _executeTaskAction(
+    BuildContext context,
+    Task task,
+    TaskCheckpoint checkpoint,
+  ) {
+    // Determine action based on task metadata or title
+    final requiredActions = task.requiredActions ?? [];
+    String action = 'unknown';
+
+    // Check if any of the required actions match our supported types
+    if (requiredActions is List) {
+      for (var item in requiredActions) {
+        if (item is Map && item.containsKey('action_type')) {
+          final type = item['action_type'];
+          if (type == 'client_acquisition' ||
+              type == 'visit' ||
+              type == 'store_front_photo') {
+            action = type;
+            break; // Found a supported action
+          }
+        }
+      }
+    }
+
+    // Fallback to title matching if no structured action found (legacy support)
+    if (action == 'unknown') {
+      if (task.title.contains('عميل')) {
+        action = 'client_acquisition';
+      } else if (task.title.contains('زيارة')) {
+        action = 'visit';
+      }
+    }
+
+    if (action == 'client_acquisition') {
+      context.push(
+        '/add-client',
+        extra: {
+          'type': 'client',
+          'taskId': task.id.toString(),
+          'campaignId': task.campaignId?.toString(),
+        },
+      );
+    } else if (action == 'visit') {
+      // Navigate to visit screen (if exists) or map
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سيتم فتح شاشة الزيارات قريباً')),
+      );
+    } else if (action == 'store_front_photo') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يرجى التقاط صورة واجهة المحل')),
+      );
+    } else {
+      // Default fallback or show error
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('لا يوجد إجراء تلقائي لهذه المهمة')),
+      );
+    }
   }
 
   Future<void> _completeCheckpoint(Task task, TaskCheckpoint checkpoint) async {
@@ -271,6 +494,86 @@ class _TaskDetailsScreenState extends ConsumerState<TaskDetailsScreen> {
         );
       }
     }
+  }
+
+  Future<void> _forceCompleteTask(Task task) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('تأكيد الإنهاء القسري'),
+        content: const Text('هل أنت متأكد من رغبتك في إنهاء هذه المهمة قسراً؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('نعم، إنهاء'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    try {
+      await ref
+          .read(taskRepositoryProvider)
+          .forceCompleteTask(task.id.toString());
+
+      ref.invalidate(taskDetailsProvider(widget.taskId));
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('تم إنهاء المهمة بنجاح'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('فشل الإنهاء: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Widget _buildAdminActions(Task task) {
+    // In a real app, check user role here.
+    // For now, we assume the user is authorized if they can see this screen (or we just show it).
+    // The backend will enforce permissions.
+    return Column(
+      children: [
+        const SizedBox(height: 32),
+        const Divider(),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () => _forceCompleteTask(task),
+            icon: const Icon(Icons.admin_panel_settings_rounded),
+            label: const Text('إنهاء المهمة (إداري)'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red[50],
+              foregroundColor: Colors.red,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: Colors.red.withOpacity(0.2)),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildStatusBadge(String status) {

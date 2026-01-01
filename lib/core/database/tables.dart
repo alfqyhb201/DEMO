@@ -107,6 +107,7 @@ class Campaigns extends Table {
   DateTimeColumn get endDate => dateTime().nullable()();
   TextColumn get objective => text().nullable()();
   RealColumn get budget => real().withDefault(const Constant(0.0))();
+  IntColumn get progress => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
@@ -319,6 +320,11 @@ class Users extends Table {
   TextColumn get name => text()();
   TextColumn get email => text().nullable()();
   TextColumn get role => text().nullable()(); // admin, marketer, etc.
+  TextColumn get location => text().nullable()();
+  TextColumn get address => text().nullable()();
+  TextColumn get profileImage => text().nullable()();
+  TextColumn get bio => text().nullable()();
+  TextColumn get skills => text().nullable()(); // JSON string
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }

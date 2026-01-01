@@ -73,4 +73,25 @@ class TaskRepository {
       throw Exception('Failed to complete checkpoint: ${response.body}');
     }
   }
+
+  Future<Task> forceCompleteTask(String taskId) async {
+    final token = await _storage.read(key: 'auth_token');
+    if (token == null) throw Exception('Not authenticated');
+
+    final response = await http.post(
+      Uri.parse('$_baseUrl/tasks/$taskId/force-complete'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final responseData = jsonDecode(response.body);
+      return Task.fromJson(responseData['task']);
+    } else {
+      throw Exception('Failed to force complete task: ${response.body}');
+    }
+  }
 }

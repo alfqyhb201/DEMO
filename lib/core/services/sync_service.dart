@@ -71,11 +71,15 @@ class SyncService {
         }
 
         if (success) {
+          print(
+            'Sync item ${item.id} processed successfully. Deleting from queue.',
+          );
           // Mark as completed or delete
           await (_db.delete(
             _db.syncQueue,
           )..where((t) => t.id.equals(item.id))).go();
         } else {
+          print('Sync item ${item.id} failed. Incrementing retry count.');
           // Increment retry count or mark as failed
           await (_db.update(
             _db.syncQueue,
@@ -191,11 +195,9 @@ class SyncService {
         payloadMap = await _handleFileUploads(payloadMap, item.entity);
         final processedPayload = jsonEncode(payloadMap);
 
-        response = await http.post(
-          url,
-          headers: headers,
-          body: processedPayload,
-        );
+        response = await http
+            .post(url, headers: headers, body: processedPayload)
+            .timeout(const Duration(seconds: 30));
         if (response.statusCode >= 200 && response.statusCode < 300) {
           // Success! Parse ID and update local record
           print('Insert success: ${response.body}');

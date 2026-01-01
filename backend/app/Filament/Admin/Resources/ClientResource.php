@@ -53,133 +53,128 @@ class ClientResource extends Resource
                     ->tabs([
                         Forms\Components\Tabs\Tab::make('البيانات الأساسية')
                             ->icon('heroicon-o-user')
+                            // ->columns(['default' => 1, 'sm' => 2])
                             ->schema([
-                                Forms\Components\Grid::make(2)
-                                    ->schema([
-                                        Forms\Components\Toggle::make('is_main_client')
-                                            ->label('هل هذا عميل رئيسي / شركة؟')
-                                            ->live()
-                                            ->columnSpanFull(),
+                                Forms\Components\Toggle::make('is_main_client')
+                                    ->label('هل هذا عميل رئيسي / شركة؟')
+                                    ->live(),
+                                // ->columnSpanFull(),
 
-                                        Forms\Components\Select::make('parent_id')
-                                            ->label('العميل الرئيسي (للشركات والفروع)')
-                                            ->relationship('parent', 'name')
-                                            ->searchable()
-                                            ->preload()
-                                            ->visible(fn(Forms\Get $get) => !$get('is_main_client')),
+                                Forms\Components\Select::make('parent_id')
+                                    ->label('العميل الرئيسي (للشركات والفروع)')
+                                    ->relationship('parent', 'name')
+                                    ->searchable()
+                                    ->preload()
+                                    ->visible(fn(Forms\Get $get) => !$get('is_main_client')),
 
-                                        Forms\Components\TextInput::make('name')
-                                            ->label('الاسم')
-                                            ->required()
-                                            ->maxLength(255),
-                                        Forms\Components\Select::make('type')
-                                            ->label('نوع العميل')
-                                            ->options([
-                                                'merchant' => 'تاجر',
-                                                'workshop' => 'ورشة',
-                                                'distributor' => 'موزع',
-                                                'company' => 'شركة',
-                                                'individual' => 'فرد',
-                                            ]),
-                                        Forms\Components\Select::make('status')
-                                            ->label('حالة العلاقة')
-                                            ->options([
-                                                'active' => 'Active - نشط',
-                                                'cold' => 'Cold - بارد',
-                                                'lost' => 'Lost - مفقود',
-                                            ])
-                                            ->default('active'),
-                                        Forms\Components\TextInput::make('classification_id')
-                                            ->label('التصنيف')
-                                            ->numeric(),
-                                        Forms\Components\Repeater::make('phone')
-                                            ->label('أرقام الهاتف')
-                                            ->schema([
-                                                Forms\Components\TextInput::make('number')
-                                                    ->hiddenLabel()
-                                                    ->required()
-                                                    ->numeric()
-                                                    ->prefix('+967')
-                                                    ->length(9)
-                                                    ->regex('/^[0-9]{9}$/')
-                                                    ->placeholder('77xxxxxxx')
-                                                    ->mask('999999999')
-                                            ])
-                                            ->addActionLabel('إضافة رقم آخر')
-                                            ->defaultItems(1)
-                                            ->grid(2)
-                                            ->columnSpanFull()
-                                            ->formatStateUsing(fn($state) => collect($state ?? [])->map(fn($item) => ['number' => $item])->toArray())
-                                            ->dehydrateStateUsing(fn($state) => collect($state ?? [])->pluck('number')->toArray()),
-                                        Forms\Components\TextInput::make('email')
-                                            ->label('البريد الإلكتروني')
-                                            ->email()
-                                            ->maxLength(255),
-                                        Forms\Components\Select::make('category')
-                                            ->label('الفئة')
-                                            ->options([
-                                                'تاجر دراجات نارية' => 'تاجر دراجات نارية',
-                                                'ورشة / ميكانيكي' => 'ورشة / ميكانيكي',
-                                                'محل قطع غيار' => 'محل قطع غيار',
-                                                'أخرى' => 'أخرى',
-                                            ]),
-                                        Forms\Components\Select::make('importance')
-                                            ->label('الأهمية')
-                                            ->options([
-                                                'A' => 'A - عالية',
-                                                'B' => 'B - متوسطة',
-                                                'C' => 'C - منخفضة',
-                                            ]),
-                                        Forms\Components\Toggle::make('is_agent')
+                                Forms\Components\TextInput::make('name')
+                                    ->label('الاسم')
+                                    ->required()
+                                    ->maxLength(255),
+                                Forms\Components\Select::make('type')
+                                    ->label('نوع العميل')
+                                    ->options([
+                                        'merchant' => 'تاجر',
+                                        'workshop' => 'ورشة',
+                                        'distributor' => 'موزع',
+                                        'company' => 'شركة',
+                                        'individual' => 'فرد',
                                     ]),
+                                Forms\Components\Select::make('status')
+                                    ->label('حالة العلاقة')
+                                    ->options([
+                                        'active' => 'Active - نشط',
+                                        'cold' => 'Cold - بارد',
+                                        'lost' => 'Lost - مفقود',
+                                    ])
+                                    ->default('active'),
+                                Forms\Components\TextInput::make('classification_id')
+                                    ->label('التصنيف')
+                                    ->numeric(),
+                                Forms\Components\Repeater::make('phone')
+                                    ->label('أرقام الهاتف')
+                                    ->schema([
+                                        Forms\Components\TextInput::make('number')
+                                            ->hiddenLabel()
+                                            ->required()
+                                            ->numeric()
+                                            ->prefix('+967')
+                                            ->length(9)
+                                            ->regex('/^[0-9]{9}$/')
+                                            ->placeholder('77xxxxxxx')
+                                            ->mask('999999999')
+                                    ])
+                                    ->addActionLabel('إضافة رقم آخر')
+                                    ->defaultItems(1)
+
+                                    ->formatStateUsing(fn($state) => collect($state ?? [])->map(fn($item) => ['number' => $item])->toArray())
+                                    ->dehydrateStateUsing(fn($state) => collect($state ?? [])->pluck('number')->toArray()),
+                                Forms\Components\TextInput::make('email')
+                                    ->label('البريد الإلكتروني')
+                                    ->email()
+                                    ->maxLength(255),
+                                Forms\Components\Select::make('category')
+                                    ->label('الفئة')
+                                    ->options([
+                                        'تاجر دراجات نارية' => 'تاجر دراجات نارية',
+                                        'ورشة / ميكانيكي' => 'ورشة / ميكانيكي',
+                                        'محل قطع غيار' => 'محل قطع غيار',
+                                        'أخرى' => 'أخرى',
+                                    ]),
+                                Forms\Components\Select::make('importance')
+                                    ->label('الأهمية')
+                                    ->options([
+                                        'A' => 'A - عالية',
+                                        'B' => 'B - متوسطة',
+                                        'C' => 'C - منخفضة',
+                                    ]),
+                                Forms\Components\Toggle::make('is_agent'),
+                                // ])->columnSpanFull(),
                             ]),
 
                         Forms\Components\Tabs\Tab::make('معلومات المحل')
                             ->icon('heroicon-o-building-storefront')
                             ->schema([
-                                Forms\Components\Grid::make(2)
+                                Forms\Components\TextInput::make('shop_name')
+                                    ->label('اسم المحل'),
+                                Forms\Components\Repeater::make('shop_phones')
+                                    ->label('أرقام المحل')
                                     ->schema([
-                                        Forms\Components\TextInput::make('shop_name')
-                                            ->label('اسم المحل'),
-                                        Forms\Components\Repeater::make('shop_phones')
-                                            ->label('أرقام المحل')
-                                            ->schema([
-                                                Forms\Components\TextInput::make('number')
-                                                    ->hiddenLabel()
-                                                    ->numeric()
-                                                    ->prefix('+967')
-                                                    ->length(9)
-                                            ])
-                                            ->addActionLabel('إضافة رقم')
-                                            ->defaultItems(0)
-                                            ->grid(2)
-                                            ->columnSpanFull(),
-                                        Forms\Components\TextInput::make('owner_name')
-                                            ->label('اسم مالك المحل'),
-                                        Forms\Components\Repeater::make('owner_phones')
-                                            ->label('أرقام مالك المحل')
-                                            ->schema([
-                                                Forms\Components\TextInput::make('number')
-                                                    ->hiddenLabel()
-                                                    ->numeric()
-                                                    ->prefix('+967')
-                                                    ->length(9)
-                                            ])
-                                            ->addActionLabel('إضافة رقم')
-                                            ->defaultItems(0)
-                                            ->grid(2)
-                                            ->columnSpanFull(),
-                                        Forms\Components\Select::make('shop_size')
-                                            ->label('حجم المحل')
-                                            ->options([
-                                                'big' => 'كبير',
-                                                'medium' => 'متوسط',
-                                                'small' => 'صغير',
-                                            ]),
-                                        Forms\Components\TextInput::make('technician_count')
-                                            ->label('عدد المهندسين/الفنيين')
-                                            ->numeric(),
+                                        Forms\Components\TextInput::make('number')
+                                            ->hiddenLabel()
+                                            ->numeric()
+                                            ->prefix('+967')
+                                            ->length(9)
+                                    ])
+                                    ->addActionLabel('إضافة رقم')
+                                    ->defaultItems(0),
+                                // ->columnSpanFull(),
+
+                                Forms\Components\TextInput::make('owner_name')
+                                    ->label('اسم مالك المحل'),
+                                Forms\Components\Repeater::make('owner_phones')
+                                    ->label('أرقام مالك المحل')
+                                    ->schema([
+                                        Forms\Components\TextInput::make('number')
+                                            ->hiddenLabel()
+                                            ->numeric()
+                                            ->prefix('+967')
+                                            ->length(9)
+                                    ])
+                                    ->addActionLabel('إضافة رقم')
+                                    ->defaultItems(0),
+                                // ->columnSpanFull(),
+                                Forms\Components\Select::make('shop_size')
+                                    ->label('حجم المحل')
+                                    ->options([
+                                        'big' => 'كبير',
+                                        'medium' => 'متوسط',
+                                        'small' => 'صغير',
                                     ]),
+                                Forms\Components\TextInput::make('technician_count')
+                                    ->label('عدد المهندسين/الفنيين')
+                                    ->numeric(),
+
                             ]),
 
                         Forms\Components\Tabs\Tab::make('التعاون والمبيعات')
@@ -200,7 +195,8 @@ class ClientResource extends Resource
                                         Forms\Components\TextInput::make('bias_company_name')
                                             ->label('اسم الشركة المنحاز لها')
                                             ->visible(fn(Forms\Get $get) => $get('has_bias')),
-                                    ])->columns(2),
+                                        // ])->columns(2),
+                                    ]),
 
                                 Forms\Components\Section::make('الموردون والبضاعة')
                                     ->schema([
@@ -229,7 +225,8 @@ class ClientResource extends Resource
                                                 'not_available' => 'غير متوفر',
                                                 'limited' => 'محدود',
                                             ]),
-                                    ])->columns(2),
+                                        // ])->columns(2),
+                                    ]),
 
                                 Forms\Components\Section::make('المبيعات')
                                     ->schema([
@@ -240,7 +237,8 @@ class ClientResource extends Resource
                                         Forms\Components\TextInput::make('quantity_sold')
                                             ->label('عدد الكميات المباعة (اختياري)')
                                             ->numeric(),
-                                    ])->columns(2),
+                                        // ])->columns(2),
+                                    ]),
                             ]),
 
                         Forms\Components\Tabs\Tab::make('آراء ومقترحات')
@@ -262,7 +260,8 @@ class ClientResource extends Resource
                                             ->label('أصناف غير متوفرة'),
                                         Forms\Components\Textarea::make('suggestions_improvement')
                                             ->label('مقترحات للتطوير والتحسين'),
-                                    ])->columns(2),
+                                        // ])->columns(2),
+                                    ]),
                             ]),
 
                         Forms\Components\Tabs\Tab::make('بيانات مخصصة')
@@ -280,7 +279,8 @@ class ClientResource extends Resource
                                             ->label('أكثر القطع طلبًا'),
                                         Forms\Components\Textarea::make('technical_notes')
                                             ->label('ملاحظات فنية على قطع الجبلي'),
-                                    ])->columns(2),
+                                        // ])->columns(2),
+                                    ]),
 
                                 // Oil Traders Section
                                 Forms\Components\Section::make('بيانات البنشرية (بنشر / زيوت)')
@@ -308,7 +308,8 @@ class ClientResource extends Resource
                                             ->label('رأيه في زيوت الجبلي'),
                                         Forms\Components\Textarea::make('opinion_competitor_oils')
                                             ->label('رأيه في الزيوت المنافسة'),
-                                    ])->columns(2),
+                                        // ])->columns(2),
+                                    ]),
                             ]),
 
                         Forms\Components\Tabs\Tab::make('الموقع والعنوان')
@@ -324,8 +325,8 @@ class ClientResource extends Resource
                                     ->options(fn(Forms\Get $get) => \App\Helpers\YemenGeo::getDistricts($get('province') ?? '')),
                                 Forms\Components\Textarea::make('address')
                                     ->label('العنوان')
-                                    ->rows(2)
-                                    ->columnSpanFull(),
+                                    ->rows(2),
+                                // ->columnSpanFull(),
                                 Forms\Components\Actions::make([
                                     Forms\Components\Actions\Action::make('captureLocation')
                                         ->label(fn(Forms\Get $get) => $get('gps_location') ? 'تم تحديد الموقع بنجاح ✓' : 'اضغط لتحديد الموقع الحالي')
@@ -381,10 +382,13 @@ class ClientResource extends Resource
                                                 )
                                             JS,
                                         ]),
-                                ])->columnSpanFull(),
+                                    // ])->columnSpanFull(),
+                                ]),
                                 Forms\Components\Hidden::make('gps_location')
                                     ->live(),
-                            ])->columns(2),
+                                // ])->columns(2),
+                            ]),
+
 
                         Forms\Components\Tabs\Tab::make('الوسائط')
                             ->icon('heroicon-o-photo')
@@ -470,7 +474,7 @@ class ClientResource extends Resource
                                             ->label('نقطة تواصل')
                                             ->default(false),
                                     ])
-                                    ->columns(2)
+                                    // ->columns(2)
                                     ->defaultItems(0)
                                     ->addActionLabel('إضافة موظف'),
                             ]),
@@ -494,11 +498,11 @@ class ClientResource extends Resource
                                     ->label('آخر زيارة'),
                                 Forms\Components\Textarea::make('notes')
                                     ->label('ملاحظات')
-                                    ->rows(3)
-                                    ->columnSpanFull(),
-                            ])->columns(2),
+                                    ->rows(3),
+                                // ->columnSpanFull(),
+                            ]),
                     ])
-                    ->columnSpanFull(),
+                // ->columnSpanFull(),
             ]);
     }
 
@@ -636,11 +640,10 @@ class ClientResource extends Resource
                                         \Filament\Infolists\Components\TextEntry::make('email')
                                             ->label('البريد الإلكتروني')
                                             ->icon('heroicon-m-envelope'),
-                                        \Filament\Infolists\Components\TextEntry::make('phone')
+
+                                        \Filament\Infolists\Components\ViewEntry::make('phone')
                                             ->label('الهاتف')
-                                            ->icon('heroicon-m-phone')
-                                            ->listWithLineBreaks()
-                                            ->formatStateUsing(fn($state) => is_array($state) ? implode("\n", $state) : $state),
+                                            ->view('filament.infolists.phone-list'),
                                         \Filament\Infolists\Components\TextEntry::make('address')
                                             ->label('العنوان')
                                             ->icon('heroicon-m-map-pin'),

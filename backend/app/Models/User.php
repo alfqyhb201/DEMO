@@ -33,7 +33,18 @@ class User extends Authenticatable implements FilamentUser
         'username',
         'phone',
         'preferences',
+        'location',
+        'address',
+        'profile_image',
+        'bio',
+        'skills',
+        'governorate_id',
     ];
+
+    public function governorate()
+    {
+        return $this->belongsTo(Governorate::class);
+    }
 
     protected static function booted(): void
     {
@@ -63,6 +74,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'preferences' => 'array',
+            'skills' => 'array',
         ];
     }
 
@@ -92,5 +104,17 @@ class User extends Authenticatable implements FilamentUser
     public function tasks()
     {
         return $this->belongsToMany(Task::class, 'task_user');
+    }
+
+    public function campaigns()
+    {
+        return $this->belongsToMany(Campaign::class, 'campaign_user', 'user_id', 'campaign_id')
+            ->using(CampaignUser::class)
+            ->withTimestamps();
+    }
+
+    public function achievements()
+    {
+        return $this->hasMany(Achievement::class);
     }
 }

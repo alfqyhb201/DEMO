@@ -12,17 +12,22 @@ import '../../../core/database/app_database.dart';
 import '../../../core/providers/clients_provider.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../clients/presentation/client_employee_form_dialog.dart';
+import '../../../core/services/location_service.dart';
 
 class CustomerFormScreen extends ConsumerStatefulWidget {
   final String clientType;
   final ClientsCompanion? clientToEdit; // Added for editing
   final int? clientId; // Added for editing
+  final String? taskId; // Added for task context
+  final String? campaignId; // Added for campaign context
 
   const CustomerFormScreen({
     super.key,
     this.clientType = 'client',
     this.clientToEdit,
     this.clientId,
+    this.taskId,
+    this.campaignId,
   });
 
   @override
@@ -718,173 +723,146 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
           _buildSectionTitle('الموقع'),
           const SizedBox(height: 16),
 
-          citiesAsync.when(
-            data: (cities) {
-              final provinces = cities
-                  .map((c) => c.governorate)
-                  .where((g) => g != null)
-                  .toSet()
-                  .cast<String>()
-                  .toList();
+          ref
+              .watch(governoratesProvider)
+              .when(
+                data: (governorates) {
+                  final provinces = governorates.map((g) => g.nameAr).toList();
 
-              // Fallback
-              if (provinces.isEmpty) {
-                provinces.addAll(YemenLocations.getProvinces());
-              }
+                  // Add "Other" option
+                  if (!provinces.contains('أخرى')) {
+                    provinces.add('أخرى');
+                  }
 
-              // Add "Other" option
-              if (!provinces.contains('أخرى')) {
-                provinces.add('أخرى');
-              }
+                  // Ensure selected province is in the list
+                  if (_selectedProvince != null &&
+                      !provinces.contains(_selectedProvince) &&
+                      _selectedProvince != 'أخرى') {
+                    provinces.add(_selectedProvince!);
+                  }
 
-              // Ensure selected province is in the list
-              if (_selectedProvince != null &&
-                  !provinces.contains(_selectedProvince) &&
-                  _selectedProvince != 'أخرى') {
-                provinces.add(_selectedProvince!);
-              }
-
-              return Column(
-                children: [
-                  // المحافظة
-                  _buildDropdown(
-                    label: 'المحافظة',
-                    value:
-                        _selectedProvince == 'أخرى' ||
-                            (provinces.contains(_selectedProvince))
-                        ? _selectedProvince
-                        : 'أخرى',
-                    items: provinces,
-                    icon: Icons.location_city,
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedProvince = value;
-                        _selectedDistrict = null;
-                        if (value != 'أخرى') {
-                          // Update sticky provider immediately when changed
-                          if (value != 'أخرى') {
-                            _lastSelectedLocation = {
-                              'province': value,
-                              'district': null,
-                            };
-                          }
-                        }
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null) return 'الرجاء اختيار المحافظة';
-                      return null;
-                    },
-                  ),
-                  if (_selectedProvince == 'أخرى')
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: _buildTextField(
-                        controller: _customProvinceController,
-                        label: 'اسم المحافظة',
-                        hint: 'أدخل اسم المحافظة',
-                        icon: Icons.edit_location,
+                  return Column(
+                    children: [
+                      // المحافظة
+                      _buildDropdown(
+                        label: 'المحافظة',
+                        value:
+                            _selectedProvince == 'أخرى' ||
+                                (provinces.contains(_selectedProvince))
+                            ? _selectedProvince
+                            : null,
+                        items: provinces,
+                        icon: Icons.location_city,
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedProvince = value;
+                            _selectedDistrict = null;
+                            if (value != 'أخرى') {
+                              // Update sticky provider immediately when changed
+                              if (value != 'أخرى') {
+                                _lastSelectedLocation = {
+                                  'province': value,
+                                  'district': null,
+                                };
+                              }
+                            }
+                          });
+                        },
                         validator: (value) {
-                          if (_selectedProvince == 'أخرى' &&
-                              (value == null || value.isEmpty)) {
-                            return 'الرجاء إدخال اسم المحافظة';
-                          }
+                          if (value == null) return 'الرجاء اختيار المحافظة';
                           return null;
                         },
                       ),
-                    ),
-                  const SizedBox(height: 16),
-
-                  // المديرية
-                  if (_selectedProvince != 'أخرى')
-                    _buildDropdown(
-                      label: 'المديرية',
-                      value: _selectedDistrict,
-                      items: _selectedProvince != null
-                          ? (() {
-                              final districts = cities
-                                  .where(
-                                    (c) => c.governorate == _selectedProvince,
-                                  )
-                                  .map((c) => c.name)
-                                  .toList();
-                              if (districts.isEmpty) {
-                                final defaultDistricts = List<String>.from(
-                                  YemenLocations.getDistricts(
-                                    _selectedProvince!,
-                                  ),
-                                );
-
-                                if (!defaultDistricts.contains('أخرى')) {
-                                  defaultDistricts.add('أخرى');
-                                }
-
-                                if (_selectedDistrict != null &&
-                                    !defaultDistricts.contains(
-                                      _selectedDistrict,
-                                    ) &&
-                                    _selectedDistrict != 'أخرى') {
-                                  defaultDistricts.add(_selectedDistrict!);
-                                }
-                                return defaultDistricts;
+                      if (_selectedProvince == 'أخرى')
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: _buildTextField(
+                            controller: _customProvinceController,
+                            label: 'اسم المحافظة',
+                            hint: 'أدخل اسم المحافظة',
+                            icon: Icons.edit_location,
+                            validator: (value) {
+                              if (_selectedProvince == 'أخرى' &&
+                                  (value == null || value.isEmpty)) {
+                                return 'الرجاء إدخال اسم المحافظة';
                               }
+                              return null;
+                            },
+                          ),
+                        ),
+                      const SizedBox(height: 16),
 
-                              if (!districts.contains('أخرى')) {
-                                districts.add('أخرى');
-                              }
+                      // المديرية
+                      if (_selectedProvince != 'أخرى')
+                        _buildDropdown(
+                          label: 'المديرية',
+                          value: _selectedDistrict,
+                          items: _selectedProvince != null
+                              ? (() {
+                                  final defaultDistricts = List<String>.from(
+                                    YemenLocations.getDistricts(
+                                      _selectedProvince!,
+                                    ),
+                                  );
 
-                              if (_selectedDistrict != null &&
-                                  !districts.contains(_selectedDistrict) &&
-                                  _selectedDistrict != 'أخرى') {
-                                districts.add(_selectedDistrict!);
+                                  if (!defaultDistricts.contains('أخرى')) {
+                                    defaultDistricts.add('أخرى');
+                                  }
+
+                                  if (_selectedDistrict != null &&
+                                      !defaultDistricts.contains(
+                                        _selectedDistrict,
+                                      ) &&
+                                      _selectedDistrict != 'أخرى') {
+                                    defaultDistricts.add(_selectedDistrict!);
+                                  }
+                                  return defaultDistricts;
+                                })()
+                              : [],
+                          icon: Icons.location_on,
+                          enabled: _selectedProvince != null,
+                          onChanged: (value) {
+                            setState(() => _selectedDistrict = value);
+                            if (value != 'أخرى') {
+                              // Update sticky provider
+                              if (value != 'أخرى') {
+                                _lastSelectedLocation = {
+                                  'province': _selectedProvince,
+                                  'district': value,
+                                };
                               }
-                              return districts;
-                            })()
-                          : [],
-                      icon: Icons.location_on,
-                      enabled: _selectedProvince != null,
-                      onChanged: (value) {
-                        setState(() => _selectedDistrict = value);
-                        if (value != 'أخرى') {
-                          // Update sticky provider
-                          if (value != 'أخرى') {
-                            _lastSelectedLocation = {
-                              'province': _selectedProvince,
-                              'district': value,
-                            };
-                          }
-                        }
-                      },
-                      validator: (value) {
-                        if (value == null) return 'الرجاء اختيار المديرية';
-                        return null;
-                      },
-                    ),
-                  if (_selectedDistrict == 'أخرى' ||
-                      _selectedProvince == 'أخرى')
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: _buildTextField(
-                        controller: _customDistrictController,
-                        label: 'اسم المديرية',
-                        hint: 'أدخل اسم المديرية',
-                        icon: Icons.edit_location,
-                        validator: (value) {
-                          if ((_selectedDistrict == 'أخرى' ||
-                                  _selectedProvince == 'أخرى') &&
-                              (value == null || value.isEmpty)) {
-                            return 'الرجاء إدخال اسم المديرية';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                ],
-              );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, s) => Text('Error: $e'),
-          ),
+                            }
+                          },
+                          validator: (value) {
+                            if (value == null) return 'الرجاء اختيار المديرية';
+                            return null;
+                          },
+                        ),
+                      if (_selectedDistrict == 'أخرى' ||
+                          _selectedProvince == 'أخرى')
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: _buildTextField(
+                            controller: _customDistrictController,
+                            label: 'اسم المديرية',
+                            hint: 'أدخل اسم المديرية',
+                            icon: Icons.edit_location,
+                            validator: (value) {
+                              if ((_selectedDistrict == 'أخرى' ||
+                                      _selectedProvince == 'أخرى') &&
+                                  (value == null || value.isEmpty)) {
+                                return 'الرجاء إدخال اسم المديرية';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                    ],
+                  );
+                },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, s) => Text('Error: $e'),
+              ),
           const SizedBox(height: 16),
 
           // العنوان التفصيلي
@@ -2242,7 +2220,11 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen>
                     }
                   } else {
                     // Add new
-                    await controller.addClient(client);
+                    await controller.addClient(
+                      client,
+                      taskId: widget.taskId,
+                      campaignId: widget.campaignId,
+                    );
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(

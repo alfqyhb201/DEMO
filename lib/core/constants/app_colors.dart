@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Original Palette
-  static const Color primary = Color(0xFF1E3A8A); // Deep Blue
-  static const Color secondary = Color(0xFF1E293B); // Slate 800
-  static const Color accent = Color(0xFF3B82F6); // Blue 500
+  // Royal Tech Palette (New Design System)
+  static const Color primary = Color(0xFF0B1120); // Royal Navy (Deepest BG)
+  static const Color secondary = Color(
+    0xFF1E40AF,
+  ); // Corporate Blue (Primary Action)
+  static const Color accent = Color(
+    0xFFD4AF37,
+  ); // Champagne Gold (Luxury Highlights)
 
   static const Color background = Color(0xFFF8FAFC); // Slate 50
   static const Color surface = Color(0xFFFFFFFF);
@@ -12,42 +17,47 @@ class AppColors {
   static const Color textPrimary = Color(0xFF0F172A); // Slate 900
   static const Color textSecondary = Color(0xFF64748B); // Slate 500
 
-  static const Color success = Color(0xFF16A34A); // Green 600
-  static const Color warning = Color(0xFFF59E0B); // Amber 500
-  static const Color danger = Color(0xFFEF4444); // Red 500
+  static const Color success = Color(0xFF10B981); // Emerald
+  static const Color warning = Color(0xFFF59E0B); // Amber
+  static const Color danger = Color(0xFFEF4444); // Ruby
 
-  // Al-Jabali Brand Palette (New)
+  // Jabali Brand Specifics
   static const Color jabaliRed = Color(0xFFA01E20);
-  static const Color jabaliBlue = Color(0xFF004FB2);
-  static const Color jabaliBlueDark = Color(
-    0xFF003377,
-  ); // Darker shade for gradient
-  static const Color jabaliGrey = Color(0xFF57544A);
-  static const Color jabaliGold = Color(
-    0xFFD4AF37,
-  ); // Approximate for beige/gold
+  static const Color jabaliBlue = Color(
+    0xFF1E40AF,
+  ); // Aligned with Corporate Blue
+  static const Color jabaliBlueDark = Color(0xFF1E3A8A); // Deep Blue
+  static const Color jabaliGold = Color(0xFFD4AF37);
+  static const Color jabaliGrey = Color(0xFF64748B); // Mapped to Slate 500
 
-  // Dark Theme Palette (New UI)
-  static const Color darkCard = Color(0xFF1E1E1E); // Rich Dark Grey
-  static const Color darkCardBg = Color(
-    0xFF121212,
-  ); // Darker background if needed
-  static const Color lightGridBackground = Color(
-    0xFFF3F4F6,
-  ); // Light grey for grid bg
-  // Theme Semantic Colors
-  static const Color lightBackground = Color(0xFFF8FAFC); // Slate 50
-  static const Color darkBackground = Color(0xFF121212); // Material Dark
+  // Dark Theme Palette
+  static const Color darkBackground = Color(0xFF0B1120); // Royal Navy
+  static const Color darkSurface = Color(0xFF0F172A); // Prestige Blue
+  static const Color darkCard = Color(0xFF1E293B); // Slate 800
 
-  static const Color lightSurface = Colors.white;
-  static const Color darkSurface = Color(0xFF1E1E1E); // Dark Grey Card
-
-  static const Color lightTextPrimary = Color(0xFF0F172A); // Slate 900
   static const Color darkTextPrimary = Color(0xFFF8FAFC); // Slate 50
-
-  static const Color lightTextSecondary = Color(0xFF64748B); // Slate 500
   static const Color darkTextSecondary = Color(0xFF94A3B8); // Slate 400
 
   static const Color lightBorder = Color(0xFFE2E8F0); // Slate 200
-  static const Color darkBorder = Color(0xFF333333);
+  static const Color darkBorder = Color(0xFF1E293B); // Slate 800
+
+  // Compatibility / Semantic Aliases (Restoring missing fields)
+  static const Color lightBackground = background;
+  static const Color lightSurface = surface;
+  static const Color lightTextPrimary = textPrimary;
+  static const Color lightTextSecondary = textSecondary;
+  static const Color lightGridBackground = Color(0xFFF1F5F9); // Slate 100
+
+  // Gradients
+  static const LinearGradient primaryGradient = LinearGradient(
+    colors: [Color(0xFF1E40AF), Color(0xFF1E3A8A)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient goldGradient = LinearGradient(
+    colors: [Color(0xFFD4AF37), Color(0xFFF3E5AB), Color(0xFFD4AF37)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 }

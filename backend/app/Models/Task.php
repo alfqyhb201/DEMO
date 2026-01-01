@@ -15,6 +15,7 @@ class Task extends Model
 
     protected $fillable = [
         'campaign_id',
+        'objective_id',
         'title',
         'description',
         'priority',
@@ -22,15 +23,28 @@ class Task extends Model
         'status',
         'progress',
         'assigned_to',
+        'created_by_type',
+        'required_actions',
     ];
 
     protected $casts = [
         'due_date' => 'datetime',
+        'required_actions' => 'array',
     ];
+
+    public function achievements()
+    {
+        return $this->hasMany(Achievement::class, 'task_id');
+    }
 
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class, 'campaign_id');
+    }
+
+    public function objective(): BelongsTo
+    {
+        return $this->belongsTo(CampaignObjective::class, 'objective_id');
     }
 
     public function assignee(): BelongsTo
@@ -63,5 +77,23 @@ class Task extends Model
         } elseif ($progress > 0 && $progress < 100 && $this->status === 'todo') {
             $this->update(['status' => 'in_progress']);
         }
+    }
+
+    // Scopes for Task Types
+
+    public function scopeLinkedToCampaign($query)
+    {
+        return $query->whereNotNull('campaign_id');
+    }
+
+    public function scopeIndividual($query)
+    {
+        return $query->whereNull('campaign_id')
+            ->where('created_by_type', '!=', 'user'); // Assuming 'user' means personal/self-created
+    }
+
+    public function scopePersonal($query)
+    {
+        return $query->where('created_by_type', 'user');
     }
 }

@@ -17,6 +17,11 @@ class UserController extends Controller
             $query->whereHas('roles', function ($q) use ($role) {
                 $q->where('name', $role);
             });
+        } else {
+            // Default filter: Exclude super_admin and manager
+            $query->whereDoesntHave('roles', function ($q) {
+                $q->whereIn('name', ['super_admin', 'manager']);
+            });
         }
 
         // Search by name or email
@@ -28,7 +33,21 @@ class UserController extends Controller
             });
         }
 
-        $users = $query->get(['id', 'name', 'email']);
+        $users = $query->with('roles')->get();
+
+        $users->transform(function ($user) {
+            return [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->roles->first()?->name ?? 'موظف', // Get first role or default
+                'location' => $user->location,
+                'address' => $user->address,
+                'profile_image' => $user->profile_image,
+                'bio' => $user->bio,
+                'skills' => $user->skills,
+            ];
+        });
 
         return response()->json([
             'success' => true,

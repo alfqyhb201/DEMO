@@ -79,6 +79,10 @@ class ProfileScreen extends ConsumerWidget {
                       color: Colors.teal,
                     ),
                   ]),
+                  if (_isAdminOrManager(user)) ...[
+                    const SizedBox(height: 30),
+                    _buildAdminDashboardButton(context),
+                  ],
                   const SizedBox(height: 30),
                   _buildLogoutButton(context, ref),
                   const SizedBox(height: 40),
@@ -455,6 +459,62 @@ class ProfileScreen extends ConsumerWidget {
             SizedBox(width: 10),
             Text(
               'تسجيل الخروج',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool _isAdminOrManager(Map<String, dynamic>? user) {
+    if (user == null || user['roles'] == null) return false;
+    final roles = user['roles'];
+    if (roles is List) {
+      for (var role in roles) {
+        if (role is Map &&
+            (role['name'] == 'super_admin' || role['name'] == 'manager')) {
+          return true;
+        } else if (role is String &&
+            (role == 'super_admin' || role == 'manager')) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  Widget _buildAdminDashboardButton(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 60,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.jabaliBlue.withOpacity(0.3),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ElevatedButton(
+        onPressed: () => context.push('/admin-dashboard'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.jabaliBlue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.dashboard_rounded),
+            SizedBox(width: 10),
+            Text(
+              'لوحة تحكم الإدارة',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
           ],

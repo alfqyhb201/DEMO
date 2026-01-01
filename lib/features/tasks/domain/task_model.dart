@@ -10,6 +10,8 @@ class Task {
   final int progress;
   final int? campaignId;
   final int? clientId;
+  final String? createdByType;
+  final List<dynamic>? requiredActions;
   final String? assignedTo;
   final List<TaskCheckpoint> checkpoints;
 
@@ -25,6 +27,8 @@ class Task {
     this.clientId,
     this.assignedTo,
     this.checkpoints = const [],
+    this.createdByType,
+    this.requiredActions,
   });
 
   factory Task.fromJson(Map<String, dynamic> json) {
@@ -50,11 +54,15 @@ class Task {
                 ? json['client_id']
                 : int.tryParse(json['client_id'].toString()))
           : null,
-      assignedTo: json['assigned_to'],
+      assignedTo: json['assigned_to']?.toString(),
       checkpoints: json['checkpoints'] != null
           ? (json['checkpoints'] as List)
                 .map((e) => TaskCheckpoint.fromJson(e))
                 .toList()
+          : [],
+      createdByType: json['created_by_type'],
+      requiredActions: json['required_actions'] is List
+          ? json['required_actions']
           : [],
     );
   }
@@ -72,6 +80,40 @@ class Task {
       'client_id': clientId,
       'assigned_to': assignedTo,
       'checkpoints': checkpoints.map((e) => e.toJson()).toList(),
+      'created_by_type': createdByType,
+      'required_actions': requiredActions,
     };
+  }
+
+  Task copyWith({
+    int? id,
+    String? title,
+    String? description,
+    String? status,
+    String? priority,
+    DateTime? dueDate,
+    int? progress,
+    int? campaignId,
+    int? clientId,
+    String? assignedTo,
+    List<TaskCheckpoint>? checkpoints,
+    String? createdByType,
+    List<dynamic>? requiredActions,
+  }) {
+    return Task(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      status: status ?? this.status,
+      priority: priority ?? this.priority,
+      dueDate: dueDate ?? this.dueDate,
+      progress: progress ?? this.progress,
+      campaignId: campaignId ?? this.campaignId,
+      clientId: clientId ?? this.clientId,
+      assignedTo: assignedTo ?? this.assignedTo,
+      checkpoints: checkpoints ?? this.checkpoints,
+      createdByType: createdByType ?? this.createdByType,
+      requiredActions: requiredActions ?? this.requiredActions,
+    );
   }
 }

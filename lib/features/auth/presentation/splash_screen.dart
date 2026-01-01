@@ -52,7 +52,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     if (mounted) {
       if (isLoggedIn) {
-        context.go('/home');
+        final userData = await authService.getCurrentUserData();
+        if (userData != null) {
+          ref.read(currentUserProvider.notifier).setUser(userData);
+          if (mounted) context.go('/home');
+        } else {
+          if (mounted) context.go('/login');
+        }
       } else {
         context.go('/login');
       }

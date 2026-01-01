@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../core/constants/app_colors.dart';
-import '../../../core/widgets/shimmer_loading_list.dart';
-import '../../campaigns/data/campaign_repository.dart';
-import '../../campaigns/domain/campaign_model.dart';
-import '../../campaigns/presentation/campaign_details_screen.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/shimmer_loading_list.dart';
+import '../../data/campaign_repository.dart';
+import '../../domain/campaign_model.dart';
+import '../campaign_details_screen.dart';
 
 class CampaignsList extends ConsumerWidget {
   const CampaignsList({super.key});

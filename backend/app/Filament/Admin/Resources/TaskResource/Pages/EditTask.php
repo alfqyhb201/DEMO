@@ -10,6 +10,11 @@ class EditTask extends EditRecord
 {
     protected static string $resource = TaskResource::class;
 
+    public function getMaxContentWidth(): \Filament\Support\Enums\MaxWidth | string | null
+    {
+        return 'full';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

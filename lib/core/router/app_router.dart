@@ -20,8 +20,9 @@ import '../../features/employees/presentation/employee_details_screen.dart';
 import '../../features/tasks/presentation/create_task_screen.dart';
 import '../../features/tasks/presentation/task_details_screen.dart';
 import '../../features/campaigns/presentation/campaigns_list_screen.dart';
-import '../../features/campaigns/presentation/create_campaign_screen.dart';
+
 import '../../features/campaigns/presentation/campaign_wizard_screen.dart';
+import '../../features/admin/presentation/admin_dashboard_screen.dart';
 import '../../features/manager/screens/manager_dashboard_screen.dart';
 import '../../features/manager/screens/manager_campaigns_screen.dart';
 import '../../features/manager/screens/team_performance_screen.dart';
@@ -37,16 +38,12 @@ import '../../core/services/auth_service.dart';
 
 part 'app_router.g.dart';
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>();
-final _shellNavigatorKey = GlobalKey<NavigatorState>();
-
-@riverpod
+@Riverpod(keepAlive: true)
 GoRouter goRouter(Ref ref) {
-  // Watch the auth state to force a refresh when it changes
-  final authState = ref.watch(currentUserProvider);
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
 
   return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/', // Start with Splash Screen
     redirect: (context, state) async {
       final authService = ref.read(authServiceProvider);
@@ -77,7 +74,7 @@ GoRouter goRouter(Ref ref) {
       ),
       GoRoute(
         path: '/settings',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const SettingsScreen(),
         routes: [
           GoRoute(
@@ -88,12 +85,12 @@ GoRouter goRouter(Ref ref) {
       ),
       GoRoute(
         path: '/profile',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         path: '/campaigns/:id',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final id = int.parse(state.pathParameters['id']!);
           return CampaignDetailsScreen(campaignId: id);
@@ -101,20 +98,24 @@ GoRouter goRouter(Ref ref) {
       ),
       GoRoute(
         path: '/customer-form',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const CustomerFormScreen(),
       ),
       GoRoute(
         path: '/add-client',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
-          return CustomerFormScreen(clientType: extra?['type'] ?? 'client');
+          return CustomerFormScreen(
+            clientType: extra?['type'] ?? 'client',
+            taskId: extra?['taskId'],
+            campaignId: extra?['campaignId'],
+          );
         },
       ),
       GoRoute(
         path: '/client-details/:id',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final id = int.parse(state.pathParameters['id']!);
           return ClientDetailsScreen(clientId: id);
@@ -122,12 +123,12 @@ GoRouter goRouter(Ref ref) {
       ),
       GoRoute(
         path: '/add-employee',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const EmployeeFormScreen(),
       ),
       GoRoute(
         path: '/employee-details/:id',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final id = int.parse(state.pathParameters['id']!);
           return EmployeeDetailsScreen(employeeId: id);
@@ -135,22 +136,22 @@ GoRouter goRouter(Ref ref) {
       ),
       GoRoute(
         path: '/help',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const HelpSupportScreen(),
       ),
       GoRoute(
         path: '/activity-log',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const ActivityLogScreen(),
       ),
       GoRoute(
         path: '/create-task',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const CreateTaskScreen(),
       ),
       GoRoute(
         path: '/task-details/:id',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final id = state.pathParameters['id']!;
           return TaskDetailsScreen(taskId: id);
@@ -158,11 +159,11 @@ GoRouter goRouter(Ref ref) {
       ),
       GoRoute(
         path: '/campaigns',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const CampaignsListScreen(),
       ),
       ShellRoute(
-        navigatorKey: _shellNavigatorKey,
+        // navigatorKey: shellNavigatorKey, // Removed to avoid collision
         builder: (context, state, child) {
           return MainLayout(child: child);
         },
@@ -197,18 +198,18 @@ GoRouter goRouter(Ref ref) {
       ),
       GoRoute(
         path: '/admin-inventory',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const AdminInventoryScreen(),
       ),
       GoRoute(
         path: '/create-campaign',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const CampaignWizardScreen(),
       ),
       GoRoute(
-        path: '/campaign-wizard',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const CampaignWizardScreen(),
+        path: '/admin-dashboard',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AdminDashboardScreen(),
       ),
     ],
   );

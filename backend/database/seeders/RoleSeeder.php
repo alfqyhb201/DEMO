@@ -19,46 +19,73 @@ class RoleSeeder extends Seeder
 
         // Create permissions
         $permissions = [
-            // Client permissions
+            // --- Clients (العملاء) ---
             'view_client',
             'create_client',
             'update_client',
             'delete_client',
+            'view_client_locations', // عرض مواقع العملاء
 
-            // Task permissions
+            // --- Agents (الوكلاء) ---
+            'view_agent',
+            'create_agent',
+            'update_agent',
+            'delete_agent',
+            'view_agent_locations', // عرض مواقع الوكلاء
+
+            // --- Tasks (المهام) ---
             'view_task',
             'create_task',
             'update_task',
             'delete_task',
-            'assign_task', // Custom? Keep or check if Shield generates it. Shield generates standard CRUD. assign_task might be custom.
+            'assign_task', // إسناد مهمة
+            'approve_task', // اعتماد مهمة
 
-            // Campaign permissions
+            // --- Campaigns (الحملات) ---
             'view_campaign',
             'create_campaign',
             'update_campaign',
             'delete_campaign',
+            'publish_campaign', // نشر حملة
+            'assign_campaign', // إسناد حملة
 
-            // Field Report permissions
+            // --- Field Reports (التقارير الميدانية) ---
             'view_field_report',
             'create_field_report',
             'update_field_report',
             'delete_field_report',
 
-            // Evaluation permissions
+            // --- Evaluations (التقييمات) ---
             'view_evaluation',
             'create_evaluation',
             'update_evaluation',
             'delete_evaluation',
 
-            // User management
-            'view_user',
-            'create_user',
-            'update_user',
-            'delete_user',
-
-            // Reports (Assuming this is custom or FieldReport? If custom, keep as is or singularize if it maps to a model)
+            // --- Reports & Analytics (التقارير والتحليلات) ---
             'view_report',
             'export_report',
+            'view_reports_page', // صفحة التقارير
+
+            // --- Dashboard Widgets (الويدجت) ---
+            'view_stats_widget', // إحصائيات عامة
+            'view_map_widget', // الخريطة المصغرة
+            'view_performance_widget', // الأداء
+            'view_activities_widget', // النشاطات الأخيرة
+            'view_quick_reports_widget', // تقارير سريعة
+
+            // --- Map & Tracking (الخريطة والتتبع) ---
+            'access_map_view', // الوصول للخريطة
+            'track_live_location', // تتبع مباشر
+            'view_map_layers', // طبقات الخريطة
+
+            // --- System & Settings (النظام والإعدادات) ---
+            'manage_roles', // إدارة الأدوار
+            'manage_users', // إدارة المستخدمين
+            'manage_settings', // الإعدادات العامة
+            'view_audit_logs', // سجلات النظام
+
+            // --- Features (ميزات خاصة) ---
+            'distribute_gifts', // صرف الهدايا
         ];
 
         foreach ($permissions as $permission) {

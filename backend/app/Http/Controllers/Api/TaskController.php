@@ -16,8 +16,13 @@ class TaskController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Task::with(['campaign', 'checkpoints'])
-            ->where('assigned_to', auth()->id());
+        $user = auth()->user();
+        $query = Task::with(['campaign', 'checkpoints']);
+
+        // Only filter by assigned_to if NOT admin/manager
+        if (!$user->hasRole(['super_admin', 'manager'])) {
+            $query->where('assigned_to', $user->id);
+        }
 
         // Filter by status
         if ($request->has('status')) {
@@ -39,9 +44,15 @@ class TaskController extends Controller
      */
     public function show($id)
     {
-        $task = Task::with(['campaign', 'checkpoints', 'assignee'])
-            ->where('assigned_to', auth()->id())
-            ->find($id);
+        $user = auth()->user();
+        $query = Task::with(['campaign', 'checkpoints', 'assignee']);
+
+        // Only filter by assigned_to if NOT admin/manager
+        if (!$user->hasRole(['super_admin', 'manager'])) {
+            $query->where('assigned_to', $user->id);
+        }
+
+        $task = $query->find($id);
 
         if (!$task) {
             return response()->json(['message' => 'Task not found or not assigned to you'], 404);
@@ -95,5 +106,29 @@ class TaskController extends Controller
             'message' => 'Checkpoint completed',
             'task' => $task->load('checkpoints'),
         ]);
+    }
+    /**
+     * Force complete a task (Admin only).
+     */
+    public function forceComplete(Request $request, $id)
+    {
+        $user = auth()->user();
+
+        if (!$user->hasRole(['super_admin', 'manager'])) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $task = Task::find($id);
+
+        if (!$task) {
+            return response()->json(['message' => 'Task not found'], 404);
+        }
+
+        $task->update([
+            'status' => 'done',
+            'progress' => 100,
+        ]);
+
+        return response()->json(['message' => 'Task force completed', 'task' => $task]);
     }
 }
