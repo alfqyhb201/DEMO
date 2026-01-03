@@ -3366,6 +3366,17 @@ class $CampaignsTable extends Campaigns
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _locationMeta = const VerificationMeta(
+    'location',
+  );
+  @override
+  late final GeneratedColumn<String> location = GeneratedColumn<String>(
+    'location',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3402,6 +3413,7 @@ class $CampaignsTable extends Campaigns
     objective,
     budget,
     progress,
+    location,
     createdAt,
     updatedAt,
   ];
@@ -3484,6 +3496,12 @@ class $CampaignsTable extends Campaigns
         progress.isAcceptableOrUnknown(data['progress']!, _progressMeta),
       );
     }
+    if (data.containsKey('location')) {
+      context.handle(
+        _locationMeta,
+        location.isAcceptableOrUnknown(data['location']!, _locationMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3545,6 +3563,10 @@ class $CampaignsTable extends Campaigns
         DriftSqlType.int,
         data['${effectivePrefix}progress'],
       )!,
+      location: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3573,6 +3595,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
   final String? objective;
   final double budget;
   final int progress;
+  final String? location;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Campaign({
@@ -3586,6 +3609,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     this.objective,
     required this.budget,
     required this.progress,
+    this.location,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -3610,6 +3634,9 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     }
     map['budget'] = Variable<double>(budget);
     map['progress'] = Variable<int>(progress);
+    if (!nullToAbsent || location != null) {
+      map['location'] = Variable<String>(location);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -3635,6 +3662,9 @@ class Campaign extends DataClass implements Insertable<Campaign> {
           : Value(objective),
       budget: Value(budget),
       progress: Value(progress),
+      location: location == null && nullToAbsent
+          ? const Value.absent()
+          : Value(location),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -3656,6 +3686,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       objective: serializer.fromJson<String?>(json['objective']),
       budget: serializer.fromJson<double>(json['budget']),
       progress: serializer.fromJson<int>(json['progress']),
+      location: serializer.fromJson<String?>(json['location']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -3674,6 +3705,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       'objective': serializer.toJson<String?>(objective),
       'budget': serializer.toJson<double>(budget),
       'progress': serializer.toJson<int>(progress),
+      'location': serializer.toJson<String?>(location),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -3690,6 +3722,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     Value<String?> objective = const Value.absent(),
     double? budget,
     int? progress,
+    Value<String?> location = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Campaign(
@@ -3703,6 +3736,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     objective: objective.present ? objective.value : this.objective,
     budget: budget ?? this.budget,
     progress: progress ?? this.progress,
+    location: location.present ? location.value : this.location,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -3722,6 +3756,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       objective: data.objective.present ? data.objective.value : this.objective,
       budget: data.budget.present ? data.budget.value : this.budget,
       progress: data.progress.present ? data.progress.value : this.progress,
+      location: data.location.present ? data.location.value : this.location,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -3740,6 +3775,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
           ..write('objective: $objective, ')
           ..write('budget: $budget, ')
           ..write('progress: $progress, ')
+          ..write('location: $location, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -3758,6 +3794,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     objective,
     budget,
     progress,
+    location,
     createdAt,
     updatedAt,
   );
@@ -3775,6 +3812,7 @@ class Campaign extends DataClass implements Insertable<Campaign> {
           other.objective == this.objective &&
           other.budget == this.budget &&
           other.progress == this.progress &&
+          other.location == this.location &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -3790,6 +3828,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
   final Value<String?> objective;
   final Value<double> budget;
   final Value<int> progress;
+  final Value<String?> location;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const CampaignsCompanion({
@@ -3803,6 +3842,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     this.objective = const Value.absent(),
     this.budget = const Value.absent(),
     this.progress = const Value.absent(),
+    this.location = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -3817,6 +3857,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     this.objective = const Value.absent(),
     this.budget = const Value.absent(),
     this.progress = const Value.absent(),
+    this.location = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : title = Value(title),
@@ -3832,6 +3873,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     Expression<String>? objective,
     Expression<double>? budget,
     Expression<int>? progress,
+    Expression<String>? location,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -3846,6 +3888,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
       if (objective != null) 'objective': objective,
       if (budget != null) 'budget': budget,
       if (progress != null) 'progress': progress,
+      if (location != null) 'location': location,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -3862,6 +3905,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     Value<String?>? objective,
     Value<double>? budget,
     Value<int>? progress,
+    Value<String?>? location,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -3876,6 +3920,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
       objective: objective ?? this.objective,
       budget: budget ?? this.budget,
       progress: progress ?? this.progress,
+      location: location ?? this.location,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -3914,6 +3959,9 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     if (progress.present) {
       map['progress'] = Variable<int>(progress.value);
     }
+    if (location.present) {
+      map['location'] = Variable<String>(location.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3936,6 +3984,7 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
           ..write('objective: $objective, ')
           ..write('budget: $budget, ')
           ..write('progress: $progress, ')
+          ..write('location: $location, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -13040,6 +13089,7 @@ typedef $$CampaignsTableCreateCompanionBuilder =
       Value<String?> objective,
       Value<double> budget,
       Value<int> progress,
+      Value<String?> location,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -13055,6 +13105,7 @@ typedef $$CampaignsTableUpdateCompanionBuilder =
       Value<String?> objective,
       Value<double> budget,
       Value<int> progress,
+      Value<String?> location,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -13115,6 +13166,11 @@ class $$CampaignsTableFilterComposer
 
   ColumnFilters<int> get progress => $composableBuilder(
     column: $table.progress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get location => $composableBuilder(
+    column: $table.location,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13188,6 +13244,11 @@ class $$CampaignsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -13242,6 +13303,9 @@ class $$CampaignsTableAnnotationComposer
   GeneratedColumn<int> get progress =>
       $composableBuilder(column: $table.progress, builder: (column) => column);
 
+  GeneratedColumn<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -13287,6 +13351,7 @@ class $$CampaignsTableTableManager
                 Value<String?> objective = const Value.absent(),
                 Value<double> budget = const Value.absent(),
                 Value<int> progress = const Value.absent(),
+                Value<String?> location = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => CampaignsCompanion(
@@ -13300,6 +13365,7 @@ class $$CampaignsTableTableManager
                 objective: objective,
                 budget: budget,
                 progress: progress,
+                location: location,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -13315,6 +13381,7 @@ class $$CampaignsTableTableManager
                 Value<String?> objective = const Value.absent(),
                 Value<double> budget = const Value.absent(),
                 Value<int> progress = const Value.absent(),
+                Value<String?> location = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => CampaignsCompanion.insert(
@@ -13328,6 +13395,7 @@ class $$CampaignsTableTableManager
                 objective: objective,
                 budget: budget,
                 progress: progress,
+                location: location,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),

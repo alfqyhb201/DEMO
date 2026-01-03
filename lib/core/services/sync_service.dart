@@ -807,9 +807,11 @@ class SyncService {
 
       final companion = CampaignsCompanion(
         id: drift.Value(id),
-        title: drift.Value(item['title'] ?? ''),
+        title: drift.Value(item['name'] ?? item['title'] ?? ''),
         description: drift.Value(item['description']),
-        campaignType: drift.Value(item['campaign_type'] ?? 'general'),
+        campaignType: drift.Value(
+          item['type'] ?? item['campaign_type'] ?? 'general',
+        ),
         status: drift.Value(item['status'] ?? 'draft'),
         startDate: drift.Value(
           item['start_date'] != null
@@ -825,6 +827,7 @@ class SyncService {
               ? double.tryParse(item['budget'].toString()) ?? 0.0
               : 0.0,
         ),
+        location: drift.Value(item['location']),
       );
 
       if (existing != null) {

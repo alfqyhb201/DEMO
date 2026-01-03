@@ -108,6 +108,7 @@ class Campaigns extends Table {
   TextColumn get objective => text().nullable()();
   RealColumn get budget => real().withDefault(const Constant(0.0))();
   IntColumn get progress => integer().withDefault(const Constant(0))();
+  TextColumn get location => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }

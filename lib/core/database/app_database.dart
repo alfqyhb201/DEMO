@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 9; // Incremented version
+  int get schemaVersion => 10; // Incremented version
 
   // --- Clients Operations ---
   Future<List<Client>> getAllClients() => select(clients).get();
@@ -193,6 +193,14 @@ class AppDatabase extends _$AppDatabase {
 
         if (from < 9) {
           await m.createTable(users);
+        }
+
+        if (from < 10) {
+          try {
+            await m.addColumn(campaigns, campaigns.location);
+          } catch (e) {
+            print('Migration warning: location column might already exist: $e');
+          }
         }
       },
     );

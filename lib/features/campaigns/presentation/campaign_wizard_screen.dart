@@ -33,6 +33,8 @@ class _CampaignWizardScreenState extends ConsumerState<CampaignWizardScreen> {
         ),
         centerTitle: true,
         elevation: 0,
+
+        
         backgroundColor: AppColors.jabaliBlue,
         foregroundColor: Colors.white,
         leading: IconButton(

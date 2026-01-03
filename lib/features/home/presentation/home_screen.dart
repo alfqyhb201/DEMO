@@ -528,7 +528,7 @@ class HomeScreen extends ConsumerWidget {
             return tasksAsync.when(
               data: (tasks) {
                 return SizedBox(
-                  height: 280,
+                  height: 300,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
@@ -546,7 +546,7 @@ class HomeScreen extends ConsumerWidget {
                           .length;
 
                       return Container(
-                        width: 300,
+                        width: 320,
                         margin: const EdgeInsets.only(left: 16.0),
                         child: CampaignCard(
                           campaign: campaign,
