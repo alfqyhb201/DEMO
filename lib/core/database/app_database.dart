@@ -25,13 +25,17 @@ part 'app_database.g.dart';
     InventoryAssignments,
     InventoryDistributions,
     Users,
+    ActivityLogs,
+    CampaignTargets,
+    CampaignParticipants,
+    TaskTargets,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 10; // Incremented version
+  int get schemaVersion => 11; // Incremented version
 
   // --- Clients Operations ---
   Future<List<Client>> getAllClients() => select(clients).get();
@@ -156,8 +160,6 @@ class AppDatabase extends _$AppDatabase {
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 5) {
-          // Wrap in try-catch to prevent crash if columns already exist
-          // This handles the case where the user didn't uninstall the app
           try {
             await m.addColumn(clients, clients.profileImage);
           } catch (e) {
@@ -200,6 +202,47 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(campaigns, campaigns.location);
           } catch (e) {
             print('Migration warning: location column might already exist: $e');
+          }
+        }
+
+        if (from < 11) {
+          // Create new tables
+          await m.createTable(activityLogs);
+          await m.createTable(campaignTargets);
+          await m.createTable(campaignParticipants);
+          await m.createTable(taskTargets);
+
+          // Add columns to Campaigns
+          try {
+            await m.addColumn(campaigns, campaigns.creatorId);
+            await m.addColumn(campaigns, campaigns.updatedBy);
+            await m.addColumn(campaigns, campaigns.deviceInfo);
+            await m.addColumn(campaigns, campaigns.ipAddress);
+            await m.addColumn(campaigns, campaigns.source);
+            await m.addColumn(campaigns, campaigns.metadata);
+            await m.addColumn(campaigns, campaigns.objectives);
+          } catch (e) {
+            print('Migration warning: campaigns columns: $e');
+          }
+
+          // Add columns to Tasks
+          try {
+            await m.addColumn(tasks, tasks.creatorId);
+            await m.addColumn(tasks, tasks.updatedBy);
+            await m.addColumn(tasks, tasks.source);
+            await m.addColumn(tasks, tasks.isBonus);
+            await m.addColumn(tasks, tasks.bonusPoints);
+            await m.addColumn(tasks, tasks.targetType);
+            await m.addColumn(tasks, tasks.metadata);
+          } catch (e) {
+            print('Migration warning: tasks columns: $e');
+          }
+
+          // Add columns to Clients
+          try {
+            await m.addColumn(clients, clients.metadata);
+          } catch (e) {
+            print('Migration warning: clients columns: $e');
           }
         }
       },

@@ -784,6 +784,24 @@ class SyncService {
           int.tryParse(item['assignee_id']?.toString() ?? ''),
         ),
         syncStatus: const drift.Value('synced'),
+        // New Fields
+        creatorId: drift.Value(
+          int.tryParse(item['creator_id']?.toString() ?? ''),
+        ),
+        updatedBy: drift.Value(
+          int.tryParse(item['updated_by']?.toString() ?? ''),
+        ),
+        source: drift.Value(item['source']),
+        isBonus: drift.Value(item['is_bonus'] == 1 || item['is_bonus'] == true),
+        bonusPoints: drift.Value(
+          int.tryParse(item['bonus_points']?.toString() ?? ''),
+        ),
+        targetType: drift.Value(item['target_type'] ?? 'single_client'),
+        metadata: drift.Value(
+          item['metadata'] is Map
+              ? jsonEncode(item['metadata'])
+              : item['metadata'],
+        ),
       );
 
       if (existing != null) {
@@ -828,6 +846,26 @@ class SyncService {
               : 0.0,
         ),
         location: drift.Value(item['location']),
+        // New Fields
+        creatorId: drift.Value(
+          int.tryParse(item['creator_id']?.toString() ?? ''),
+        ),
+        updatedBy: drift.Value(
+          int.tryParse(item['updated_by']?.toString() ?? ''),
+        ),
+        deviceInfo: drift.Value(item['device_info']),
+        ipAddress: drift.Value(item['ip_address']),
+        source: drift.Value(item['source']),
+        metadata: drift.Value(
+          item['metadata'] is Map
+              ? jsonEncode(item['metadata'])
+              : item['metadata'],
+        ),
+        objectives: drift.Value(
+          item['objectives'] is List
+              ? jsonEncode(item['objectives'])
+              : item['objectives'],
+        ),
       );
 
       if (existing != null) {

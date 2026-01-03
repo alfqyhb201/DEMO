@@ -103,6 +103,23 @@ class ClientResource extends Resource
                                             ->regex('/^[0-9]{9}$/')
                                             ->placeholder('77xxxxxxx')
                                             ->mask('999999999')
+                                            ->rules([
+                                                function ($component) {
+                                                    return function (string $attribute, $value, \Closure $fail) use ($component) {
+                                                        $query = \App\Models\Client::whereJsonContains('phone', $value);
+
+                                                        // Get the current record if editing
+                                                        $record = $component->getModelInstance();
+                                                        if ($record && $record->exists) {
+                                                            $query->where('id', '!=', $record->id);
+                                                        }
+
+                                                        if ($query->exists()) {
+                                                            $fail('رقم الهاتف هذا مسجل بالفعل لعميل آخر.');
+                                                        }
+                                                    };
+                                                },
+                                            ])
                                     ])
                                     ->addActionLabel('إضافة رقم آخر')
                                     ->defaultItems(1)

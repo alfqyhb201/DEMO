@@ -90,4 +90,18 @@ class AchievementService
             ],
         ]);
     }
+
+    /**
+     * Generic log method for achievements.
+     */
+    public function log(User $user, string $type, array $metadata = [], int $points = 0): void
+    {
+        Achievement::create([
+            'user_id' => $user->id,
+            'type' => 'self_initiated',
+            'category' => $type,
+            'points' => $points,
+            'metadata' => $metadata,
+        ]);
+    }
 }

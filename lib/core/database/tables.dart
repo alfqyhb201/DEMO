@@ -91,6 +91,9 @@ class Clients extends Table {
   TextColumn get opinionAljabaliOils => text().nullable()();
   TextColumn get opinionCompetitorOils => text().nullable()();
 
+  // Metadata for future proofing
+  TextColumn get metadata => text().nullable()();
+
   BoolColumn get isDraft => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
@@ -109,8 +112,47 @@ class Campaigns extends Table {
   RealColumn get budget => real().withDefault(const Constant(0.0))();
   IntColumn get progress => integer().withDefault(const Constant(0))();
   TextColumn get location => text().nullable()();
+
+  // Audit Fields
+  IntColumn get creatorId => integer().nullable()();
+  IntColumn get updatedBy => integer().nullable()();
+  TextColumn get deviceInfo => text().nullable()();
+  TextColumn get ipAddress => text().nullable()();
+  TextColumn get source => text().nullable()(); // 'admin_panel', 'app'
+
+  // Metadata & Objectives
+  TextColumn get metadata => text().nullable()(); // JSON
+  TextColumn get objectives => text().nullable()(); // JSON list of objectives
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+// Campaign Targets (Clients assigned to a campaign)
+class CampaignTargets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get campaignId => integer().references(Campaigns, #id)();
+  IntColumn get clientId => integer().references(Clients, #id)();
+  TextColumn get status => text().withDefault(
+    const Constant('pending'),
+  )(); // pending, targeted, completed
+  TextColumn get notes => text().nullable()();
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(campaign_id, client_id)'];
+}
+
+// Campaign Participants (Users/Agents assigned to a campaign)
+class CampaignParticipants extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get campaignId => integer().references(Campaigns, #id)();
+  IntColumn get userId => integer()(); // References Users table
+  TextColumn get role =>
+      text().withDefault(const Constant('agent'))(); // manager, agent, viewer
+  DateTimeColumn get joinedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(campaign_id, user_id)'];
 }
 
 // Tasks Table (Matches MySQL 'tasks')
@@ -134,11 +176,52 @@ class Tasks extends Table {
   IntColumn get clientId => integer().nullable()();
   IntColumn get assigneeId => integer().nullable()();
 
+  // Audit Fields
+  IntColumn get creatorId => integer().nullable()();
+  IntColumn get updatedBy => integer().nullable()();
+  TextColumn get source => text().nullable()();
+
+  // Bonus Logic
+  BoolColumn get isBonus => boolean().withDefault(const Constant(false))();
+  IntColumn get bonusPoints => integer().nullable()();
+
+  // Target Logic
+  TextColumn get targetType => text().withDefault(
+    const Constant('single_client'),
+  )(); // single_client, bulk_clients, general
+  TextColumn get metadata => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+// Task Targets (For tasks targeting multiple clients)
+class TaskTargets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get taskId => text().references(Tasks, #id)();
+  IntColumn get clientId => integer().references(Clients, #id)();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+  DateTimeColumn get completionDate => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(task_id, client_id)'];
+}
+
+// Activity Logs Table
+class ActivityLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().nullable()();
+  TextColumn get entityType => text()(); // campaign, task, client
+  TextColumn get entityId => text()();
+  TextColumn get action => text()(); // create, update, delete
+  TextColumn get details => text().nullable()(); // JSON
+  TextColumn get ipAddress => text().nullable()();
+  TextColumn get deviceInfo => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
 // Field Reports Table (Matches MySQL 'field_reports')

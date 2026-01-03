@@ -80,6 +80,19 @@ class ClientController extends Controller
 
         // Handle phone if it comes as array from Flutter
         if (isset($validated['phone']) && is_array($validated['phone'])) {
+            // Check for duplicates
+            foreach ($validated['phone'] as $phoneEntry) {
+                $number = is_array($phoneEntry) ? ($phoneEntry['number'] ?? null) : $phoneEntry;
+                if ($number) {
+                    $exists = Client::whereJsonContains('phone', $number)->exists();
+                    if ($exists) {
+                        return response()->json([
+                            'message' => 'رقم الهاتف مسجل بالفعل لعميل آخر',
+                            'errors' => ['phone' => ["رقم الهاتف $number مسجل مسبقاً"]]
+                        ], 422);
+                    }
+                }
+            }
             $validated['phone'] = json_encode($validated['phone']);
         }
 
@@ -154,6 +167,22 @@ class ClientController extends Controller
         ]);
 
         if (isset($validated['phone']) && is_array($validated['phone'])) {
+            // Check for duplicates excluding current client
+            foreach ($validated['phone'] as $phoneEntry) {
+                $number = is_array($phoneEntry) ? ($phoneEntry['number'] ?? null) : $phoneEntry;
+                if ($number) {
+                    $exists = Client::whereJsonContains('phone', $number)
+                        ->where('id', '!=', $client->id)
+                        ->exists();
+
+                    if ($exists) {
+                        return response()->json([
+                            'message' => 'رقم الهاتف مسجل بالفعل لعميل آخر',
+                            'errors' => ['phone' => ["رقم الهاتف $number مسجل مسبقاً"]]
+                        ], 422);
+                    }
+                }
+            }
             $validated['phone'] = json_encode($validated['phone']);
         }
 

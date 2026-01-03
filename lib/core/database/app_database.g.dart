@@ -600,6 +600,17 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _metadataMeta = const VerificationMeta(
+    'metadata',
+  );
+  @override
+  late final GeneratedColumn<String> metadata = GeneratedColumn<String>(
+    'metadata',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isDraftMeta = const VerificationMeta(
     'isDraft',
   );
@@ -695,6 +706,7 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
     oilSalesIncreaseRequirements,
     opinionAljabaliOils,
     opinionCompetitorOils,
+    metadata,
     isDraft,
     createdAt,
     updatedAt,
@@ -1079,6 +1091,12 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
         ),
       );
     }
+    if (data.containsKey('metadata')) {
+      context.handle(
+        _metadataMeta,
+        metadata.isAcceptableOrUnknown(data['metadata']!, _metadataMeta),
+      );
+    }
     if (data.containsKey('is_draft')) {
       context.handle(
         _isDraftMeta,
@@ -1338,6 +1356,10 @@ class $ClientsTable extends Clients with TableInfo<$ClientsTable, Client> {
         DriftSqlType.string,
         data['${effectivePrefix}opinion_competitor_oils'],
       ),
+      metadata: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metadata'],
+      ),
       isDraft: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_draft'],
@@ -1445,6 +1467,7 @@ class Client extends DataClass implements Insertable<Client> {
   final String? oilSalesIncreaseRequirements;
   final String? opinionAljabaliOils;
   final String? opinionCompetitorOils;
+  final String? metadata;
   final bool isDraft;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -1503,6 +1526,7 @@ class Client extends DataClass implements Insertable<Client> {
     this.oilSalesIncreaseRequirements,
     this.opinionAljabaliOils,
     this.opinionCompetitorOils,
+    this.metadata,
     required this.isDraft,
     required this.createdAt,
     required this.updatedAt,
@@ -1690,6 +1714,9 @@ class Client extends DataClass implements Insertable<Client> {
     if (!nullToAbsent || opinionCompetitorOils != null) {
       map['opinion_competitor_oils'] = Variable<String>(opinionCompetitorOils);
     }
+    if (!nullToAbsent || metadata != null) {
+      map['metadata'] = Variable<String>(metadata);
+    }
     map['is_draft'] = Variable<bool>(isDraft);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -1855,6 +1882,9 @@ class Client extends DataClass implements Insertable<Client> {
       opinionCompetitorOils: opinionCompetitorOils == null && nullToAbsent
           ? const Value.absent()
           : Value(opinionCompetitorOils),
+      metadata: metadata == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadata),
       isDraft: Value(isDraft),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1951,6 +1981,7 @@ class Client extends DataClass implements Insertable<Client> {
       opinionCompetitorOils: serializer.fromJson<String?>(
         json['opinionCompetitorOils'],
       ),
+      metadata: serializer.fromJson<String?>(json['metadata']),
       isDraft: serializer.fromJson<bool>(json['isDraft']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -2034,6 +2065,7 @@ class Client extends DataClass implements Insertable<Client> {
       'opinionCompetitorOils': serializer.toJson<String?>(
         opinionCompetitorOils,
       ),
+      'metadata': serializer.toJson<String?>(metadata),
       'isDraft': serializer.toJson<bool>(isDraft),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -2095,6 +2127,7 @@ class Client extends DataClass implements Insertable<Client> {
     Value<String?> oilSalesIncreaseRequirements = const Value.absent(),
     Value<String?> opinionAljabaliOils = const Value.absent(),
     Value<String?> opinionCompetitorOils = const Value.absent(),
+    Value<String?> metadata = const Value.absent(),
     bool? isDraft,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -2203,6 +2236,7 @@ class Client extends DataClass implements Insertable<Client> {
     opinionCompetitorOils: opinionCompetitorOils.present
         ? opinionCompetitorOils.value
         : this.opinionCompetitorOils,
+    metadata: metadata.present ? metadata.value : this.metadata,
     isDraft: isDraft ?? this.isDraft,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -2333,6 +2367,7 @@ class Client extends DataClass implements Insertable<Client> {
       opinionCompetitorOils: data.opinionCompetitorOils.present
           ? data.opinionCompetitorOils.value
           : this.opinionCompetitorOils,
+      metadata: data.metadata.present ? data.metadata.value : this.metadata,
       isDraft: data.isDraft.present ? data.isDraft.value : this.isDraft,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -2398,6 +2433,7 @@ class Client extends DataClass implements Insertable<Client> {
           )
           ..write('opinionAljabaliOils: $opinionAljabaliOils, ')
           ..write('opinionCompetitorOils: $opinionCompetitorOils, ')
+          ..write('metadata: $metadata, ')
           ..write('isDraft: $isDraft, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -2461,6 +2497,7 @@ class Client extends DataClass implements Insertable<Client> {
     oilSalesIncreaseRequirements,
     opinionAljabaliOils,
     opinionCompetitorOils,
+    metadata,
     isDraft,
     createdAt,
     updatedAt,
@@ -2525,6 +2562,7 @@ class Client extends DataClass implements Insertable<Client> {
               this.oilSalesIncreaseRequirements &&
           other.opinionAljabaliOils == this.opinionAljabaliOils &&
           other.opinionCompetitorOils == this.opinionCompetitorOils &&
+          other.metadata == this.metadata &&
           other.isDraft == this.isDraft &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -2585,6 +2623,7 @@ class ClientsCompanion extends UpdateCompanion<Client> {
   final Value<String?> oilSalesIncreaseRequirements;
   final Value<String?> opinionAljabaliOils;
   final Value<String?> opinionCompetitorOils;
+  final Value<String?> metadata;
   final Value<bool> isDraft;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -2643,6 +2682,7 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     this.oilSalesIncreaseRequirements = const Value.absent(),
     this.opinionAljabaliOils = const Value.absent(),
     this.opinionCompetitorOils = const Value.absent(),
+    this.metadata = const Value.absent(),
     this.isDraft = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -2702,6 +2742,7 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     this.oilSalesIncreaseRequirements = const Value.absent(),
     this.opinionAljabaliOils = const Value.absent(),
     this.opinionCompetitorOils = const Value.absent(),
+    this.metadata = const Value.absent(),
     this.isDraft = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -2761,6 +2802,7 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     Expression<String>? oilSalesIncreaseRequirements,
     Expression<String>? opinionAljabaliOils,
     Expression<String>? opinionCompetitorOils,
+    Expression<String>? metadata,
     Expression<bool>? isDraft,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -2833,6 +2875,7 @@ class ClientsCompanion extends UpdateCompanion<Client> {
         'opinion_aljabali_oils': opinionAljabaliOils,
       if (opinionCompetitorOils != null)
         'opinion_competitor_oils': opinionCompetitorOils,
+      if (metadata != null) 'metadata': metadata,
       if (isDraft != null) 'is_draft': isDraft,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -2894,6 +2937,7 @@ class ClientsCompanion extends UpdateCompanion<Client> {
     Value<String?>? oilSalesIncreaseRequirements,
     Value<String?>? opinionAljabaliOils,
     Value<String?>? opinionCompetitorOils,
+    Value<String?>? metadata,
     Value<bool>? isDraft,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -2963,6 +3007,7 @@ class ClientsCompanion extends UpdateCompanion<Client> {
       opinionAljabaliOils: opinionAljabaliOils ?? this.opinionAljabaliOils,
       opinionCompetitorOils:
           opinionCompetitorOils ?? this.opinionCompetitorOils,
+      metadata: metadata ?? this.metadata,
       isDraft: isDraft ?? this.isDraft,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -3172,6 +3217,9 @@ class ClientsCompanion extends UpdateCompanion<Client> {
         opinionCompetitorOils.value,
       );
     }
+    if (metadata.present) {
+      map['metadata'] = Variable<String>(metadata.value);
+    }
     if (isDraft.present) {
       map['is_draft'] = Variable<bool>(isDraft.value);
     }
@@ -3243,6 +3291,7 @@ class ClientsCompanion extends UpdateCompanion<Client> {
           )
           ..write('opinionAljabaliOils: $opinionAljabaliOils, ')
           ..write('opinionCompetitorOils: $opinionCompetitorOils, ')
+          ..write('metadata: $metadata, ')
           ..write('isDraft: $isDraft, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -3377,6 +3426,81 @@ class $CampaignsTable extends Campaigns
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _creatorIdMeta = const VerificationMeta(
+    'creatorId',
+  );
+  @override
+  late final GeneratedColumn<int> creatorId = GeneratedColumn<int>(
+    'creator_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta(
+    'updatedBy',
+  );
+  @override
+  late final GeneratedColumn<int> updatedBy = GeneratedColumn<int>(
+    'updated_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceInfoMeta = const VerificationMeta(
+    'deviceInfo',
+  );
+  @override
+  late final GeneratedColumn<String> deviceInfo = GeneratedColumn<String>(
+    'device_info',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ipAddressMeta = const VerificationMeta(
+    'ipAddress',
+  );
+  @override
+  late final GeneratedColumn<String> ipAddress = GeneratedColumn<String>(
+    'ip_address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _metadataMeta = const VerificationMeta(
+    'metadata',
+  );
+  @override
+  late final GeneratedColumn<String> metadata = GeneratedColumn<String>(
+    'metadata',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _objectivesMeta = const VerificationMeta(
+    'objectives',
+  );
+  @override
+  late final GeneratedColumn<String> objectives = GeneratedColumn<String>(
+    'objectives',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3414,6 +3538,13 @@ class $CampaignsTable extends Campaigns
     budget,
     progress,
     location,
+    creatorId,
+    updatedBy,
+    deviceInfo,
+    ipAddress,
+    source,
+    metadata,
+    objectives,
     createdAt,
     updatedAt,
   ];
@@ -3502,6 +3633,48 @@ class $CampaignsTable extends Campaigns
         location.isAcceptableOrUnknown(data['location']!, _locationMeta),
       );
     }
+    if (data.containsKey('creator_id')) {
+      context.handle(
+        _creatorIdMeta,
+        creatorId.isAcceptableOrUnknown(data['creator_id']!, _creatorIdMeta),
+      );
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(
+        _updatedByMeta,
+        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
+      );
+    }
+    if (data.containsKey('device_info')) {
+      context.handle(
+        _deviceInfoMeta,
+        deviceInfo.isAcceptableOrUnknown(data['device_info']!, _deviceInfoMeta),
+      );
+    }
+    if (data.containsKey('ip_address')) {
+      context.handle(
+        _ipAddressMeta,
+        ipAddress.isAcceptableOrUnknown(data['ip_address']!, _ipAddressMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('metadata')) {
+      context.handle(
+        _metadataMeta,
+        metadata.isAcceptableOrUnknown(data['metadata']!, _metadataMeta),
+      );
+    }
+    if (data.containsKey('objectives')) {
+      context.handle(
+        _objectivesMeta,
+        objectives.isAcceptableOrUnknown(data['objectives']!, _objectivesMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3567,6 +3740,34 @@ class $CampaignsTable extends Campaigns
         DriftSqlType.string,
         data['${effectivePrefix}location'],
       ),
+      creatorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}creator_id'],
+      ),
+      updatedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_by'],
+      ),
+      deviceInfo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_info'],
+      ),
+      ipAddress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ip_address'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      ),
+      metadata: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metadata'],
+      ),
+      objectives: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}objectives'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3596,6 +3797,13 @@ class Campaign extends DataClass implements Insertable<Campaign> {
   final double budget;
   final int progress;
   final String? location;
+  final int? creatorId;
+  final int? updatedBy;
+  final String? deviceInfo;
+  final String? ipAddress;
+  final String? source;
+  final String? metadata;
+  final String? objectives;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Campaign({
@@ -3610,6 +3818,13 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     required this.budget,
     required this.progress,
     this.location,
+    this.creatorId,
+    this.updatedBy,
+    this.deviceInfo,
+    this.ipAddress,
+    this.source,
+    this.metadata,
+    this.objectives,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -3636,6 +3851,27 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     map['progress'] = Variable<int>(progress);
     if (!nullToAbsent || location != null) {
       map['location'] = Variable<String>(location);
+    }
+    if (!nullToAbsent || creatorId != null) {
+      map['creator_id'] = Variable<int>(creatorId);
+    }
+    if (!nullToAbsent || updatedBy != null) {
+      map['updated_by'] = Variable<int>(updatedBy);
+    }
+    if (!nullToAbsent || deviceInfo != null) {
+      map['device_info'] = Variable<String>(deviceInfo);
+    }
+    if (!nullToAbsent || ipAddress != null) {
+      map['ip_address'] = Variable<String>(ipAddress);
+    }
+    if (!nullToAbsent || source != null) {
+      map['source'] = Variable<String>(source);
+    }
+    if (!nullToAbsent || metadata != null) {
+      map['metadata'] = Variable<String>(metadata);
+    }
+    if (!nullToAbsent || objectives != null) {
+      map['objectives'] = Variable<String>(objectives);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -3665,6 +3901,27 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       location: location == null && nullToAbsent
           ? const Value.absent()
           : Value(location),
+      creatorId: creatorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(creatorId),
+      updatedBy: updatedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedBy),
+      deviceInfo: deviceInfo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceInfo),
+      ipAddress: ipAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ipAddress),
+      source: source == null && nullToAbsent
+          ? const Value.absent()
+          : Value(source),
+      metadata: metadata == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadata),
+      objectives: objectives == null && nullToAbsent
+          ? const Value.absent()
+          : Value(objectives),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -3687,6 +3944,13 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       budget: serializer.fromJson<double>(json['budget']),
       progress: serializer.fromJson<int>(json['progress']),
       location: serializer.fromJson<String?>(json['location']),
+      creatorId: serializer.fromJson<int?>(json['creatorId']),
+      updatedBy: serializer.fromJson<int?>(json['updatedBy']),
+      deviceInfo: serializer.fromJson<String?>(json['deviceInfo']),
+      ipAddress: serializer.fromJson<String?>(json['ipAddress']),
+      source: serializer.fromJson<String?>(json['source']),
+      metadata: serializer.fromJson<String?>(json['metadata']),
+      objectives: serializer.fromJson<String?>(json['objectives']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -3706,6 +3970,13 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       'budget': serializer.toJson<double>(budget),
       'progress': serializer.toJson<int>(progress),
       'location': serializer.toJson<String?>(location),
+      'creatorId': serializer.toJson<int?>(creatorId),
+      'updatedBy': serializer.toJson<int?>(updatedBy),
+      'deviceInfo': serializer.toJson<String?>(deviceInfo),
+      'ipAddress': serializer.toJson<String?>(ipAddress),
+      'source': serializer.toJson<String?>(source),
+      'metadata': serializer.toJson<String?>(metadata),
+      'objectives': serializer.toJson<String?>(objectives),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -3723,6 +3994,13 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     double? budget,
     int? progress,
     Value<String?> location = const Value.absent(),
+    Value<int?> creatorId = const Value.absent(),
+    Value<int?> updatedBy = const Value.absent(),
+    Value<String?> deviceInfo = const Value.absent(),
+    Value<String?> ipAddress = const Value.absent(),
+    Value<String?> source = const Value.absent(),
+    Value<String?> metadata = const Value.absent(),
+    Value<String?> objectives = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Campaign(
@@ -3737,6 +4015,13 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     budget: budget ?? this.budget,
     progress: progress ?? this.progress,
     location: location.present ? location.value : this.location,
+    creatorId: creatorId.present ? creatorId.value : this.creatorId,
+    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
+    deviceInfo: deviceInfo.present ? deviceInfo.value : this.deviceInfo,
+    ipAddress: ipAddress.present ? ipAddress.value : this.ipAddress,
+    source: source.present ? source.value : this.source,
+    metadata: metadata.present ? metadata.value : this.metadata,
+    objectives: objectives.present ? objectives.value : this.objectives,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -3757,6 +4042,17 @@ class Campaign extends DataClass implements Insertable<Campaign> {
       budget: data.budget.present ? data.budget.value : this.budget,
       progress: data.progress.present ? data.progress.value : this.progress,
       location: data.location.present ? data.location.value : this.location,
+      creatorId: data.creatorId.present ? data.creatorId.value : this.creatorId,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+      deviceInfo: data.deviceInfo.present
+          ? data.deviceInfo.value
+          : this.deviceInfo,
+      ipAddress: data.ipAddress.present ? data.ipAddress.value : this.ipAddress,
+      source: data.source.present ? data.source.value : this.source,
+      metadata: data.metadata.present ? data.metadata.value : this.metadata,
+      objectives: data.objectives.present
+          ? data.objectives.value
+          : this.objectives,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -3776,6 +4072,13 @@ class Campaign extends DataClass implements Insertable<Campaign> {
           ..write('budget: $budget, ')
           ..write('progress: $progress, ')
           ..write('location: $location, ')
+          ..write('creatorId: $creatorId, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deviceInfo: $deviceInfo, ')
+          ..write('ipAddress: $ipAddress, ')
+          ..write('source: $source, ')
+          ..write('metadata: $metadata, ')
+          ..write('objectives: $objectives, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -3795,6 +4098,13 @@ class Campaign extends DataClass implements Insertable<Campaign> {
     budget,
     progress,
     location,
+    creatorId,
+    updatedBy,
+    deviceInfo,
+    ipAddress,
+    source,
+    metadata,
+    objectives,
     createdAt,
     updatedAt,
   );
@@ -3813,6 +4123,13 @@ class Campaign extends DataClass implements Insertable<Campaign> {
           other.budget == this.budget &&
           other.progress == this.progress &&
           other.location == this.location &&
+          other.creatorId == this.creatorId &&
+          other.updatedBy == this.updatedBy &&
+          other.deviceInfo == this.deviceInfo &&
+          other.ipAddress == this.ipAddress &&
+          other.source == this.source &&
+          other.metadata == this.metadata &&
+          other.objectives == this.objectives &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -3829,6 +4146,13 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
   final Value<double> budget;
   final Value<int> progress;
   final Value<String?> location;
+  final Value<int?> creatorId;
+  final Value<int?> updatedBy;
+  final Value<String?> deviceInfo;
+  final Value<String?> ipAddress;
+  final Value<String?> source;
+  final Value<String?> metadata;
+  final Value<String?> objectives;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const CampaignsCompanion({
@@ -3843,6 +4167,13 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     this.budget = const Value.absent(),
     this.progress = const Value.absent(),
     this.location = const Value.absent(),
+    this.creatorId = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deviceInfo = const Value.absent(),
+    this.ipAddress = const Value.absent(),
+    this.source = const Value.absent(),
+    this.metadata = const Value.absent(),
+    this.objectives = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -3858,6 +4189,13 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     this.budget = const Value.absent(),
     this.progress = const Value.absent(),
     this.location = const Value.absent(),
+    this.creatorId = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deviceInfo = const Value.absent(),
+    this.ipAddress = const Value.absent(),
+    this.source = const Value.absent(),
+    this.metadata = const Value.absent(),
+    this.objectives = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : title = Value(title),
@@ -3874,6 +4212,13 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     Expression<double>? budget,
     Expression<int>? progress,
     Expression<String>? location,
+    Expression<int>? creatorId,
+    Expression<int>? updatedBy,
+    Expression<String>? deviceInfo,
+    Expression<String>? ipAddress,
+    Expression<String>? source,
+    Expression<String>? metadata,
+    Expression<String>? objectives,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -3889,6 +4234,13 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
       if (budget != null) 'budget': budget,
       if (progress != null) 'progress': progress,
       if (location != null) 'location': location,
+      if (creatorId != null) 'creator_id': creatorId,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (deviceInfo != null) 'device_info': deviceInfo,
+      if (ipAddress != null) 'ip_address': ipAddress,
+      if (source != null) 'source': source,
+      if (metadata != null) 'metadata': metadata,
+      if (objectives != null) 'objectives': objectives,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -3906,6 +4258,13 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     Value<double>? budget,
     Value<int>? progress,
     Value<String?>? location,
+    Value<int?>? creatorId,
+    Value<int?>? updatedBy,
+    Value<String?>? deviceInfo,
+    Value<String?>? ipAddress,
+    Value<String?>? source,
+    Value<String?>? metadata,
+    Value<String?>? objectives,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -3921,6 +4280,13 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
       budget: budget ?? this.budget,
       progress: progress ?? this.progress,
       location: location ?? this.location,
+      creatorId: creatorId ?? this.creatorId,
+      updatedBy: updatedBy ?? this.updatedBy,
+      deviceInfo: deviceInfo ?? this.deviceInfo,
+      ipAddress: ipAddress ?? this.ipAddress,
+      source: source ?? this.source,
+      metadata: metadata ?? this.metadata,
+      objectives: objectives ?? this.objectives,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -3962,6 +4328,27 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
     if (location.present) {
       map['location'] = Variable<String>(location.value);
     }
+    if (creatorId.present) {
+      map['creator_id'] = Variable<int>(creatorId.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<int>(updatedBy.value);
+    }
+    if (deviceInfo.present) {
+      map['device_info'] = Variable<String>(deviceInfo.value);
+    }
+    if (ipAddress.present) {
+      map['ip_address'] = Variable<String>(ipAddress.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (metadata.present) {
+      map['metadata'] = Variable<String>(metadata.value);
+    }
+    if (objectives.present) {
+      map['objectives'] = Variable<String>(objectives.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3985,6 +4372,13 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
           ..write('budget: $budget, ')
           ..write('progress: $progress, ')
           ..write('location: $location, ')
+          ..write('creatorId: $creatorId, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deviceInfo: $deviceInfo, ')
+          ..write('ipAddress: $ipAddress, ')
+          ..write('source: $source, ')
+          ..write('metadata: $metadata, ')
+          ..write('objectives: $objectives, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4135,6 +4529,86 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _creatorIdMeta = const VerificationMeta(
+    'creatorId',
+  );
+  @override
+  late final GeneratedColumn<int> creatorId = GeneratedColumn<int>(
+    'creator_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta(
+    'updatedBy',
+  );
+  @override
+  late final GeneratedColumn<int> updatedBy = GeneratedColumn<int>(
+    'updated_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isBonusMeta = const VerificationMeta(
+    'isBonus',
+  );
+  @override
+  late final GeneratedColumn<bool> isBonus = GeneratedColumn<bool>(
+    'is_bonus',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_bonus" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _bonusPointsMeta = const VerificationMeta(
+    'bonusPoints',
+  );
+  @override
+  late final GeneratedColumn<int> bonusPoints = GeneratedColumn<int>(
+    'bonus_points',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetTypeMeta = const VerificationMeta(
+    'targetType',
+  );
+  @override
+  late final GeneratedColumn<String> targetType = GeneratedColumn<String>(
+    'target_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('single_client'),
+  );
+  static const VerificationMeta _metadataMeta = const VerificationMeta(
+    'metadata',
+  );
+  @override
+  late final GeneratedColumn<String> metadata = GeneratedColumn<String>(
+    'metadata',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4174,6 +4648,13 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     campaignId,
     clientId,
     assigneeId,
+    creatorId,
+    updatedBy,
+    source,
+    isBonus,
+    bonusPoints,
+    targetType,
+    metadata,
     createdAt,
     updatedAt,
   ];
@@ -4274,6 +4755,51 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         assigneeId.isAcceptableOrUnknown(data['assignee_id']!, _assigneeIdMeta),
       );
     }
+    if (data.containsKey('creator_id')) {
+      context.handle(
+        _creatorIdMeta,
+        creatorId.isAcceptableOrUnknown(data['creator_id']!, _creatorIdMeta),
+      );
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(
+        _updatedByMeta,
+        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('is_bonus')) {
+      context.handle(
+        _isBonusMeta,
+        isBonus.isAcceptableOrUnknown(data['is_bonus']!, _isBonusMeta),
+      );
+    }
+    if (data.containsKey('bonus_points')) {
+      context.handle(
+        _bonusPointsMeta,
+        bonusPoints.isAcceptableOrUnknown(
+          data['bonus_points']!,
+          _bonusPointsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_type')) {
+      context.handle(
+        _targetTypeMeta,
+        targetType.isAcceptableOrUnknown(data['target_type']!, _targetTypeMeta),
+      );
+    }
+    if (data.containsKey('metadata')) {
+      context.handle(
+        _metadataMeta,
+        metadata.isAcceptableOrUnknown(data['metadata']!, _metadataMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -4347,6 +4873,34 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         DriftSqlType.int,
         data['${effectivePrefix}assignee_id'],
       ),
+      creatorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}creator_id'],
+      ),
+      updatedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_by'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      ),
+      isBonus: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_bonus'],
+      )!,
+      bonusPoints: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bonus_points'],
+      ),
+      targetType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_type'],
+      )!,
+      metadata: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metadata'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -4378,6 +4932,13 @@ class Task extends DataClass implements Insertable<Task> {
   final int? campaignId;
   final int? clientId;
   final int? assigneeId;
+  final int? creatorId;
+  final int? updatedBy;
+  final String? source;
+  final bool isBonus;
+  final int? bonusPoints;
+  final String targetType;
+  final String? metadata;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Task({
@@ -4394,6 +4955,13 @@ class Task extends DataClass implements Insertable<Task> {
     this.campaignId,
     this.clientId,
     this.assigneeId,
+    this.creatorId,
+    this.updatedBy,
+    this.source,
+    required this.isBonus,
+    this.bonusPoints,
+    required this.targetType,
+    this.metadata,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -4426,6 +4994,23 @@ class Task extends DataClass implements Insertable<Task> {
     }
     if (!nullToAbsent || assigneeId != null) {
       map['assignee_id'] = Variable<int>(assigneeId);
+    }
+    if (!nullToAbsent || creatorId != null) {
+      map['creator_id'] = Variable<int>(creatorId);
+    }
+    if (!nullToAbsent || updatedBy != null) {
+      map['updated_by'] = Variable<int>(updatedBy);
+    }
+    if (!nullToAbsent || source != null) {
+      map['source'] = Variable<String>(source);
+    }
+    map['is_bonus'] = Variable<bool>(isBonus);
+    if (!nullToAbsent || bonusPoints != null) {
+      map['bonus_points'] = Variable<int>(bonusPoints);
+    }
+    map['target_type'] = Variable<String>(targetType);
+    if (!nullToAbsent || metadata != null) {
+      map['metadata'] = Variable<String>(metadata);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -4461,6 +5046,23 @@ class Task extends DataClass implements Insertable<Task> {
       assigneeId: assigneeId == null && nullToAbsent
           ? const Value.absent()
           : Value(assigneeId),
+      creatorId: creatorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(creatorId),
+      updatedBy: updatedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedBy),
+      source: source == null && nullToAbsent
+          ? const Value.absent()
+          : Value(source),
+      isBonus: Value(isBonus),
+      bonusPoints: bonusPoints == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bonusPoints),
+      targetType: Value(targetType),
+      metadata: metadata == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadata),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -4485,6 +5087,13 @@ class Task extends DataClass implements Insertable<Task> {
       campaignId: serializer.fromJson<int?>(json['campaignId']),
       clientId: serializer.fromJson<int?>(json['clientId']),
       assigneeId: serializer.fromJson<int?>(json['assigneeId']),
+      creatorId: serializer.fromJson<int?>(json['creatorId']),
+      updatedBy: serializer.fromJson<int?>(json['updatedBy']),
+      source: serializer.fromJson<String?>(json['source']),
+      isBonus: serializer.fromJson<bool>(json['isBonus']),
+      bonusPoints: serializer.fromJson<int?>(json['bonusPoints']),
+      targetType: serializer.fromJson<String>(json['targetType']),
+      metadata: serializer.fromJson<String?>(json['metadata']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -4506,6 +5115,13 @@ class Task extends DataClass implements Insertable<Task> {
       'campaignId': serializer.toJson<int?>(campaignId),
       'clientId': serializer.toJson<int?>(clientId),
       'assigneeId': serializer.toJson<int?>(assigneeId),
+      'creatorId': serializer.toJson<int?>(creatorId),
+      'updatedBy': serializer.toJson<int?>(updatedBy),
+      'source': serializer.toJson<String?>(source),
+      'isBonus': serializer.toJson<bool>(isBonus),
+      'bonusPoints': serializer.toJson<int?>(bonusPoints),
+      'targetType': serializer.toJson<String>(targetType),
+      'metadata': serializer.toJson<String?>(metadata),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -4525,6 +5141,13 @@ class Task extends DataClass implements Insertable<Task> {
     Value<int?> campaignId = const Value.absent(),
     Value<int?> clientId = const Value.absent(),
     Value<int?> assigneeId = const Value.absent(),
+    Value<int?> creatorId = const Value.absent(),
+    Value<int?> updatedBy = const Value.absent(),
+    Value<String?> source = const Value.absent(),
+    bool? isBonus,
+    Value<int?> bonusPoints = const Value.absent(),
+    String? targetType,
+    Value<String?> metadata = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Task(
@@ -4541,6 +5164,13 @@ class Task extends DataClass implements Insertable<Task> {
     campaignId: campaignId.present ? campaignId.value : this.campaignId,
     clientId: clientId.present ? clientId.value : this.clientId,
     assigneeId: assigneeId.present ? assigneeId.value : this.assigneeId,
+    creatorId: creatorId.present ? creatorId.value : this.creatorId,
+    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
+    source: source.present ? source.value : this.source,
+    isBonus: isBonus ?? this.isBonus,
+    bonusPoints: bonusPoints.present ? bonusPoints.value : this.bonusPoints,
+    targetType: targetType ?? this.targetType,
+    metadata: metadata.present ? metadata.value : this.metadata,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -4569,6 +5199,17 @@ class Task extends DataClass implements Insertable<Task> {
       assigneeId: data.assigneeId.present
           ? data.assigneeId.value
           : this.assigneeId,
+      creatorId: data.creatorId.present ? data.creatorId.value : this.creatorId,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+      source: data.source.present ? data.source.value : this.source,
+      isBonus: data.isBonus.present ? data.isBonus.value : this.isBonus,
+      bonusPoints: data.bonusPoints.present
+          ? data.bonusPoints.value
+          : this.bonusPoints,
+      targetType: data.targetType.present
+          ? data.targetType.value
+          : this.targetType,
+      metadata: data.metadata.present ? data.metadata.value : this.metadata,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -4590,6 +5231,13 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('campaignId: $campaignId, ')
           ..write('clientId: $clientId, ')
           ..write('assigneeId: $assigneeId, ')
+          ..write('creatorId: $creatorId, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('source: $source, ')
+          ..write('isBonus: $isBonus, ')
+          ..write('bonusPoints: $bonusPoints, ')
+          ..write('targetType: $targetType, ')
+          ..write('metadata: $metadata, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4597,7 +5245,7 @@ class Task extends DataClass implements Insertable<Task> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     title,
     description,
@@ -4611,9 +5259,16 @@ class Task extends DataClass implements Insertable<Task> {
     campaignId,
     clientId,
     assigneeId,
+    creatorId,
+    updatedBy,
+    source,
+    isBonus,
+    bonusPoints,
+    targetType,
+    metadata,
     createdAt,
     updatedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4631,6 +5286,13 @@ class Task extends DataClass implements Insertable<Task> {
           other.campaignId == this.campaignId &&
           other.clientId == this.clientId &&
           other.assigneeId == this.assigneeId &&
+          other.creatorId == this.creatorId &&
+          other.updatedBy == this.updatedBy &&
+          other.source == this.source &&
+          other.isBonus == this.isBonus &&
+          other.bonusPoints == this.bonusPoints &&
+          other.targetType == this.targetType &&
+          other.metadata == this.metadata &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -4649,6 +5311,13 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<int?> campaignId;
   final Value<int?> clientId;
   final Value<int?> assigneeId;
+  final Value<int?> creatorId;
+  final Value<int?> updatedBy;
+  final Value<String?> source;
+  final Value<bool> isBonus;
+  final Value<int?> bonusPoints;
+  final Value<String> targetType;
+  final Value<String?> metadata;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -4666,6 +5335,13 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.campaignId = const Value.absent(),
     this.clientId = const Value.absent(),
     this.assigneeId = const Value.absent(),
+    this.creatorId = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.source = const Value.absent(),
+    this.isBonus = const Value.absent(),
+    this.bonusPoints = const Value.absent(),
+    this.targetType = const Value.absent(),
+    this.metadata = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4684,6 +5360,13 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.campaignId = const Value.absent(),
     this.clientId = const Value.absent(),
     this.assigneeId = const Value.absent(),
+    this.creatorId = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.source = const Value.absent(),
+    this.isBonus = const Value.absent(),
+    this.bonusPoints = const Value.absent(),
+    this.targetType = const Value.absent(),
+    this.metadata = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4703,6 +5386,13 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<int>? campaignId,
     Expression<int>? clientId,
     Expression<int>? assigneeId,
+    Expression<int>? creatorId,
+    Expression<int>? updatedBy,
+    Expression<String>? source,
+    Expression<bool>? isBonus,
+    Expression<int>? bonusPoints,
+    Expression<String>? targetType,
+    Expression<String>? metadata,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -4721,6 +5411,13 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (campaignId != null) 'campaign_id': campaignId,
       if (clientId != null) 'client_id': clientId,
       if (assigneeId != null) 'assignee_id': assigneeId,
+      if (creatorId != null) 'creator_id': creatorId,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (source != null) 'source': source,
+      if (isBonus != null) 'is_bonus': isBonus,
+      if (bonusPoints != null) 'bonus_points': bonusPoints,
+      if (targetType != null) 'target_type': targetType,
+      if (metadata != null) 'metadata': metadata,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -4741,6 +5438,13 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<int?>? campaignId,
     Value<int?>? clientId,
     Value<int?>? assigneeId,
+    Value<int?>? creatorId,
+    Value<int?>? updatedBy,
+    Value<String?>? source,
+    Value<bool>? isBonus,
+    Value<int?>? bonusPoints,
+    Value<String>? targetType,
+    Value<String?>? metadata,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -4759,6 +5463,13 @@ class TasksCompanion extends UpdateCompanion<Task> {
       campaignId: campaignId ?? this.campaignId,
       clientId: clientId ?? this.clientId,
       assigneeId: assigneeId ?? this.assigneeId,
+      creatorId: creatorId ?? this.creatorId,
+      updatedBy: updatedBy ?? this.updatedBy,
+      source: source ?? this.source,
+      isBonus: isBonus ?? this.isBonus,
+      bonusPoints: bonusPoints ?? this.bonusPoints,
+      targetType: targetType ?? this.targetType,
+      metadata: metadata ?? this.metadata,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -4807,6 +5518,27 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (assigneeId.present) {
       map['assignee_id'] = Variable<int>(assigneeId.value);
     }
+    if (creatorId.present) {
+      map['creator_id'] = Variable<int>(creatorId.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<int>(updatedBy.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (isBonus.present) {
+      map['is_bonus'] = Variable<bool>(isBonus.value);
+    }
+    if (bonusPoints.present) {
+      map['bonus_points'] = Variable<int>(bonusPoints.value);
+    }
+    if (targetType.present) {
+      map['target_type'] = Variable<String>(targetType.value);
+    }
+    if (metadata.present) {
+      map['metadata'] = Variable<String>(metadata.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4835,6 +5567,13 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('campaignId: $campaignId, ')
           ..write('clientId: $clientId, ')
           ..write('assigneeId: $assigneeId, ')
+          ..write('creatorId: $creatorId, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('source: $source, ')
+          ..write('isBonus: $isBonus, ')
+          ..write('bonusPoints: $bonusPoints, ')
+          ..write('targetType: $targetType, ')
+          ..write('metadata: $metadata, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -11760,6 +12499,1672 @@ class UsersCompanion extends UpdateCompanion<User> {
   }
 }
 
+class $ActivityLogsTable extends ActivityLogs
+    with TableInfo<$ActivityLogsTable, ActivityLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivityLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _detailsMeta = const VerificationMeta(
+    'details',
+  );
+  @override
+  late final GeneratedColumn<String> details = GeneratedColumn<String>(
+    'details',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ipAddressMeta = const VerificationMeta(
+    'ipAddress',
+  );
+  @override
+  late final GeneratedColumn<String> ipAddress = GeneratedColumn<String>(
+    'ip_address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceInfoMeta = const VerificationMeta(
+    'deviceInfo',
+  );
+  @override
+  late final GeneratedColumn<String> deviceInfo = GeneratedColumn<String>(
+    'device_info',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    entityType,
+    entityId,
+    action,
+    details,
+    ipAddress,
+    deviceInfo,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activity_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActivityLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('details')) {
+      context.handle(
+        _detailsMeta,
+        details.isAcceptableOrUnknown(data['details']!, _detailsMeta),
+      );
+    }
+    if (data.containsKey('ip_address')) {
+      context.handle(
+        _ipAddressMeta,
+        ipAddress.isAcceptableOrUnknown(data['ip_address']!, _ipAddressMeta),
+      );
+    }
+    if (data.containsKey('device_info')) {
+      context.handle(
+        _deviceInfoMeta,
+        deviceInfo.isAcceptableOrUnknown(data['device_info']!, _deviceInfoMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivityLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivityLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      ),
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      )!,
+      details: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}details'],
+      ),
+      ipAddress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ip_address'],
+      ),
+      deviceInfo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_info'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ActivityLogsTable createAlias(String alias) {
+    return $ActivityLogsTable(attachedDatabase, alias);
+  }
+}
+
+class ActivityLog extends DataClass implements Insertable<ActivityLog> {
+  final int id;
+  final int? userId;
+  final String entityType;
+  final String entityId;
+  final String action;
+  final String? details;
+  final String? ipAddress;
+  final String? deviceInfo;
+  final DateTime createdAt;
+  const ActivityLog({
+    required this.id,
+    this.userId,
+    required this.entityType,
+    required this.entityId,
+    required this.action,
+    this.details,
+    this.ipAddress,
+    this.deviceInfo,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<int>(userId);
+    }
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<String>(entityId);
+    map['action'] = Variable<String>(action);
+    if (!nullToAbsent || details != null) {
+      map['details'] = Variable<String>(details);
+    }
+    if (!nullToAbsent || ipAddress != null) {
+      map['ip_address'] = Variable<String>(ipAddress);
+    }
+    if (!nullToAbsent || deviceInfo != null) {
+      map['device_info'] = Variable<String>(deviceInfo);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ActivityLogsCompanion toCompanion(bool nullToAbsent) {
+    return ActivityLogsCompanion(
+      id: Value(id),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      action: Value(action),
+      details: details == null && nullToAbsent
+          ? const Value.absent()
+          : Value(details),
+      ipAddress: ipAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ipAddress),
+      deviceInfo: deviceInfo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceInfo),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ActivityLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivityLog(
+      id: serializer.fromJson<int>(json['id']),
+      userId: serializer.fromJson<int?>(json['userId']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      action: serializer.fromJson<String>(json['action']),
+      details: serializer.fromJson<String?>(json['details']),
+      ipAddress: serializer.fromJson<String?>(json['ipAddress']),
+      deviceInfo: serializer.fromJson<String?>(json['deviceInfo']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'userId': serializer.toJson<int?>(userId),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<String>(entityId),
+      'action': serializer.toJson<String>(action),
+      'details': serializer.toJson<String?>(details),
+      'ipAddress': serializer.toJson<String?>(ipAddress),
+      'deviceInfo': serializer.toJson<String?>(deviceInfo),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ActivityLog copyWith({
+    int? id,
+    Value<int?> userId = const Value.absent(),
+    String? entityType,
+    String? entityId,
+    String? action,
+    Value<String?> details = const Value.absent(),
+    Value<String?> ipAddress = const Value.absent(),
+    Value<String?> deviceInfo = const Value.absent(),
+    DateTime? createdAt,
+  }) => ActivityLog(
+    id: id ?? this.id,
+    userId: userId.present ? userId.value : this.userId,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    action: action ?? this.action,
+    details: details.present ? details.value : this.details,
+    ipAddress: ipAddress.present ? ipAddress.value : this.ipAddress,
+    deviceInfo: deviceInfo.present ? deviceInfo.value : this.deviceInfo,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ActivityLog copyWithCompanion(ActivityLogsCompanion data) {
+    return ActivityLog(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      action: data.action.present ? data.action.value : this.action,
+      details: data.details.present ? data.details.value : this.details,
+      ipAddress: data.ipAddress.present ? data.ipAddress.value : this.ipAddress,
+      deviceInfo: data.deviceInfo.present
+          ? data.deviceInfo.value
+          : this.deviceInfo,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityLog(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('action: $action, ')
+          ..write('details: $details, ')
+          ..write('ipAddress: $ipAddress, ')
+          ..write('deviceInfo: $deviceInfo, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    entityType,
+    entityId,
+    action,
+    details,
+    ipAddress,
+    deviceInfo,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivityLog &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.action == this.action &&
+          other.details == this.details &&
+          other.ipAddress == this.ipAddress &&
+          other.deviceInfo == this.deviceInfo &&
+          other.createdAt == this.createdAt);
+}
+
+class ActivityLogsCompanion extends UpdateCompanion<ActivityLog> {
+  final Value<int> id;
+  final Value<int?> userId;
+  final Value<String> entityType;
+  final Value<String> entityId;
+  final Value<String> action;
+  final Value<String?> details;
+  final Value<String?> ipAddress;
+  final Value<String?> deviceInfo;
+  final Value<DateTime> createdAt;
+  const ActivityLogsCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.action = const Value.absent(),
+    this.details = const Value.absent(),
+    this.ipAddress = const Value.absent(),
+    this.deviceInfo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ActivityLogsCompanion.insert({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String entityType,
+    required String entityId,
+    required String action,
+    this.details = const Value.absent(),
+    this.ipAddress = const Value.absent(),
+    this.deviceInfo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : entityType = Value(entityType),
+       entityId = Value(entityId),
+       action = Value(action);
+  static Insertable<ActivityLog> custom({
+    Expression<int>? id,
+    Expression<int>? userId,
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<String>? action,
+    Expression<String>? details,
+    Expression<String>? ipAddress,
+    Expression<String>? deviceInfo,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (action != null) 'action': action,
+      if (details != null) 'details': details,
+      if (ipAddress != null) 'ip_address': ipAddress,
+      if (deviceInfo != null) 'device_info': deviceInfo,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ActivityLogsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? userId,
+    Value<String>? entityType,
+    Value<String>? entityId,
+    Value<String>? action,
+    Value<String?>? details,
+    Value<String?>? ipAddress,
+    Value<String?>? deviceInfo,
+    Value<DateTime>? createdAt,
+  }) {
+    return ActivityLogsCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      action: action ?? this.action,
+      details: details ?? this.details,
+      ipAddress: ipAddress ?? this.ipAddress,
+      deviceInfo: deviceInfo ?? this.deviceInfo,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (details.present) {
+      map['details'] = Variable<String>(details.value);
+    }
+    if (ipAddress.present) {
+      map['ip_address'] = Variable<String>(ipAddress.value);
+    }
+    if (deviceInfo.present) {
+      map['device_info'] = Variable<String>(deviceInfo.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('action: $action, ')
+          ..write('details: $details, ')
+          ..write('ipAddress: $ipAddress, ')
+          ..write('deviceInfo: $deviceInfo, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CampaignTargetsTable extends CampaignTargets
+    with TableInfo<$CampaignTargetsTable, CampaignTarget> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CampaignTargetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _campaignIdMeta = const VerificationMeta(
+    'campaignId',
+  );
+  @override
+  late final GeneratedColumn<int> campaignId = GeneratedColumn<int>(
+    'campaign_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES campaigns (id)',
+    ),
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<int> clientId = GeneratedColumn<int>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES clients (id)',
+    ),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    campaignId,
+    clientId,
+    status,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'campaign_targets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CampaignTarget> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('campaign_id')) {
+      context.handle(
+        _campaignIdMeta,
+        campaignId.isAcceptableOrUnknown(data['campaign_id']!, _campaignIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_campaignIdMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CampaignTarget map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CampaignTarget(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      campaignId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}campaign_id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}client_id'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $CampaignTargetsTable createAlias(String alias) {
+    return $CampaignTargetsTable(attachedDatabase, alias);
+  }
+}
+
+class CampaignTarget extends DataClass implements Insertable<CampaignTarget> {
+  final int id;
+  final int campaignId;
+  final int clientId;
+  final String status;
+  final String? notes;
+  const CampaignTarget({
+    required this.id,
+    required this.campaignId,
+    required this.clientId,
+    required this.status,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['campaign_id'] = Variable<int>(campaignId);
+    map['client_id'] = Variable<int>(clientId);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  CampaignTargetsCompanion toCompanion(bool nullToAbsent) {
+    return CampaignTargetsCompanion(
+      id: Value(id),
+      campaignId: Value(campaignId),
+      clientId: Value(clientId),
+      status: Value(status),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory CampaignTarget.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CampaignTarget(
+      id: serializer.fromJson<int>(json['id']),
+      campaignId: serializer.fromJson<int>(json['campaignId']),
+      clientId: serializer.fromJson<int>(json['clientId']),
+      status: serializer.fromJson<String>(json['status']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'campaignId': serializer.toJson<int>(campaignId),
+      'clientId': serializer.toJson<int>(clientId),
+      'status': serializer.toJson<String>(status),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  CampaignTarget copyWith({
+    int? id,
+    int? campaignId,
+    int? clientId,
+    String? status,
+    Value<String?> notes = const Value.absent(),
+  }) => CampaignTarget(
+    id: id ?? this.id,
+    campaignId: campaignId ?? this.campaignId,
+    clientId: clientId ?? this.clientId,
+    status: status ?? this.status,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  CampaignTarget copyWithCompanion(CampaignTargetsCompanion data) {
+    return CampaignTarget(
+      id: data.id.present ? data.id.value : this.id,
+      campaignId: data.campaignId.present
+          ? data.campaignId.value
+          : this.campaignId,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      status: data.status.present ? data.status.value : this.status,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CampaignTarget(')
+          ..write('id: $id, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('clientId: $clientId, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, campaignId, clientId, status, notes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CampaignTarget &&
+          other.id == this.id &&
+          other.campaignId == this.campaignId &&
+          other.clientId == this.clientId &&
+          other.status == this.status &&
+          other.notes == this.notes);
+}
+
+class CampaignTargetsCompanion extends UpdateCompanion<CampaignTarget> {
+  final Value<int> id;
+  final Value<int> campaignId;
+  final Value<int> clientId;
+  final Value<String> status;
+  final Value<String?> notes;
+  const CampaignTargetsCompanion({
+    this.id = const Value.absent(),
+    this.campaignId = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+  });
+  CampaignTargetsCompanion.insert({
+    this.id = const Value.absent(),
+    required int campaignId,
+    required int clientId,
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+  }) : campaignId = Value(campaignId),
+       clientId = Value(clientId);
+  static Insertable<CampaignTarget> custom({
+    Expression<int>? id,
+    Expression<int>? campaignId,
+    Expression<int>? clientId,
+    Expression<String>? status,
+    Expression<String>? notes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (campaignId != null) 'campaign_id': campaignId,
+      if (clientId != null) 'client_id': clientId,
+      if (status != null) 'status': status,
+      if (notes != null) 'notes': notes,
+    });
+  }
+
+  CampaignTargetsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? campaignId,
+    Value<int>? clientId,
+    Value<String>? status,
+    Value<String?>? notes,
+  }) {
+    return CampaignTargetsCompanion(
+      id: id ?? this.id,
+      campaignId: campaignId ?? this.campaignId,
+      clientId: clientId ?? this.clientId,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (campaignId.present) {
+      map['campaign_id'] = Variable<int>(campaignId.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<int>(clientId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CampaignTargetsCompanion(')
+          ..write('id: $id, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('clientId: $clientId, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CampaignParticipantsTable extends CampaignParticipants
+    with TableInfo<$CampaignParticipantsTable, CampaignParticipant> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CampaignParticipantsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _campaignIdMeta = const VerificationMeta(
+    'campaignId',
+  );
+  @override
+  late final GeneratedColumn<int> campaignId = GeneratedColumn<int>(
+    'campaign_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES campaigns (id)',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('agent'),
+  );
+  static const VerificationMeta _joinedAtMeta = const VerificationMeta(
+    'joinedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> joinedAt = GeneratedColumn<DateTime>(
+    'joined_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    campaignId,
+    userId,
+    role,
+    joinedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'campaign_participants';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CampaignParticipant> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('campaign_id')) {
+      context.handle(
+        _campaignIdMeta,
+        campaignId.isAcceptableOrUnknown(data['campaign_id']!, _campaignIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_campaignIdMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    }
+    if (data.containsKey('joined_at')) {
+      context.handle(
+        _joinedAtMeta,
+        joinedAt.isAcceptableOrUnknown(data['joined_at']!, _joinedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CampaignParticipant map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CampaignParticipant(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      campaignId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}campaign_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      joinedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}joined_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CampaignParticipantsTable createAlias(String alias) {
+    return $CampaignParticipantsTable(attachedDatabase, alias);
+  }
+}
+
+class CampaignParticipant extends DataClass
+    implements Insertable<CampaignParticipant> {
+  final int id;
+  final int campaignId;
+  final int userId;
+  final String role;
+  final DateTime joinedAt;
+  const CampaignParticipant({
+    required this.id,
+    required this.campaignId,
+    required this.userId,
+    required this.role,
+    required this.joinedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['campaign_id'] = Variable<int>(campaignId);
+    map['user_id'] = Variable<int>(userId);
+    map['role'] = Variable<String>(role);
+    map['joined_at'] = Variable<DateTime>(joinedAt);
+    return map;
+  }
+
+  CampaignParticipantsCompanion toCompanion(bool nullToAbsent) {
+    return CampaignParticipantsCompanion(
+      id: Value(id),
+      campaignId: Value(campaignId),
+      userId: Value(userId),
+      role: Value(role),
+      joinedAt: Value(joinedAt),
+    );
+  }
+
+  factory CampaignParticipant.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CampaignParticipant(
+      id: serializer.fromJson<int>(json['id']),
+      campaignId: serializer.fromJson<int>(json['campaignId']),
+      userId: serializer.fromJson<int>(json['userId']),
+      role: serializer.fromJson<String>(json['role']),
+      joinedAt: serializer.fromJson<DateTime>(json['joinedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'campaignId': serializer.toJson<int>(campaignId),
+      'userId': serializer.toJson<int>(userId),
+      'role': serializer.toJson<String>(role),
+      'joinedAt': serializer.toJson<DateTime>(joinedAt),
+    };
+  }
+
+  CampaignParticipant copyWith({
+    int? id,
+    int? campaignId,
+    int? userId,
+    String? role,
+    DateTime? joinedAt,
+  }) => CampaignParticipant(
+    id: id ?? this.id,
+    campaignId: campaignId ?? this.campaignId,
+    userId: userId ?? this.userId,
+    role: role ?? this.role,
+    joinedAt: joinedAt ?? this.joinedAt,
+  );
+  CampaignParticipant copyWithCompanion(CampaignParticipantsCompanion data) {
+    return CampaignParticipant(
+      id: data.id.present ? data.id.value : this.id,
+      campaignId: data.campaignId.present
+          ? data.campaignId.value
+          : this.campaignId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      role: data.role.present ? data.role.value : this.role,
+      joinedAt: data.joinedAt.present ? data.joinedAt.value : this.joinedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CampaignParticipant(')
+          ..write('id: $id, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('userId: $userId, ')
+          ..write('role: $role, ')
+          ..write('joinedAt: $joinedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, campaignId, userId, role, joinedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CampaignParticipant &&
+          other.id == this.id &&
+          other.campaignId == this.campaignId &&
+          other.userId == this.userId &&
+          other.role == this.role &&
+          other.joinedAt == this.joinedAt);
+}
+
+class CampaignParticipantsCompanion
+    extends UpdateCompanion<CampaignParticipant> {
+  final Value<int> id;
+  final Value<int> campaignId;
+  final Value<int> userId;
+  final Value<String> role;
+  final Value<DateTime> joinedAt;
+  const CampaignParticipantsCompanion({
+    this.id = const Value.absent(),
+    this.campaignId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.role = const Value.absent(),
+    this.joinedAt = const Value.absent(),
+  });
+  CampaignParticipantsCompanion.insert({
+    this.id = const Value.absent(),
+    required int campaignId,
+    required int userId,
+    this.role = const Value.absent(),
+    this.joinedAt = const Value.absent(),
+  }) : campaignId = Value(campaignId),
+       userId = Value(userId);
+  static Insertable<CampaignParticipant> custom({
+    Expression<int>? id,
+    Expression<int>? campaignId,
+    Expression<int>? userId,
+    Expression<String>? role,
+    Expression<DateTime>? joinedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (campaignId != null) 'campaign_id': campaignId,
+      if (userId != null) 'user_id': userId,
+      if (role != null) 'role': role,
+      if (joinedAt != null) 'joined_at': joinedAt,
+    });
+  }
+
+  CampaignParticipantsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? campaignId,
+    Value<int>? userId,
+    Value<String>? role,
+    Value<DateTime>? joinedAt,
+  }) {
+    return CampaignParticipantsCompanion(
+      id: id ?? this.id,
+      campaignId: campaignId ?? this.campaignId,
+      userId: userId ?? this.userId,
+      role: role ?? this.role,
+      joinedAt: joinedAt ?? this.joinedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (campaignId.present) {
+      map['campaign_id'] = Variable<int>(campaignId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (joinedAt.present) {
+      map['joined_at'] = Variable<DateTime>(joinedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CampaignParticipantsCompanion(')
+          ..write('id: $id, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('userId: $userId, ')
+          ..write('role: $role, ')
+          ..write('joinedAt: $joinedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TaskTargetsTable extends TaskTargets
+    with TableInfo<$TaskTargetsTable, TaskTarget> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TaskTargetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tasks (id)',
+    ),
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<int> clientId = GeneratedColumn<int>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES clients (id)',
+    ),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _completionDateMeta = const VerificationMeta(
+    'completionDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completionDate =
+      GeneratedColumn<DateTime>(
+        'completion_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    taskId,
+    clientId,
+    status,
+    completionDate,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_targets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskTarget> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('completion_date')) {
+      context.handle(
+        _completionDateMeta,
+        completionDate.isAcceptableOrUnknown(
+          data['completion_date']!,
+          _completionDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaskTarget map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskTarget(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}client_id'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      completionDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completion_date'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $TaskTargetsTable createAlias(String alias) {
+    return $TaskTargetsTable(attachedDatabase, alias);
+  }
+}
+
+class TaskTarget extends DataClass implements Insertable<TaskTarget> {
+  final int id;
+  final String taskId;
+  final int clientId;
+  final String status;
+  final DateTime? completionDate;
+  final String? notes;
+  const TaskTarget({
+    required this.id,
+    required this.taskId,
+    required this.clientId,
+    required this.status,
+    this.completionDate,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['task_id'] = Variable<String>(taskId);
+    map['client_id'] = Variable<int>(clientId);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || completionDate != null) {
+      map['completion_date'] = Variable<DateTime>(completionDate);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  TaskTargetsCompanion toCompanion(bool nullToAbsent) {
+    return TaskTargetsCompanion(
+      id: Value(id),
+      taskId: Value(taskId),
+      clientId: Value(clientId),
+      status: Value(status),
+      completionDate: completionDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completionDate),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory TaskTarget.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskTarget(
+      id: serializer.fromJson<int>(json['id']),
+      taskId: serializer.fromJson<String>(json['taskId']),
+      clientId: serializer.fromJson<int>(json['clientId']),
+      status: serializer.fromJson<String>(json['status']),
+      completionDate: serializer.fromJson<DateTime?>(json['completionDate']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'taskId': serializer.toJson<String>(taskId),
+      'clientId': serializer.toJson<int>(clientId),
+      'status': serializer.toJson<String>(status),
+      'completionDate': serializer.toJson<DateTime?>(completionDate),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  TaskTarget copyWith({
+    int? id,
+    String? taskId,
+    int? clientId,
+    String? status,
+    Value<DateTime?> completionDate = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => TaskTarget(
+    id: id ?? this.id,
+    taskId: taskId ?? this.taskId,
+    clientId: clientId ?? this.clientId,
+    status: status ?? this.status,
+    completionDate: completionDate.present
+        ? completionDate.value
+        : this.completionDate,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  TaskTarget copyWithCompanion(TaskTargetsCompanion data) {
+    return TaskTarget(
+      id: data.id.present ? data.id.value : this.id,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      status: data.status.present ? data.status.value : this.status,
+      completionDate: data.completionDate.present
+          ? data.completionDate.value
+          : this.completionDate,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTarget(')
+          ..write('id: $id, ')
+          ..write('taskId: $taskId, ')
+          ..write('clientId: $clientId, ')
+          ..write('status: $status, ')
+          ..write('completionDate: $completionDate, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, taskId, clientId, status, completionDate, notes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskTarget &&
+          other.id == this.id &&
+          other.taskId == this.taskId &&
+          other.clientId == this.clientId &&
+          other.status == this.status &&
+          other.completionDate == this.completionDate &&
+          other.notes == this.notes);
+}
+
+class TaskTargetsCompanion extends UpdateCompanion<TaskTarget> {
+  final Value<int> id;
+  final Value<String> taskId;
+  final Value<int> clientId;
+  final Value<String> status;
+  final Value<DateTime?> completionDate;
+  final Value<String?> notes;
+  const TaskTargetsCompanion({
+    this.id = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.completionDate = const Value.absent(),
+    this.notes = const Value.absent(),
+  });
+  TaskTargetsCompanion.insert({
+    this.id = const Value.absent(),
+    required String taskId,
+    required int clientId,
+    this.status = const Value.absent(),
+    this.completionDate = const Value.absent(),
+    this.notes = const Value.absent(),
+  }) : taskId = Value(taskId),
+       clientId = Value(clientId);
+  static Insertable<TaskTarget> custom({
+    Expression<int>? id,
+    Expression<String>? taskId,
+    Expression<int>? clientId,
+    Expression<String>? status,
+    Expression<DateTime>? completionDate,
+    Expression<String>? notes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (taskId != null) 'task_id': taskId,
+      if (clientId != null) 'client_id': clientId,
+      if (status != null) 'status': status,
+      if (completionDate != null) 'completion_date': completionDate,
+      if (notes != null) 'notes': notes,
+    });
+  }
+
+  TaskTargetsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? taskId,
+    Value<int>? clientId,
+    Value<String>? status,
+    Value<DateTime?>? completionDate,
+    Value<String?>? notes,
+  }) {
+    return TaskTargetsCompanion(
+      id: id ?? this.id,
+      taskId: taskId ?? this.taskId,
+      clientId: clientId ?? this.clientId,
+      status: status ?? this.status,
+      completionDate: completionDate ?? this.completionDate,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<int>(clientId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (completionDate.present) {
+      map['completion_date'] = Variable<DateTime>(completionDate.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTargetsCompanion(')
+          ..write('id: $id, ')
+          ..write('taskId: $taskId, ')
+          ..write('clientId: $clientId, ')
+          ..write('status: $status, ')
+          ..write('completionDate: $completionDate, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -11785,6 +14190,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $InventoryDistributionsTable inventoryDistributions =
       $InventoryDistributionsTable(this);
   late final $UsersTable users = $UsersTable(this);
+  late final $ActivityLogsTable activityLogs = $ActivityLogsTable(this);
+  late final $CampaignTargetsTable campaignTargets = $CampaignTargetsTable(
+    this,
+  );
+  late final $CampaignParticipantsTable campaignParticipants =
+      $CampaignParticipantsTable(this);
+  late final $TaskTargetsTable taskTargets = $TaskTargetsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -11806,6 +14218,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     inventoryAssignments,
     inventoryDistributions,
     users,
+    activityLogs,
+    campaignTargets,
+    campaignParticipants,
+    taskTargets,
   ];
 }
 
@@ -11865,6 +14281,7 @@ typedef $$ClientsTableCreateCompanionBuilder =
       Value<String?> oilSalesIncreaseRequirements,
       Value<String?> opinionAljabaliOils,
       Value<String?> opinionCompetitorOils,
+      Value<String?> metadata,
       Value<bool> isDraft,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -11925,10 +14342,54 @@ typedef $$ClientsTableUpdateCompanionBuilder =
       Value<String?> oilSalesIncreaseRequirements,
       Value<String?> opinionAljabaliOils,
       Value<String?> opinionCompetitorOils,
+      Value<String?> metadata,
       Value<bool> isDraft,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
+
+final class $$ClientsTableReferences
+    extends BaseReferences<_$AppDatabase, $ClientsTable, Client> {
+  $$ClientsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$CampaignTargetsTable, List<CampaignTarget>>
+  _campaignTargetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.campaignTargets,
+    aliasName: $_aliasNameGenerator(db.clients.id, db.campaignTargets.clientId),
+  );
+
+  $$CampaignTargetsTableProcessedTableManager get campaignTargetsRefs {
+    final manager = $$CampaignTargetsTableTableManager(
+      $_db,
+      $_db.campaignTargets,
+    ).filter((f) => f.clientId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _campaignTargetsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TaskTargetsTable, List<TaskTarget>>
+  _taskTargetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.taskTargets,
+    aliasName: $_aliasNameGenerator(db.clients.id, db.taskTargets.clientId),
+  );
+
+  $$TaskTargetsTableProcessedTableManager get taskTargetsRefs {
+    final manager = $$TaskTargetsTableTableManager(
+      $_db,
+      $_db.taskTargets,
+    ).filter((f) => f.clientId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_taskTargetsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
 
 class $$ClientsTableFilterComposer
     extends Composer<_$AppDatabase, $ClientsTable> {
@@ -12216,6 +14677,11 @@ class $$ClientsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get metadata => $composableBuilder(
+    column: $table.metadata,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<bool> get isDraft => $composableBuilder(
     column: $table.isDraft,
     builder: (column) => ColumnFilters(column),
@@ -12230,6 +14696,56 @@ class $$ClientsTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> campaignTargetsRefs(
+    Expression<bool> Function($$CampaignTargetsTableFilterComposer f) f,
+  ) {
+    final $$CampaignTargetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.campaignTargets,
+      getReferencedColumn: (t) => t.clientId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignTargetsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaignTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> taskTargetsRefs(
+    Expression<bool> Function($$TaskTargetsTableFilterComposer f) f,
+  ) {
+    final $$TaskTargetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.taskTargets,
+      getReferencedColumn: (t) => t.clientId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TaskTargetsTableFilterComposer(
+            $db: $db,
+            $table: $db.taskTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ClientsTableOrderingComposer
@@ -12512,6 +15028,11 @@ class $$ClientsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get metadata => $composableBuilder(
+    column: $table.metadata,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isDraft => $composableBuilder(
     column: $table.isDraft,
     builder: (column) => ColumnOrderings(column),
@@ -12775,6 +15296,9 @@ class $$ClientsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get metadata =>
+      $composableBuilder(column: $table.metadata, builder: (column) => column);
+
   GeneratedColumn<bool> get isDraft =>
       $composableBuilder(column: $table.isDraft, builder: (column) => column);
 
@@ -12783,6 +15307,56 @@ class $$ClientsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> campaignTargetsRefs<T extends Object>(
+    Expression<T> Function($$CampaignTargetsTableAnnotationComposer a) f,
+  ) {
+    final $$CampaignTargetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.campaignTargets,
+      getReferencedColumn: (t) => t.clientId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignTargetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaignTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> taskTargetsRefs<T extends Object>(
+    Expression<T> Function($$TaskTargetsTableAnnotationComposer a) f,
+  ) {
+    final $$TaskTargetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.taskTargets,
+      getReferencedColumn: (t) => t.clientId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TaskTargetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.taskTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ClientsTableTableManager
@@ -12796,9 +15370,12 @@ class $$ClientsTableTableManager
           $$ClientsTableAnnotationComposer,
           $$ClientsTableCreateCompanionBuilder,
           $$ClientsTableUpdateCompanionBuilder,
-          (Client, BaseReferences<_$AppDatabase, $ClientsTable, Client>),
+          (Client, $$ClientsTableReferences),
           Client,
-          PrefetchHooks Function()
+          PrefetchHooks Function({
+            bool campaignTargetsRefs,
+            bool taskTargetsRefs,
+          })
         > {
   $$ClientsTableTableManager(_$AppDatabase db, $ClientsTable table)
     : super(
@@ -12871,6 +15448,7 @@ class $$ClientsTableTableManager
                     const Value.absent(),
                 Value<String?> opinionAljabaliOils = const Value.absent(),
                 Value<String?> opinionCompetitorOils = const Value.absent(),
+                Value<String?> metadata = const Value.absent(),
                 Value<bool> isDraft = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -12929,6 +15507,7 @@ class $$ClientsTableTableManager
                 oilSalesIncreaseRequirements: oilSalesIncreaseRequirements,
                 opinionAljabaliOils: opinionAljabaliOils,
                 opinionCompetitorOils: opinionCompetitorOils,
+                metadata: metadata,
                 isDraft: isDraft,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -12993,6 +15572,7 @@ class $$ClientsTableTableManager
                     const Value.absent(),
                 Value<String?> opinionAljabaliOils = const Value.absent(),
                 Value<String?> opinionCompetitorOils = const Value.absent(),
+                Value<String?> metadata = const Value.absent(),
                 Value<bool> isDraft = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -13051,14 +15631,76 @@ class $$ClientsTableTableManager
                 oilSalesIncreaseRequirements: oilSalesIncreaseRequirements,
                 opinionAljabaliOils: opinionAljabaliOils,
                 opinionCompetitorOils: opinionCompetitorOils,
+                metadata: metadata,
                 isDraft: isDraft,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ClientsTableReferences(db, table, e),
+                ),
+              )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback:
+              ({campaignTargetsRefs = false, taskTargetsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (campaignTargetsRefs) db.campaignTargets,
+                    if (taskTargetsRefs) db.taskTargets,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (campaignTargetsRefs)
+                        await $_getPrefetchedData<
+                          Client,
+                          $ClientsTable,
+                          CampaignTarget
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ClientsTableReferences
+                              ._campaignTargetsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ClientsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).campaignTargetsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.clientId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (taskTargetsRefs)
+                        await $_getPrefetchedData<
+                          Client,
+                          $ClientsTable,
+                          TaskTarget
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ClientsTableReferences
+                              ._taskTargetsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ClientsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).taskTargetsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.clientId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
         ),
       );
 }
@@ -13073,9 +15715,9 @@ typedef $$ClientsTableProcessedTableManager =
       $$ClientsTableAnnotationComposer,
       $$ClientsTableCreateCompanionBuilder,
       $$ClientsTableUpdateCompanionBuilder,
-      (Client, BaseReferences<_$AppDatabase, $ClientsTable, Client>),
+      (Client, $$ClientsTableReferences),
       Client,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool campaignTargetsRefs, bool taskTargetsRefs})
     >;
 typedef $$CampaignsTableCreateCompanionBuilder =
     CampaignsCompanion Function({
@@ -13090,6 +15732,13 @@ typedef $$CampaignsTableCreateCompanionBuilder =
       Value<double> budget,
       Value<int> progress,
       Value<String?> location,
+      Value<int?> creatorId,
+      Value<int?> updatedBy,
+      Value<String?> deviceInfo,
+      Value<String?> ipAddress,
+      Value<String?> source,
+      Value<String?> metadata,
+      Value<String?> objectives,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -13106,9 +15755,72 @@ typedef $$CampaignsTableUpdateCompanionBuilder =
       Value<double> budget,
       Value<int> progress,
       Value<String?> location,
+      Value<int?> creatorId,
+      Value<int?> updatedBy,
+      Value<String?> deviceInfo,
+      Value<String?> ipAddress,
+      Value<String?> source,
+      Value<String?> metadata,
+      Value<String?> objectives,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
+
+final class $$CampaignsTableReferences
+    extends BaseReferences<_$AppDatabase, $CampaignsTable, Campaign> {
+  $$CampaignsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$CampaignTargetsTable, List<CampaignTarget>>
+  _campaignTargetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.campaignTargets,
+    aliasName: $_aliasNameGenerator(
+      db.campaigns.id,
+      db.campaignTargets.campaignId,
+    ),
+  );
+
+  $$CampaignTargetsTableProcessedTableManager get campaignTargetsRefs {
+    final manager = $$CampaignTargetsTableTableManager(
+      $_db,
+      $_db.campaignTargets,
+    ).filter((f) => f.campaignId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _campaignTargetsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $CampaignParticipantsTable,
+    List<CampaignParticipant>
+  >
+  _campaignParticipantsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.campaignParticipants,
+        aliasName: $_aliasNameGenerator(
+          db.campaigns.id,
+          db.campaignParticipants.campaignId,
+        ),
+      );
+
+  $$CampaignParticipantsTableProcessedTableManager
+  get campaignParticipantsRefs {
+    final manager = $$CampaignParticipantsTableTableManager(
+      $_db,
+      $_db.campaignParticipants,
+    ).filter((f) => f.campaignId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _campaignParticipantsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
 
 class $$CampaignsTableFilterComposer
     extends Composer<_$AppDatabase, $CampaignsTable> {
@@ -13174,6 +15886,41 @@ class $$CampaignsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get creatorId => $composableBuilder(
+    column: $table.creatorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceInfo => $composableBuilder(
+    column: $table.deviceInfo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ipAddress => $composableBuilder(
+    column: $table.ipAddress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metadata => $composableBuilder(
+    column: $table.metadata,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get objectives => $composableBuilder(
+    column: $table.objectives,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -13183,6 +15930,56 @@ class $$CampaignsTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> campaignTargetsRefs(
+    Expression<bool> Function($$CampaignTargetsTableFilterComposer f) f,
+  ) {
+    final $$CampaignTargetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.campaignTargets,
+      getReferencedColumn: (t) => t.campaignId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignTargetsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaignTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> campaignParticipantsRefs(
+    Expression<bool> Function($$CampaignParticipantsTableFilterComposer f) f,
+  ) {
+    final $$CampaignParticipantsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.campaignParticipants,
+      getReferencedColumn: (t) => t.campaignId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignParticipantsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaignParticipants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CampaignsTableOrderingComposer
@@ -13249,6 +16046,41 @@ class $$CampaignsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get creatorId => $composableBuilder(
+    column: $table.creatorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceInfo => $composableBuilder(
+    column: $table.deviceInfo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ipAddress => $composableBuilder(
+    column: $table.ipAddress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metadata => $composableBuilder(
+    column: $table.metadata,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get objectives => $composableBuilder(
+    column: $table.objectives,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -13306,11 +16138,87 @@ class $$CampaignsTableAnnotationComposer
   GeneratedColumn<String> get location =>
       $composableBuilder(column: $table.location, builder: (column) => column);
 
+  GeneratedColumn<int> get creatorId =>
+      $composableBuilder(column: $table.creatorId, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceInfo => $composableBuilder(
+    column: $table.deviceInfo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ipAddress =>
+      $composableBuilder(column: $table.ipAddress, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get metadata =>
+      $composableBuilder(column: $table.metadata, builder: (column) => column);
+
+  GeneratedColumn<String> get objectives => $composableBuilder(
+    column: $table.objectives,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> campaignTargetsRefs<T extends Object>(
+    Expression<T> Function($$CampaignTargetsTableAnnotationComposer a) f,
+  ) {
+    final $$CampaignTargetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.campaignTargets,
+      getReferencedColumn: (t) => t.campaignId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignTargetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaignTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> campaignParticipantsRefs<T extends Object>(
+    Expression<T> Function($$CampaignParticipantsTableAnnotationComposer a) f,
+  ) {
+    final $$CampaignParticipantsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.campaignParticipants,
+          getReferencedColumn: (t) => t.campaignId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CampaignParticipantsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.campaignParticipants,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CampaignsTableTableManager
@@ -13324,9 +16232,12 @@ class $$CampaignsTableTableManager
           $$CampaignsTableAnnotationComposer,
           $$CampaignsTableCreateCompanionBuilder,
           $$CampaignsTableUpdateCompanionBuilder,
-          (Campaign, BaseReferences<_$AppDatabase, $CampaignsTable, Campaign>),
+          (Campaign, $$CampaignsTableReferences),
           Campaign,
-          PrefetchHooks Function()
+          PrefetchHooks Function({
+            bool campaignTargetsRefs,
+            bool campaignParticipantsRefs,
+          })
         > {
   $$CampaignsTableTableManager(_$AppDatabase db, $CampaignsTable table)
     : super(
@@ -13352,6 +16263,13 @@ class $$CampaignsTableTableManager
                 Value<double> budget = const Value.absent(),
                 Value<int> progress = const Value.absent(),
                 Value<String?> location = const Value.absent(),
+                Value<int?> creatorId = const Value.absent(),
+                Value<int?> updatedBy = const Value.absent(),
+                Value<String?> deviceInfo = const Value.absent(),
+                Value<String?> ipAddress = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                Value<String?> metadata = const Value.absent(),
+                Value<String?> objectives = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => CampaignsCompanion(
@@ -13366,6 +16284,13 @@ class $$CampaignsTableTableManager
                 budget: budget,
                 progress: progress,
                 location: location,
+                creatorId: creatorId,
+                updatedBy: updatedBy,
+                deviceInfo: deviceInfo,
+                ipAddress: ipAddress,
+                source: source,
+                metadata: metadata,
+                objectives: objectives,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -13382,6 +16307,13 @@ class $$CampaignsTableTableManager
                 Value<double> budget = const Value.absent(),
                 Value<int> progress = const Value.absent(),
                 Value<String?> location = const Value.absent(),
+                Value<int?> creatorId = const Value.absent(),
+                Value<int?> updatedBy = const Value.absent(),
+                Value<String?> deviceInfo = const Value.absent(),
+                Value<String?> ipAddress = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                Value<String?> metadata = const Value.absent(),
+                Value<String?> objectives = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => CampaignsCompanion.insert(
@@ -13396,13 +16328,84 @@ class $$CampaignsTableTableManager
                 budget: budget,
                 progress: progress,
                 location: location,
+                creatorId: creatorId,
+                updatedBy: updatedBy,
+                deviceInfo: deviceInfo,
+                ipAddress: ipAddress,
+                source: source,
+                metadata: metadata,
+                objectives: objectives,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CampaignsTableReferences(db, table, e),
+                ),
+              )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback:
+              ({
+                campaignTargetsRefs = false,
+                campaignParticipantsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (campaignTargetsRefs) db.campaignTargets,
+                    if (campaignParticipantsRefs) db.campaignParticipants,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (campaignTargetsRefs)
+                        await $_getPrefetchedData<
+                          Campaign,
+                          $CampaignsTable,
+                          CampaignTarget
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CampaignsTableReferences
+                              ._campaignTargetsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CampaignsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).campaignTargetsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.campaignId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (campaignParticipantsRefs)
+                        await $_getPrefetchedData<
+                          Campaign,
+                          $CampaignsTable,
+                          CampaignParticipant
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CampaignsTableReferences
+                              ._campaignParticipantsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CampaignsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).campaignParticipantsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.campaignId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
         ),
       );
 }
@@ -13417,9 +16420,12 @@ typedef $$CampaignsTableProcessedTableManager =
       $$CampaignsTableAnnotationComposer,
       $$CampaignsTableCreateCompanionBuilder,
       $$CampaignsTableUpdateCompanionBuilder,
-      (Campaign, BaseReferences<_$AppDatabase, $CampaignsTable, Campaign>),
+      (Campaign, $$CampaignsTableReferences),
       Campaign,
-      PrefetchHooks Function()
+      PrefetchHooks Function({
+        bool campaignTargetsRefs,
+        bool campaignParticipantsRefs,
+      })
     >;
 typedef $$TasksTableCreateCompanionBuilder =
     TasksCompanion Function({
@@ -13436,6 +16442,13 @@ typedef $$TasksTableCreateCompanionBuilder =
       Value<int?> campaignId,
       Value<int?> clientId,
       Value<int?> assigneeId,
+      Value<int?> creatorId,
+      Value<int?> updatedBy,
+      Value<String?> source,
+      Value<bool> isBonus,
+      Value<int?> bonusPoints,
+      Value<String> targetType,
+      Value<String?> metadata,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -13455,6 +16468,13 @@ typedef $$TasksTableUpdateCompanionBuilder =
       Value<int?> campaignId,
       Value<int?> clientId,
       Value<int?> assigneeId,
+      Value<int?> creatorId,
+      Value<int?> updatedBy,
+      Value<String?> source,
+      Value<bool> isBonus,
+      Value<int?> bonusPoints,
+      Value<String> targetType,
+      Value<String?> metadata,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -13478,6 +16498,24 @@ final class $$TasksTableReferences
     ).filter((f) => f.taskId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_subTasksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TaskTargetsTable, List<TaskTarget>>
+  _taskTargetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.taskTargets,
+    aliasName: $_aliasNameGenerator(db.tasks.id, db.taskTargets.taskId),
+  );
+
+  $$TaskTargetsTableProcessedTableManager get taskTargetsRefs {
+    final manager = $$TaskTargetsTableTableManager(
+      $_db,
+      $_db.taskTargets,
+    ).filter((f) => f.taskId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_taskTargetsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -13557,6 +16595,41 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get creatorId => $composableBuilder(
+    column: $table.creatorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isBonus => $composableBuilder(
+    column: $table.isBonus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bonusPoints => $composableBuilder(
+    column: $table.bonusPoints,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metadata => $composableBuilder(
+    column: $table.metadata,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -13583,6 +16656,31 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
           }) => $$SubTasksTableFilterComposer(
             $db: $db,
             $table: $db.subTasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> taskTargetsRefs(
+    Expression<bool> Function($$TaskTargetsTableFilterComposer f) f,
+  ) {
+    final $$TaskTargetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.taskTargets,
+      getReferencedColumn: (t) => t.taskId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TaskTargetsTableFilterComposer(
+            $db: $db,
+            $table: $db.taskTargets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -13667,6 +16765,41 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get creatorId => $composableBuilder(
+    column: $table.creatorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isBonus => $composableBuilder(
+    column: $table.isBonus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bonusPoints => $composableBuilder(
+    column: $table.bonusPoints,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metadata => $composableBuilder(
+    column: $table.metadata,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -13736,6 +16869,31 @@ class $$TasksTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get creatorId =>
+      $composableBuilder(column: $table.creatorId, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<bool> get isBonus =>
+      $composableBuilder(column: $table.isBonus, builder: (column) => column);
+
+  GeneratedColumn<int> get bonusPoints => $composableBuilder(
+    column: $table.bonusPoints,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get metadata =>
+      $composableBuilder(column: $table.metadata, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -13766,6 +16924,31 @@ class $$TasksTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> taskTargetsRefs<T extends Object>(
+    Expression<T> Function($$TaskTargetsTableAnnotationComposer a) f,
+  ) {
+    final $$TaskTargetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.taskTargets,
+      getReferencedColumn: (t) => t.taskId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TaskTargetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.taskTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TasksTableTableManager
@@ -13781,7 +16964,7 @@ class $$TasksTableTableManager
           $$TasksTableUpdateCompanionBuilder,
           (Task, $$TasksTableReferences),
           Task,
-          PrefetchHooks Function({bool subTasksRefs})
+          PrefetchHooks Function({bool subTasksRefs, bool taskTargetsRefs})
         > {
   $$TasksTableTableManager(_$AppDatabase db, $TasksTable table)
     : super(
@@ -13809,6 +16992,13 @@ class $$TasksTableTableManager
                 Value<int?> campaignId = const Value.absent(),
                 Value<int?> clientId = const Value.absent(),
                 Value<int?> assigneeId = const Value.absent(),
+                Value<int?> creatorId = const Value.absent(),
+                Value<int?> updatedBy = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                Value<bool> isBonus = const Value.absent(),
+                Value<int?> bonusPoints = const Value.absent(),
+                Value<String> targetType = const Value.absent(),
+                Value<String?> metadata = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -13826,6 +17016,13 @@ class $$TasksTableTableManager
                 campaignId: campaignId,
                 clientId: clientId,
                 assigneeId: assigneeId,
+                creatorId: creatorId,
+                updatedBy: updatedBy,
+                source: source,
+                isBonus: isBonus,
+                bonusPoints: bonusPoints,
+                targetType: targetType,
+                metadata: metadata,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -13845,6 +17042,13 @@ class $$TasksTableTableManager
                 Value<int?> campaignId = const Value.absent(),
                 Value<int?> clientId = const Value.absent(),
                 Value<int?> assigneeId = const Value.absent(),
+                Value<int?> creatorId = const Value.absent(),
+                Value<int?> updatedBy = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                Value<bool> isBonus = const Value.absent(),
+                Value<int?> bonusPoints = const Value.absent(),
+                Value<String> targetType = const Value.absent(),
+                Value<String?> metadata = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -13862,6 +17066,13 @@ class $$TasksTableTableManager
                 campaignId: campaignId,
                 clientId: clientId,
                 assigneeId: assigneeId,
+                creatorId: creatorId,
+                updatedBy: updatedBy,
+                source: source,
+                isBonus: isBonus,
+                bonusPoints: bonusPoints,
+                targetType: targetType,
+                metadata: metadata,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -13872,28 +17083,59 @@ class $$TasksTableTableManager
                     (e.readTable(table), $$TasksTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({subTasksRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (subTasksRefs) db.subTasks],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (subTasksRefs)
-                    await $_getPrefetchedData<Task, $TasksTable, SubTask>(
-                      currentTable: table,
-                      referencedTable: $$TasksTableReferences
-                          ._subTasksRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$TasksTableReferences(db, table, p0).subTasksRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.taskId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({subTasksRefs = false, taskTargetsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (subTasksRefs) db.subTasks,
+                    if (taskTargetsRefs) db.taskTargets,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (subTasksRefs)
+                        await $_getPrefetchedData<Task, $TasksTable, SubTask>(
+                          currentTable: table,
+                          referencedTable: $$TasksTableReferences
+                              ._subTasksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TasksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).subTasksRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.taskId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (taskTargetsRefs)
+                        await $_getPrefetchedData<
+                          Task,
+                          $TasksTable,
+                          TaskTarget
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TasksTableReferences
+                              ._taskTargetsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TasksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).taskTargetsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.taskId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -13910,7 +17152,7 @@ typedef $$TasksTableProcessedTableManager =
       $$TasksTableUpdateCompanionBuilder,
       (Task, $$TasksTableReferences),
       Task,
-      PrefetchHooks Function({bool subTasksRefs})
+      PrefetchHooks Function({bool subTasksRefs, bool taskTargetsRefs})
     >;
 typedef $$FieldReportsTableCreateCompanionBuilder =
     FieldReportsCompanion Function({
@@ -17520,6 +20762,1448 @@ typedef $$UsersTableProcessedTableManager =
       User,
       PrefetchHooks Function()
     >;
+typedef $$ActivityLogsTableCreateCompanionBuilder =
+    ActivityLogsCompanion Function({
+      Value<int> id,
+      Value<int?> userId,
+      required String entityType,
+      required String entityId,
+      required String action,
+      Value<String?> details,
+      Value<String?> ipAddress,
+      Value<String?> deviceInfo,
+      Value<DateTime> createdAt,
+    });
+typedef $$ActivityLogsTableUpdateCompanionBuilder =
+    ActivityLogsCompanion Function({
+      Value<int> id,
+      Value<int?> userId,
+      Value<String> entityType,
+      Value<String> entityId,
+      Value<String> action,
+      Value<String?> details,
+      Value<String?> ipAddress,
+      Value<String?> deviceInfo,
+      Value<DateTime> createdAt,
+    });
+
+class $$ActivityLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivityLogsTable> {
+  $$ActivityLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get details => $composableBuilder(
+    column: $table.details,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ipAddress => $composableBuilder(
+    column: $table.ipAddress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceInfo => $composableBuilder(
+    column: $table.deviceInfo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ActivityLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivityLogsTable> {
+  $$ActivityLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get details => $composableBuilder(
+    column: $table.details,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ipAddress => $composableBuilder(
+    column: $table.ipAddress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceInfo => $composableBuilder(
+    column: $table.deviceInfo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ActivityLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivityLogsTable> {
+  $$ActivityLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get details =>
+      $composableBuilder(column: $table.details, builder: (column) => column);
+
+  GeneratedColumn<String> get ipAddress =>
+      $composableBuilder(column: $table.ipAddress, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceInfo => $composableBuilder(
+    column: $table.deviceInfo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ActivityLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActivityLogsTable,
+          ActivityLog,
+          $$ActivityLogsTableFilterComposer,
+          $$ActivityLogsTableOrderingComposer,
+          $$ActivityLogsTableAnnotationComposer,
+          $$ActivityLogsTableCreateCompanionBuilder,
+          $$ActivityLogsTableUpdateCompanionBuilder,
+          (
+            ActivityLog,
+            BaseReferences<_$AppDatabase, $ActivityLogsTable, ActivityLog>,
+          ),
+          ActivityLog,
+          PrefetchHooks Function()
+        > {
+  $$ActivityLogsTableTableManager(_$AppDatabase db, $ActivityLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivityLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActivityLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActivityLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<String> entityType = const Value.absent(),
+                Value<String> entityId = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String?> details = const Value.absent(),
+                Value<String?> ipAddress = const Value.absent(),
+                Value<String?> deviceInfo = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ActivityLogsCompanion(
+                id: id,
+                userId: userId,
+                entityType: entityType,
+                entityId: entityId,
+                action: action,
+                details: details,
+                ipAddress: ipAddress,
+                deviceInfo: deviceInfo,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                required String entityType,
+                required String entityId,
+                required String action,
+                Value<String?> details = const Value.absent(),
+                Value<String?> ipAddress = const Value.absent(),
+                Value<String?> deviceInfo = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ActivityLogsCompanion.insert(
+                id: id,
+                userId: userId,
+                entityType: entityType,
+                entityId: entityId,
+                action: action,
+                details: details,
+                ipAddress: ipAddress,
+                deviceInfo: deviceInfo,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ActivityLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActivityLogsTable,
+      ActivityLog,
+      $$ActivityLogsTableFilterComposer,
+      $$ActivityLogsTableOrderingComposer,
+      $$ActivityLogsTableAnnotationComposer,
+      $$ActivityLogsTableCreateCompanionBuilder,
+      $$ActivityLogsTableUpdateCompanionBuilder,
+      (
+        ActivityLog,
+        BaseReferences<_$AppDatabase, $ActivityLogsTable, ActivityLog>,
+      ),
+      ActivityLog,
+      PrefetchHooks Function()
+    >;
+typedef $$CampaignTargetsTableCreateCompanionBuilder =
+    CampaignTargetsCompanion Function({
+      Value<int> id,
+      required int campaignId,
+      required int clientId,
+      Value<String> status,
+      Value<String?> notes,
+    });
+typedef $$CampaignTargetsTableUpdateCompanionBuilder =
+    CampaignTargetsCompanion Function({
+      Value<int> id,
+      Value<int> campaignId,
+      Value<int> clientId,
+      Value<String> status,
+      Value<String?> notes,
+    });
+
+final class $$CampaignTargetsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $CampaignTargetsTable, CampaignTarget> {
+  $$CampaignTargetsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CampaignsTable _campaignIdTable(_$AppDatabase db) =>
+      db.campaigns.createAlias(
+        $_aliasNameGenerator(db.campaignTargets.campaignId, db.campaigns.id),
+      );
+
+  $$CampaignsTableProcessedTableManager get campaignId {
+    final $_column = $_itemColumn<int>('campaign_id')!;
+
+    final manager = $$CampaignsTableTableManager(
+      $_db,
+      $_db.campaigns,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_campaignIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ClientsTable _clientIdTable(_$AppDatabase db) =>
+      db.clients.createAlias(
+        $_aliasNameGenerator(db.campaignTargets.clientId, db.clients.id),
+      );
+
+  $$ClientsTableProcessedTableManager get clientId {
+    final $_column = $_itemColumn<int>('client_id')!;
+
+    final manager = $$ClientsTableTableManager(
+      $_db,
+      $_db.clients,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_clientIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CampaignTargetsTableFilterComposer
+    extends Composer<_$AppDatabase, $CampaignTargetsTable> {
+  $$CampaignTargetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CampaignsTableFilterComposer get campaignId {
+    final $$CampaignsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.campaignId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ClientsTableFilterComposer get clientId {
+    final $$ClientsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.clientId,
+      referencedTable: $db.clients,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ClientsTableFilterComposer(
+            $db: $db,
+            $table: $db.clients,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignTargetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CampaignTargetsTable> {
+  $$CampaignTargetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CampaignsTableOrderingComposer get campaignId {
+    final $$CampaignsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.campaignId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableOrderingComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ClientsTableOrderingComposer get clientId {
+    final $$ClientsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.clientId,
+      referencedTable: $db.clients,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ClientsTableOrderingComposer(
+            $db: $db,
+            $table: $db.clients,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignTargetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CampaignTargetsTable> {
+  $$CampaignTargetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$CampaignsTableAnnotationComposer get campaignId {
+    final $$CampaignsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.campaignId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ClientsTableAnnotationComposer get clientId {
+    final $$ClientsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.clientId,
+      referencedTable: $db.clients,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ClientsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.clients,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignTargetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CampaignTargetsTable,
+          CampaignTarget,
+          $$CampaignTargetsTableFilterComposer,
+          $$CampaignTargetsTableOrderingComposer,
+          $$CampaignTargetsTableAnnotationComposer,
+          $$CampaignTargetsTableCreateCompanionBuilder,
+          $$CampaignTargetsTableUpdateCompanionBuilder,
+          (CampaignTarget, $$CampaignTargetsTableReferences),
+          CampaignTarget,
+          PrefetchHooks Function({bool campaignId, bool clientId})
+        > {
+  $$CampaignTargetsTableTableManager(
+    _$AppDatabase db,
+    $CampaignTargetsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CampaignTargetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CampaignTargetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CampaignTargetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> campaignId = const Value.absent(),
+                Value<int> clientId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => CampaignTargetsCompanion(
+                id: id,
+                campaignId: campaignId,
+                clientId: clientId,
+                status: status,
+                notes: notes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int campaignId,
+                required int clientId,
+                Value<String> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => CampaignTargetsCompanion.insert(
+                id: id,
+                campaignId: campaignId,
+                clientId: clientId,
+                status: status,
+                notes: notes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CampaignTargetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({campaignId = false, clientId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (campaignId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.campaignId,
+                                referencedTable:
+                                    $$CampaignTargetsTableReferences
+                                        ._campaignIdTable(db),
+                                referencedColumn:
+                                    $$CampaignTargetsTableReferences
+                                        ._campaignIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (clientId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.clientId,
+                                referencedTable:
+                                    $$CampaignTargetsTableReferences
+                                        ._clientIdTable(db),
+                                referencedColumn:
+                                    $$CampaignTargetsTableReferences
+                                        ._clientIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CampaignTargetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CampaignTargetsTable,
+      CampaignTarget,
+      $$CampaignTargetsTableFilterComposer,
+      $$CampaignTargetsTableOrderingComposer,
+      $$CampaignTargetsTableAnnotationComposer,
+      $$CampaignTargetsTableCreateCompanionBuilder,
+      $$CampaignTargetsTableUpdateCompanionBuilder,
+      (CampaignTarget, $$CampaignTargetsTableReferences),
+      CampaignTarget,
+      PrefetchHooks Function({bool campaignId, bool clientId})
+    >;
+typedef $$CampaignParticipantsTableCreateCompanionBuilder =
+    CampaignParticipantsCompanion Function({
+      Value<int> id,
+      required int campaignId,
+      required int userId,
+      Value<String> role,
+      Value<DateTime> joinedAt,
+    });
+typedef $$CampaignParticipantsTableUpdateCompanionBuilder =
+    CampaignParticipantsCompanion Function({
+      Value<int> id,
+      Value<int> campaignId,
+      Value<int> userId,
+      Value<String> role,
+      Value<DateTime> joinedAt,
+    });
+
+final class $$CampaignParticipantsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CampaignParticipantsTable,
+          CampaignParticipant
+        > {
+  $$CampaignParticipantsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CampaignsTable _campaignIdTable(_$AppDatabase db) =>
+      db.campaigns.createAlias(
+        $_aliasNameGenerator(
+          db.campaignParticipants.campaignId,
+          db.campaigns.id,
+        ),
+      );
+
+  $$CampaignsTableProcessedTableManager get campaignId {
+    final $_column = $_itemColumn<int>('campaign_id')!;
+
+    final manager = $$CampaignsTableTableManager(
+      $_db,
+      $_db.campaigns,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_campaignIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CampaignParticipantsTableFilterComposer
+    extends Composer<_$AppDatabase, $CampaignParticipantsTable> {
+  $$CampaignParticipantsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get joinedAt => $composableBuilder(
+    column: $table.joinedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CampaignsTableFilterComposer get campaignId {
+    final $$CampaignsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.campaignId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignParticipantsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CampaignParticipantsTable> {
+  $$CampaignParticipantsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get joinedAt => $composableBuilder(
+    column: $table.joinedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CampaignsTableOrderingComposer get campaignId {
+    final $$CampaignsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.campaignId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableOrderingComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignParticipantsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CampaignParticipantsTable> {
+  $$CampaignParticipantsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get joinedAt =>
+      $composableBuilder(column: $table.joinedAt, builder: (column) => column);
+
+  $$CampaignsTableAnnotationComposer get campaignId {
+    final $$CampaignsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.campaignId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignParticipantsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CampaignParticipantsTable,
+          CampaignParticipant,
+          $$CampaignParticipantsTableFilterComposer,
+          $$CampaignParticipantsTableOrderingComposer,
+          $$CampaignParticipantsTableAnnotationComposer,
+          $$CampaignParticipantsTableCreateCompanionBuilder,
+          $$CampaignParticipantsTableUpdateCompanionBuilder,
+          (CampaignParticipant, $$CampaignParticipantsTableReferences),
+          CampaignParticipant,
+          PrefetchHooks Function({bool campaignId})
+        > {
+  $$CampaignParticipantsTableTableManager(
+    _$AppDatabase db,
+    $CampaignParticipantsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CampaignParticipantsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CampaignParticipantsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CampaignParticipantsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> campaignId = const Value.absent(),
+                Value<int> userId = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<DateTime> joinedAt = const Value.absent(),
+              }) => CampaignParticipantsCompanion(
+                id: id,
+                campaignId: campaignId,
+                userId: userId,
+                role: role,
+                joinedAt: joinedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int campaignId,
+                required int userId,
+                Value<String> role = const Value.absent(),
+                Value<DateTime> joinedAt = const Value.absent(),
+              }) => CampaignParticipantsCompanion.insert(
+                id: id,
+                campaignId: campaignId,
+                userId: userId,
+                role: role,
+                joinedAt: joinedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CampaignParticipantsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({campaignId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (campaignId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.campaignId,
+                                referencedTable:
+                                    $$CampaignParticipantsTableReferences
+                                        ._campaignIdTable(db),
+                                referencedColumn:
+                                    $$CampaignParticipantsTableReferences
+                                        ._campaignIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CampaignParticipantsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CampaignParticipantsTable,
+      CampaignParticipant,
+      $$CampaignParticipantsTableFilterComposer,
+      $$CampaignParticipantsTableOrderingComposer,
+      $$CampaignParticipantsTableAnnotationComposer,
+      $$CampaignParticipantsTableCreateCompanionBuilder,
+      $$CampaignParticipantsTableUpdateCompanionBuilder,
+      (CampaignParticipant, $$CampaignParticipantsTableReferences),
+      CampaignParticipant,
+      PrefetchHooks Function({bool campaignId})
+    >;
+typedef $$TaskTargetsTableCreateCompanionBuilder =
+    TaskTargetsCompanion Function({
+      Value<int> id,
+      required String taskId,
+      required int clientId,
+      Value<String> status,
+      Value<DateTime?> completionDate,
+      Value<String?> notes,
+    });
+typedef $$TaskTargetsTableUpdateCompanionBuilder =
+    TaskTargetsCompanion Function({
+      Value<int> id,
+      Value<String> taskId,
+      Value<int> clientId,
+      Value<String> status,
+      Value<DateTime?> completionDate,
+      Value<String?> notes,
+    });
+
+final class $$TaskTargetsTableReferences
+    extends BaseReferences<_$AppDatabase, $TaskTargetsTable, TaskTarget> {
+  $$TaskTargetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TasksTable _taskIdTable(_$AppDatabase db) => db.tasks.createAlias(
+    $_aliasNameGenerator(db.taskTargets.taskId, db.tasks.id),
+  );
+
+  $$TasksTableProcessedTableManager get taskId {
+    final $_column = $_itemColumn<String>('task_id')!;
+
+    final manager = $$TasksTableTableManager(
+      $_db,
+      $_db.tasks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_taskIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ClientsTable _clientIdTable(_$AppDatabase db) =>
+      db.clients.createAlias(
+        $_aliasNameGenerator(db.taskTargets.clientId, db.clients.id),
+      );
+
+  $$ClientsTableProcessedTableManager get clientId {
+    final $_column = $_itemColumn<int>('client_id')!;
+
+    final manager = $$ClientsTableTableManager(
+      $_db,
+      $_db.clients,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_clientIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TaskTargetsTableFilterComposer
+    extends Composer<_$AppDatabase, $TaskTargetsTable> {
+  $$TaskTargetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completionDate => $composableBuilder(
+    column: $table.completionDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TasksTableFilterComposer get taskId {
+    final $$TasksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.taskId,
+      referencedTable: $db.tasks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TasksTableFilterComposer(
+            $db: $db,
+            $table: $db.tasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ClientsTableFilterComposer get clientId {
+    final $$ClientsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.clientId,
+      referencedTable: $db.clients,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ClientsTableFilterComposer(
+            $db: $db,
+            $table: $db.clients,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TaskTargetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TaskTargetsTable> {
+  $$TaskTargetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completionDate => $composableBuilder(
+    column: $table.completionDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TasksTableOrderingComposer get taskId {
+    final $$TasksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.taskId,
+      referencedTable: $db.tasks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TasksTableOrderingComposer(
+            $db: $db,
+            $table: $db.tasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ClientsTableOrderingComposer get clientId {
+    final $$ClientsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.clientId,
+      referencedTable: $db.clients,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ClientsTableOrderingComposer(
+            $db: $db,
+            $table: $db.clients,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TaskTargetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TaskTargetsTable> {
+  $$TaskTargetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completionDate => $composableBuilder(
+    column: $table.completionDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$TasksTableAnnotationComposer get taskId {
+    final $$TasksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.taskId,
+      referencedTable: $db.tasks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TasksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ClientsTableAnnotationComposer get clientId {
+    final $$ClientsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.clientId,
+      referencedTable: $db.clients,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ClientsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.clients,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TaskTargetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TaskTargetsTable,
+          TaskTarget,
+          $$TaskTargetsTableFilterComposer,
+          $$TaskTargetsTableOrderingComposer,
+          $$TaskTargetsTableAnnotationComposer,
+          $$TaskTargetsTableCreateCompanionBuilder,
+          $$TaskTargetsTableUpdateCompanionBuilder,
+          (TaskTarget, $$TaskTargetsTableReferences),
+          TaskTarget,
+          PrefetchHooks Function({bool taskId, bool clientId})
+        > {
+  $$TaskTargetsTableTableManager(_$AppDatabase db, $TaskTargetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TaskTargetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TaskTargetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TaskTargetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> taskId = const Value.absent(),
+                Value<int> clientId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime?> completionDate = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => TaskTargetsCompanion(
+                id: id,
+                taskId: taskId,
+                clientId: clientId,
+                status: status,
+                completionDate: completionDate,
+                notes: notes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String taskId,
+                required int clientId,
+                Value<String> status = const Value.absent(),
+                Value<DateTime?> completionDate = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => TaskTargetsCompanion.insert(
+                id: id,
+                taskId: taskId,
+                clientId: clientId,
+                status: status,
+                completionDate: completionDate,
+                notes: notes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$TaskTargetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({taskId = false, clientId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (taskId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.taskId,
+                                referencedTable: $$TaskTargetsTableReferences
+                                    ._taskIdTable(db),
+                                referencedColumn: $$TaskTargetsTableReferences
+                                    ._taskIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (clientId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.clientId,
+                                referencedTable: $$TaskTargetsTableReferences
+                                    ._clientIdTable(db),
+                                referencedColumn: $$TaskTargetsTableReferences
+                                    ._clientIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TaskTargetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TaskTargetsTable,
+      TaskTarget,
+      $$TaskTargetsTableFilterComposer,
+      $$TaskTargetsTableOrderingComposer,
+      $$TaskTargetsTableAnnotationComposer,
+      $$TaskTargetsTableCreateCompanionBuilder,
+      $$TaskTargetsTableUpdateCompanionBuilder,
+      (TaskTarget, $$TaskTargetsTableReferences),
+      TaskTarget,
+      PrefetchHooks Function({bool taskId, bool clientId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -17559,4 +22243,12 @@ class $AppDatabaseManager {
       );
   $$UsersTableTableManager get users =>
       $$UsersTableTableManager(_db, _db.users);
+  $$ActivityLogsTableTableManager get activityLogs =>
+      $$ActivityLogsTableTableManager(_db, _db.activityLogs);
+  $$CampaignTargetsTableTableManager get campaignTargets =>
+      $$CampaignTargetsTableTableManager(_db, _db.campaignTargets);
+  $$CampaignParticipantsTableTableManager get campaignParticipants =>
+      $$CampaignParticipantsTableTableManager(_db, _db.campaignParticipants);
+  $$TaskTargetsTableTableManager get taskTargets =>
+      $$TaskTargetsTableTableManager(_db, _db.taskTargets);
 }
