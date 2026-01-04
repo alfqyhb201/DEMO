@@ -12,108 +12,210 @@ class TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = task.progressPercentage / 100.0;
-    final isBonus =
-        task.status == 'done' &&
-        task.progressPercentage >= 100; // Simplified bonus logic
+    final isBonus = task.status == 'done' && task.progressPercentage >= 100;
+    final isCompleted = task.status == 'done';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: AppColors.primary.withOpacity(0.06),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
-        border: Border.all(color: AppColors.lightBorder),
+        border: Border.all(color: Colors.white, width: 1),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              context.push('/task-details/${task.id}');
-            },
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Gradient Strip Indicator
-                  Container(
-                    width: 6,
-                    decoration: BoxDecoration(
-                      gradient: _getPriorityGradient(task.priority),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: () {
+            context.push('/task-details/${task.id}');
+          },
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header: Icon + Title + Priority
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Task Icon
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isCompleted
+                            ? AppColors.success.withOpacity(0.1)
+                            : AppColors.jabaliBlue.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        isCompleted
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.assignment_outlined,
+                        color: isCompleted
+                            ? AppColors.success
+                            : AppColors.jabaliBlue,
+                        size: 24,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
+                    const SizedBox(width: 16),
+                    // Title & Type
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      task.title,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    _buildTypeBadge(task),
-                                  ],
-                                ),
-                              ),
-                              _buildStatusBadge(task.status, isBonus),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          if (task.description != null) ...[
-                            Text(
-                              task.description!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textSecondary,
-                              ),
+                          Text(
+                            task.title,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                              height: 1.3,
                             ),
-                            const SizedBox(height: 12),
-                          ],
-                          _buildProgressSection(progress, isBonus),
-                          const SizedBox(height: 12),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              if (task.dueAt != null)
-                                _buildDateInfo(
-                                  Icons.calendar_today_outlined,
-                                  DateFormat(
-                                    'd MMM, HH:mm',
-                                    'ar',
-                                  ).format(task.dueAt!),
-                                  isOverdue:
-                                      task.dueAt!.isBefore(DateTime.now()) &&
-                                      task.status != 'done',
+                              if (task.campaignId != null)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.jabaliGold.withOpacity(
+                                      0.1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Text(
+                                    'حملة',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: AppColors.jabaliGold,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
+                              if (task.campaignId != null)
+                                const SizedBox(width: 8),
+                              Text(
+                                task.campaignId != null
+                                    ? 'تابع لحملة تسويقية'
+                                    : 'مهمة مستقلة',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                             ],
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ),
+                    // Priority Dot
+                    _buildPriorityIndicator(task.priority),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+                const Divider(height: 1, color: AppColors.lightBorder),
+                const SizedBox(height: 16),
+
+                // Progress Section
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          isBonus ? 'إنجاز إضافي!' : 'التقدم',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: isBonus
+                                ? AppColors.jabaliGold
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          '${(progress * 100).toInt()}%',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: isBonus
+                                ? AppColors.jabaliGold
+                                : (isCompleted
+                                      ? AppColors.success
+                                      : AppColors.jabaliBlue),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: progress > 1.0 ? 1.0 : progress,
+                          backgroundColor: Colors.transparent,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            isBonus
+                                ? AppColors.jabaliGold
+                                : (isCompleted
+                                      ? AppColors.success
+                                      : AppColors.jabaliBlue),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                // Footer: Date & Status
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (task.dueAt != null)
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 14,
+                            color: AppColors.textSecondary.withOpacity(0.7),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            DateFormat('d MMM', 'ar').format(task.dueAt!),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    _buildStatusBadge(task.status, isBonus),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
@@ -121,52 +223,35 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Gradient _getPriorityGradient(String priority) {
+  Widget _buildPriorityIndicator(String priority) {
+    Color color;
     switch (priority) {
       case 'high':
-        return const LinearGradient(
-          colors: [AppColors.danger, Color(0xFFFF6B6B)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        );
+        color = AppColors.danger;
+        break;
       case 'medium':
-        return const LinearGradient(
-          colors: [AppColors.warning, Color(0xFFFFD93D)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        );
+        color = AppColors.warning;
+        break;
       case 'low':
-        return const LinearGradient(
-          colors: [AppColors.success, Color(0xFF6BCB77)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        );
+        color = AppColors.success;
+        break;
       default:
-        return const LinearGradient(
-          colors: [AppColors.textSecondary, Colors.grey],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        );
+        color = AppColors.textSecondary;
     }
-  }
 
-  Widget _buildTypeBadge(Task task) {
-    bool isCampaign = task.campaignId != null;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      width: 8,
+      height: 8,
       decoration: BoxDecoration(
-        color: isCampaign
-            ? AppColors.jabaliBlue.withOpacity(0.1)
-            : AppColors.textSecondary.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        isCampaign ? 'حملة' : 'مستقلة',
-        style: TextStyle(
-          fontSize: 10,
-          color: isCampaign ? AppColors.jabaliBlue : AppColors.textSecondary,
-          fontWeight: FontWeight.w500,
-        ),
+        color: color,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.4),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
     );
   }
@@ -174,119 +259,50 @@ class TaskCard extends StatelessWidget {
   Widget _buildStatusBadge(String status, bool isBonus) {
     Color color;
     String text;
-    Gradient? gradient;
+    Color bgColor;
 
     if (isBonus) {
       color = AppColors.jabaliGold;
       text = 'إنجاز إضافي';
-      gradient = AppColors.goldGradient;
+      bgColor = AppColors.jabaliGold.withOpacity(0.1);
     } else {
       switch (status) {
         case 'todo':
           color = AppColors.textSecondary;
           text = 'قيد الانتظار';
+          bgColor = AppColors.textSecondary.withOpacity(0.1);
           break;
         case 'in_progress':
           color = AppColors.warning;
           text = 'جاري العمل';
+          bgColor = AppColors.warning.withOpacity(0.1);
           break;
         case 'done':
           color = AppColors.success;
           text = 'مكتمل';
+          bgColor = AppColors.success.withOpacity(0.1);
           break;
         default:
           color = AppColors.textSecondary;
           text = status;
+          bgColor = AppColors.textSecondary.withOpacity(0.1);
       }
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: gradient == null ? color.withOpacity(0.1) : null,
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(20),
-        border: gradient == null
-            ? Border.all(color: color.withOpacity(0.2))
-            : null,
+        color: bgColor,
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         text,
         style: TextStyle(
-          color: gradient == null ? color : Colors.white,
-          fontSize: 12,
+          color: color,
+          fontSize: 11,
           fontWeight: FontWeight.bold,
-          shadows: gradient != null
-              ? [
-                  Shadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 2,
-                    offset: const Offset(0, 1),
-                  ),
-                ]
-              : null,
         ),
       ),
-    );
-  }
-
-  Widget _buildProgressSection(double progress, bool isBonus) {
-    final color = isBonus
-        ? AppColors.jabaliGold
-        : (progress >= 1.0 ? AppColors.success : AppColors.jabaliBlue);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'التقدم',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            Text(
-              '${(progress * 100).toInt()}%',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: progress > 1.0 ? 1.0 : progress, // Cap visual at 100%
-            backgroundColor: AppColors.background,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-            minHeight: 6,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDateInfo(IconData icon, String text, {bool isOverdue = false}) {
-    return Row(
-      children: [
-        Icon(icon, size: 14, color: isOverdue ? Colors.red : Colors.grey[500]),
-        const SizedBox(width: 4),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 12,
-            color: isOverdue ? Colors.red : Colors.grey[600],
-            fontWeight: isOverdue ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ],
     );
   }
 }
