@@ -100,13 +100,24 @@ class CustomDrawer extends ConsumerWidget {
 
                 if (isAdmin) ...[
                   const SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   _buildDrawerItem(
                     context,
                     icon: Icons.admin_panel_settings_rounded,
-                    title: 'لوحة المدير',
+                    title: 'لوحة التحكم (Super Admin)',
                     onTap: () {
                       Navigator.pop(context);
-                      context.push('/manager-login');
+                      context.push('/admin-dashboard');
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  _buildDrawerItem(
+                    context,
+                    icon: Icons.copy_all_rounded,
+                    title: 'قوالب الحملات',
+                    onTap: () {
+                      Navigator.pop(context);
+                      context.push('/admin/templates');
                     },
                   ),
                 ],

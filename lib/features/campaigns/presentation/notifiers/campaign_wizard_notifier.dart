@@ -17,9 +17,14 @@ class CampaignWizardState {
   final List<String> selectedTemplates;
   // Added: Custom templates created by user
   final List<CampaignTemplate> customTemplates;
+  // Added: System templates fetched from backend
+  final List<CampaignTemplate> availableTemplates;
 
   // Added: Track available sub-tasks per objective (to allow editing/deleting defaults)
   final Map<String, List<String>> availableSubTasks;
+
+  // Added: Store details of objectives (from templates) for looking up default tasks
+  final Map<String, WizardObjective> objectiveDetails;
 
   final List<String> selectedObjectives;
   final Map<String, List<String>> selectedSubTasks;
@@ -44,6 +49,8 @@ class CampaignWizardState {
     this.endDate,
     this.selectedTemplates = const [],
     this.customTemplates = const [],
+    this.availableTemplates = const [],
+    this.objectiveDetails = const {},
     this.selectedObjectives = const [],
     this.selectedSubTasks = const {},
     this.availableSubTasks = const {}, // Init
@@ -68,6 +75,8 @@ class CampaignWizardState {
     DateTime? endDate,
     List<String>? selectedTemplates,
     List<CampaignTemplate>? customTemplates,
+    List<CampaignTemplate>? availableTemplates,
+    Map<String, WizardObjective>? objectiveDetails,
     List<String>? selectedObjectives,
     Map<String, List<String>>? selectedSubTasks,
     Map<String, List<String>>? availableSubTasks,
@@ -91,6 +100,8 @@ class CampaignWizardState {
       endDate: endDate ?? this.endDate,
       selectedTemplates: selectedTemplates ?? this.selectedTemplates,
       customTemplates: customTemplates ?? this.customTemplates,
+      availableTemplates: availableTemplates ?? this.availableTemplates,
+      objectiveDetails: objectiveDetails ?? this.objectiveDetails,
       selectedObjectives: selectedObjectives ?? this.selectedObjectives,
       selectedSubTasks: selectedSubTasks ?? this.selectedSubTasks,
       availableSubTasks: availableSubTasks ?? this.availableSubTasks,
@@ -112,7 +123,13 @@ class CampaignWizardNotifier extends Notifier<CampaignWizardState> {
   @override
   CampaignWizardState build() {
     Future.microtask(() => fetchEmployees());
-    return CampaignWizardState();
+    // Initialize with default objectives for the default type
+    final defaultObjectives = _getSuggestedObjectives(
+      CampaignType.field_marketing,
+    );
+    return CampaignWizardState(
+      objectiveDetails: {for (var obj in defaultObjectives) obj.id: obj},
+    );
   }
 
   Future<void> fetchEmployees() async {
@@ -123,6 +140,17 @@ class CampaignWizardNotifier extends Notifier<CampaignWizardState> {
       state = state.copyWith(availableEmployees: employees);
     } catch (e) {
       debugPrint('Error fetching employees: $e');
+    }
+  }
+
+  Future<void> fetchTemplates() async {
+    try {
+      final templates = await ref
+          .read(campaignRepositoryProvider)
+          .getTemplates();
+      state = state.copyWith(availableTemplates: templates);
+    } catch (e) {
+      debugPrint('Error fetching templates: $e');
     }
   }
 
@@ -170,16 +198,28 @@ class CampaignWizardNotifier extends Notifier<CampaignWizardState> {
       customTasks: typeChanged ? [] : null,
       assignedEmployees: typeChanged ? [] : null,
       employeeTaskAssignments: typeChanged ? {} : null,
+      objectiveDetails: typeChanged
+          ? {for (var obj in _getSuggestedObjectives(type)) obj.id: obj}
+          : null,
     );
   }
 
   void reset() {
     state = CampaignWizardState();
+    // Re-fetch data
+    fetchEmployees();
+    fetchTemplates();
   }
 
   // --- Smart Template Logic ---
 
   void loadTemplate(CampaignTemplate template) {
+    // Populate objective details from template
+    final details = Map<String, WizardObjective>.from(state.objectiveDetails);
+    for (var obj in template.objectives) {
+      details[obj.id] = obj;
+    }
+
     // Mock Smart Suggestions
     final suggestions = [
       SmartSuggestion(
@@ -206,7 +246,8 @@ class CampaignWizardNotifier extends Notifier<CampaignWizardState> {
       description: template.description,
       startDate: template.defaultStartDate,
       endDate: template.defaultEndDate,
-      selectedObjectives: template.defaultObjectives,
+      selectedObjectives: template.defaultObjectives, // Uses getter for IDs
+      objectiveDetails: details,
       generatedTasks: template.defaultTasks,
       assignedEmployees: template.defaultEmployees,
       selectedTemplates: [template.id],
@@ -279,7 +320,7 @@ class CampaignWizardNotifier extends Notifier<CampaignWizardState> {
     // Add existing manual selections (optional, or reset? let's keep manual selections)
     newObjectives.addAll(state.selectedObjectives);
 
-    // Add objectives from predefined templates
+    // Add objectives from predefined templates (legacy check, can remove if all are dynamic)
     if (current.contains('new_region')) {
       newObjectives.addAll([
         'discover_new_clients',
@@ -295,26 +336,53 @@ class CampaignWizardNotifier extends Notifier<CampaignWizardState> {
       ]);
     }
 
-    // Add objectives from custom templates
-    for (var t in state.customTemplates) {
+    // Add objectives from custom/available templates
+    final allTemplates = [
+      ...state.customTemplates,
+      ...state.availableTemplates,
+    ];
+    final details = Map<String, WizardObjective>.from(state.objectiveDetails);
+
+    for (var t in allTemplates) {
       if (current.contains(t.id)) {
         newObjectives.addAll(t.defaultObjectives);
+        // Also populate details
+        for (var obj in t.objectives) {
+          details[obj.id] = obj;
+        }
       }
     }
 
     state = state.copyWith(
       selectedTemplates: current,
       selectedObjectives: newObjectives.toList(),
+      objectiveDetails: details,
     );
   }
 
   void createCustomTemplate(String name, List<String> objectives) {
+    // Map string IDs back to WizardObjective objects if possible
+    // For now, custom templates created in UI might just store IDs if we don't have full objects
+    // But CampaignTemplate requires List<WizardObjective>.
+    // We should look up details from state.objectiveDetails
+
+    final objectiveObjects = objectives.map((id) {
+      return state.objectiveDetails[id] ??
+          WizardObjective(
+            id: id,
+            title: id, // Fallback
+            description: '',
+            type: 'custom',
+            defaultTasks: [],
+          );
+    }).toList();
+
     final newTemplate = CampaignTemplate(
       id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
       name: name,
       description: 'قالب مخصص',
       icon: '✨',
-      defaultObjectives: objectives,
+      objectives: objectiveObjects,
     );
 
     state = state.copyWith(
@@ -325,13 +393,24 @@ class CampaignWizardNotifier extends Notifier<CampaignWizardState> {
   }
 
   void saveTemplate(String name) {
+    final objectiveObjects = state.selectedObjectives.map((id) {
+      return state.objectiveDetails[id] ??
+          WizardObjective(
+            id: id,
+            title: id,
+            description: '',
+            type: 'custom',
+            defaultTasks: [],
+          );
+    }).toList();
+
     final newTemplate = CampaignTemplate(
       id: 'custom_tpl_${DateTime.now().millisecondsSinceEpoch}',
       name: name,
       description: state.description ?? 'قالب مخصص',
       icon: '✨',
       type: state.type,
-      defaultObjectives: state.selectedObjectives,
+      objectives: objectiveObjects,
       defaultStartDate: state.startDate,
       defaultEndDate: state.endDate,
       defaultEmployees: state.assignedEmployees,
@@ -356,12 +435,23 @@ class CampaignWizardNotifier extends Notifier<CampaignWizardState> {
     // For now, we treat custom objectives as IDs that start with 'custom_'
     // In a real app, we'd add them to a list of available objectives
     final id = 'custom_${DateTime.now().millisecondsSinceEpoch}';
-    // We might need to store the details of this custom objective in the state
-    // so the UI can render it. For now, let's assume the UI handles it or we add a field.
-    // Let's just add it to selected for now.
+
+    // Add to details
+    final details = Map<String, WizardObjective>.from(state.objectiveDetails);
+    details[id] = WizardObjective(
+      id: id,
+      title: title,
+      description: description,
+      type: 'custom',
+      defaultTasks: [],
+    );
+
     final current = List<String>.from(state.selectedObjectives);
     current.add(id);
-    state = state.copyWith(selectedObjectives: current);
+    state = state.copyWith(
+      selectedObjectives: current,
+      objectiveDetails: details,
+    );
   }
 
   void toggleObjective(String objectiveId) {
@@ -493,49 +583,436 @@ class CampaignWizardNotifier extends Notifier<CampaignWizardState> {
     state = state.copyWith(customTasks: [...state.customTasks, task]);
   }
 
-  // Helper to get default tasks (moved from UI to here or duplicated? Better to have it here or in a shared place)
-  // For now, I'll duplicate the logic or just use a placeholder if I can't access the UI method.
-  // Wait, I can't access `WizardStepObjectives` methods here.
-  // I should move `_getDefaultTasksForObjective` to this Notifier or a Model.
-  // For this refactor, I will implement it here.
-
   List<String> _getDefaultTasksForObjective(String objectiveId) {
-    switch (objectiveId) {
-      case 'discover_new_clients':
-        return [
-          'مسح المنطقة المحددة',
-          'تسجيل بيانات العملاء الجدد',
-          'تصوير واجهات المحلات',
-        ];
-      case 'visit_current_clients':
-        return [
-          'زيارة العملاء في القائمة',
-          'عرض المنتجات الجديدة',
-          'تحصيل الديون',
-        ];
-      case 'distribute_flyers':
-        return [
-          'توزيع 500 بروشور',
-          'توزيع في الشوارع الرئيسية',
-          'توثيق التوزيع',
-        ];
-      case 'measure_signage':
-        return ['أخذ مقاسات اللوحة', 'تصوير الموقع', 'تعبئة استمارة الطلب'];
-      case 'contact_by_location':
-        return ['تأكيد العنوان', 'عرض العروض الجديدة'];
-      case 'product_launch_call':
-        return ['شرح مميزات المنتج', 'إرسال الكتالوج واتساب'];
-      case 'mass_messaging':
-        return ['تجهيز نص الرسالة', 'تصفية قائمة الأرقام', 'بدء الإرسال'];
-      case 'paid_ads':
-        return ['تصميم الإعلان', 'تحديد الجمهور', 'تحديد الميزانية'];
-      case 'data_entry':
-        return ['التحقق من الموقع', 'تحديث رقم الهاتف'];
-      case 'install_signage':
-        return ['تجهيز اللوحة', 'التركيب', 'تصوير بعد التركيب'];
-      default:
-        return [];
+    // Check if we have details for this objective
+    if (state.objectiveDetails.containsKey(objectiveId)) {
+      return state.objectiveDetails[objectiveId]!.defaultTasks
+          .map((t) => t.title)
+          .toList();
     }
+
+    // Fallback is now handled by initializing objectiveDetails with suggestions
+    return [];
+  }
+
+  List<WizardObjective> _getSuggestedObjectives(CampaignType type) {
+    List<WizardObjective> objectives = [];
+
+    switch (type) {
+      case CampaignType.field_marketing:
+        objectives = [
+          WizardObjective(
+            id: 'discover_new_clients',
+            title: 'اكتشاف عملاء جدد',
+            description: 'مسح ميداني لمناطق جديدة',
+            type: 'field_marketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_dnc_1',
+                title: 'مسح المنطقة المحددة',
+                description: 'مسح شامل للمنطقة المستهدفة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_dnc_2',
+                title: 'تسجيل بيانات العملاء الجدد',
+                description: 'جمع بيانات التواصل والموقع',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_dnc_3',
+                title: 'تصوير واجهات المحلات',
+                description: 'توثيق واجهات المحلات المستهدفة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+          WizardObjective(
+            id: 'visit_current_clients',
+            title: 'زيارة عملاء حاليين',
+            description: 'متابعة دورية للعملاء',
+            type: 'field_marketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_vcc_1',
+                title: 'زيارة العملاء في القائمة',
+                description: 'زيارة العملاء المحددين في الخطة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_vcc_2',
+                title: 'عرض المنتجات الجديدة',
+                description: 'تقديم شرح عن المنتجات الجديدة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_vcc_3',
+                title: 'تحصيل الديون',
+                description: 'متابعة وتحصيل الديون المستحقة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+          WizardObjective(
+            id: 'distribute_flyers',
+            title: 'توزيع دعايات',
+            description: 'نشر مواد إعلانية في المنطقة',
+            type: 'field_marketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_df_1',
+                title: 'توزيع 500 بروشور',
+                description: 'توزيع الكمية المحددة في المنطقة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_df_2',
+                title: 'توزيع في الشوارع الرئيسية',
+                description: 'التركيز على الشوارع ذات الكثافة العالية',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_df_3',
+                title: 'توثيق التوزيع',
+                description: 'تصوير عملية التوزيع',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+          WizardObjective(
+            id: 'measure_signage',
+            title: 'أخذ قياسات لوحات',
+            description: 'رفع مقاسات لتركيب لوحات',
+            type: 'field_marketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_ms_1',
+                title: 'أخذ مقاسات اللوحة',
+                description: 'قياس الطول والعرض بدقة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_ms_2',
+                title: 'تصوير الموقع',
+                description: 'تصوير مكان التركيب المقترح',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_ms_3',
+                title: 'تعبئة استمارة الطلب',
+                description: 'تعبئة بيانات العميل واللوحة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+        ];
+        break;
+      case CampaignType.telemarketing:
+        objectives = [
+          WizardObjective(
+            id: 'contact_by_location',
+            title: 'تواصل حسب الموقع',
+            description: 'الاتصال بعملاء في منطقة محددة',
+            type: 'telemarketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_cbl_1',
+                title: 'تأكيد العنوان',
+                description: 'التحقق من العنوان الحالي للعميل',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_cbl_2',
+                title: 'عرض العروض الجديدة',
+                description: 'شرح العروض المتاحة في المنطقة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+          WizardObjective(
+            id: 'contact_inactive',
+            title: 'تنشيط عملاء خاملين',
+            description: 'الاتصال بمن لم يطلب منذ فترة',
+            type: 'telemarketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_ci_1',
+                title: 'معرفة سبب التوقف',
+                description: 'سؤال العميل عن سبب انقطاع الطلبات',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_ci_2',
+                title: 'تقديم عرض خاص',
+                description: 'تقديم عرض لاستعادة العميل',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+          WizardObjective(
+            id: 'product_launch_call',
+            title: 'تسويق منتج جديد',
+            description: 'تعريف العملاء بمنتجات جديدة',
+            type: 'telemarketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_plc_1',
+                title: 'شرح مميزات المنتج',
+                description: 'توضيح الفوائد والمميزات للعميل',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_plc_2',
+                title: 'إرسال الكتالوج واتساب',
+                description: 'إرسال صور وتفاصيل المنتج',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+        ];
+        break;
+      case CampaignType.digital_marketing:
+        objectives = [
+          WizardObjective(
+            id: 'mass_messaging',
+            title: 'رسائل جماعية',
+            description: 'SMS / WhatsApp لقائمة عملاء',
+            type: 'digital_marketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_mm_1',
+                title: 'تجهيز نص الرسالة',
+                description: 'كتابة ومراجعة نص الرسالة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_mm_2',
+                title: 'تصفية قائمة الأرقام',
+                description: 'تحديد الفئة المستهدفة من العملاء',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_mm_3',
+                title: 'بدء الإرسال',
+                description: 'تنفيذ عملية الإرسال الجماعي',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+          WizardObjective(
+            id: 'whatsapp_bot',
+            title: 'بوت واتساب',
+            description: 'تفعيل الرد الآلي للحملة',
+            type: 'digital_marketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_wb_1',
+                title: 'إعداد الردود الآلية',
+                description: 'تهيئة الردود للأسئلة الشائعة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_wb_2',
+                title: 'ربط البوت بالنظام',
+                description: 'التأكد من تكامل البوت مع النظام',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+          WizardObjective(
+            id: 'paid_ads',
+            title: 'إعلانات ممولة',
+            description: 'إدارة حملات فيسبوك/انستجرام',
+            type: 'digital_marketing',
+            defaultTasks: [
+              WizardTask(
+                id: 't_pa_1',
+                title: 'تصميم الإعلان',
+                description: 'تجهيز التصاميم والنصوص الإعلانية',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_pa_2',
+                title: 'تحديد الجمهور',
+                description: 'اختيار الفئة المستهدفة للإعلان',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_pa_3',
+                title: 'تحديد الميزانية',
+                description: 'ضبط الميزانية اليومية والكلية',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+        ];
+        break;
+      case CampaignType.sales:
+        objectives = [
+          WizardObjective(
+            id: 'data_entry',
+            title: 'تحديث بيانات',
+            description: 'تحديث بيانات العملاء والموقع',
+            type: 'sales',
+            defaultTasks: [
+              WizardTask(
+                id: 't_de_1',
+                title: 'التحقق من الموقع',
+                description: 'التأكد من صحة إحداثيات الموقع',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_de_2',
+                title: 'تحديث رقم الهاتف',
+                description: 'تحديث أرقام التواصل في النظام',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+          WizardObjective(
+            id: 'client_feedback',
+            title: 'جمع توصيات',
+            description: 'استبيان رضا العملاء',
+            type: 'sales',
+            defaultTasks: [
+              WizardTask(
+                id: 't_cf_1',
+                title: 'إجراء الاستبيان',
+                description: 'طرح أسئلة الاستبيان على العميل',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_cf_2',
+                title: 'تسجيل الملاحظات',
+                description: 'تدوين ملاحظات ومقترحات العميل',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+        ];
+        break;
+      case CampaignType.advertising:
+        objectives = [
+          WizardObjective(
+            id: 'install_signage',
+            title: 'تركيب لوحات',
+            description: 'تركيب لوحات إعلانية للعملاء',
+            type: 'advertising',
+            defaultTasks: [
+              WizardTask(
+                id: 't_is_1',
+                title: 'تجهيز اللوحة',
+                description: 'طباعة وتجهيز اللوحة للتركيب',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_is_2',
+                title: 'التركيب',
+                description: 'تركيب اللوحة في الموقع المحدد',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_is_3',
+                title: 'تصوير بعد التركيب',
+                description: 'توثيق العمل بصورة نهائية',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+          WizardObjective(
+            id: 'maintenance',
+            title: 'صيانة',
+            description: 'صيانة اللوحات الموجودة',
+            type: 'advertising',
+            defaultTasks: [
+              WizardTask(
+                id: 't_m_1',
+                title: 'فحص اللوحة',
+                description: 'التأكد من سلامة اللوحة وتثبيتها',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+              WizardTask(
+                id: 't_m_2',
+                title: 'إجراء الصيانة',
+                description: 'تنفيذ أعمال الصيانة اللازمة',
+                checkpoints: [
+                  {'title': 'إنجاز المهمة', 'isChecked': false},
+                ],
+              ),
+            ],
+          ),
+        ];
+        break;
+    }
+    return objectives;
   }
 
   void _generateMockTasks() {

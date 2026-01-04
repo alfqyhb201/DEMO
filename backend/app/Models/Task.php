@@ -18,18 +18,24 @@ class Task extends Model
         'objective_id',
         'title',
         'description',
+        'type',
         'priority',
+        'start_date',
         'due_date',
         'status',
         'progress',
         'assigned_to',
-        'created_by_type',
-        'required_actions',
+        'created_by_type', // Kept from previous migration
+        'created_by_id',   // Renamed from creator_id logic if it existed, or just new field
+        'action_config',
+        'completed_at',
     ];
 
     protected $casts = [
+        'start_date' => 'date',
         'due_date' => 'datetime',
-        'required_actions' => 'array',
+        'completed_at' => 'datetime',
+        'action_config' => 'array',
     ];
 
     public function achievements()
@@ -60,23 +66,33 @@ class Task extends Model
     public function updateProgress(): void
     {
         $totalCheckpoints = $this->checkpoints()->count();
+        $totalTargets = $this->targets()->count();
 
-        if ($totalCheckpoints === 0) {
-            $this->update(['progress' => 0]);
+        if ($totalTargets > 0) {
+            $completedTargets = $this->targets()->where('status', 'completed')->count();
+            $progress = (int) round(($completedTargets / $totalTargets) * 100);
+        } elseif ($totalCheckpoints > 0) {
+            $completedCheckpoints = $this->checkpoints()->where('status', 'completed')->count();
+            $progress = (int) round(($completedCheckpoints / $totalCheckpoints) * 100);
+        } else {
+            // Manual progress or 0, do not overwrite if set manually
             return;
         }
 
-        $completedCheckpoints = $this->checkpoints()->where('status', 'completed')->count();
-        $progress = (int) round(($completedCheckpoints / $totalCheckpoints) * 100);
-
-        $this->update(['progress' => $progress]);
-
-        // Also update status if progress is 100
-        if ($progress === 100 && $this->status !== 'done') {
-            $this->update(['status' => 'done']);
-        } elseif ($progress > 0 && $progress < 100 && $this->status === 'todo') {
-            $this->update(['status' => 'in_progress']);
+        // Update status
+        $status = $this->status;
+        if ($progress === 100) {
+            if ($status !== 'done' && $status !== 'completed_with_bonus') {
+                $status = 'done';
+            }
+        } elseif ($progress > 0 && $progress < 100 && $status === 'todo') {
+            $status = 'in_progress';
         }
+
+        $this->update([
+            'progress' => $progress,
+            'status' => $status
+        ]);
     }
 
     // Scopes for Task Types
@@ -95,5 +111,19 @@ class Task extends Model
     public function scopePersonal($query)
     {
         return $query->where('created_by_type', 'user');
+    }
+    public function targets(): HasMany
+    {
+        return $this->hasMany(TaskTarget::class, 'task_id');
+    }
+
+    public function completions(): HasMany
+    {
+        return $this->hasMany(TaskCompletion::class, 'task_id');
+    }
+
+    public function getActionTypeAttribute(): ?string
+    {
+        return $this->action_config['type'] ?? null;
     }
 }

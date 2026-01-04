@@ -410,22 +410,38 @@ class _TaskDetailsScreenState extends ConsumerState<TaskDetailsScreen> {
     Task task,
     TaskCheckpoint checkpoint,
   ) {
+    // 1. Check for dynamic action type
+    final actionType = task.actionType;
+
+    if (actionType != null) {
+      if (task.isMultiClient) {
+        // Show Client Selector
+        _showClientSelector(context, task, actionType);
+      } else if (task.clientId != null) {
+        // Direct Action for Single Client
+        _performActionForClient(context, task, actionType, task.clientId!);
+      } else {
+        // Fallback or Error
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('خطأ في تكوين المهمة: لا يوجد عميل محدد'),
+          ),
+        );
+      }
+      return;
+    }
+
+    // Legacy Fallback Logic
     // Determine action based on task metadata or title
-    final requiredActions = task.requiredActions ?? [];
+    final actionConfig = task.actionConfig;
     String action = 'unknown';
 
-    // Check if any of the required actions match our supported types
-    if (requiredActions is List) {
-      for (var item in requiredActions) {
-        if (item is Map && item.containsKey('action_type')) {
-          final type = item['action_type'];
-          if (type == 'client_acquisition' ||
-              type == 'visit' ||
-              type == 'store_front_photo') {
-            action = type;
-            break; // Found a supported action
-          }
-        }
+    if (actionConfig != null && actionConfig.containsKey('type')) {
+      final type = actionConfig['type'];
+      if (type == 'client_acquisition' ||
+          type == 'visit' ||
+          type == 'store_front_photo') {
+        action = type;
       }
     }
 
@@ -461,6 +477,51 @@ class _TaskDetailsScreenState extends ConsumerState<TaskDetailsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('لا يوجد إجراء تلقائي لهذه المهمة')),
       );
+    }
+  }
+
+  void _showClientSelector(BuildContext context, Task task, String actionType) {
+    // TODO: Implement Client Selector Dialog
+    // For now, show a placeholder
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('اختيار العميل'),
+        content: const Text(
+          'سيتم تنفيذ هذا الإجراء لعميل محدد. يرجى الاختيار من القائمة.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('إلغاء'),
+          ),
+          // In real implementation, this would be a list of clients
+        ],
+      ),
+    );
+  }
+
+  void _performActionForClient(
+    BuildContext context,
+    Task task,
+    String actionType,
+    int clientId,
+  ) {
+    // Navigate based on action type
+    if (actionType == 'measurement') {
+      // Navigate to Client Details -> Measurement Tab/Dialog
+      // For now, we can navigate to Client Details and pass an "action" extra
+      context.push(
+        '/clients/$clientId',
+        extra: {'action': 'measurement', 'taskId': task.id},
+      );
+    } else if (actionType == 'gift') {
+      context.push(
+        '/clients/$clientId',
+        extra: {'action': 'gift', 'taskId': task.id},
+      );
+    } else {
+      context.push('/clients/$clientId');
     }
   }
 

@@ -22,10 +22,12 @@ import '../../features/tasks/presentation/task_details_screen.dart';
 import '../../features/campaigns/presentation/campaigns_list_screen.dart';
 
 import '../../features/campaigns/presentation/campaign_wizard_screen.dart';
-import '../../features/admin/presentation/admin_dashboard_screen.dart';
-import '../../features/manager/screens/manager_dashboard_screen.dart';
-import '../../features/manager/screens/manager_campaigns_screen.dart';
-import '../../features/manager/screens/team_performance_screen.dart';
+import '../../features/admin_dashboard/presentation/admin_dashboard_screen.dart';
+import '../../features/admin_dashboard/presentation/admin_campaigns_screen.dart';
+import '../../features/admin_dashboard/presentation/admin_tasks_screen.dart';
+import '../../features/admin_dashboard/presentation/admin_users_screen.dart';
+import '../../features/admin_dashboard/presentation/admin_templates_screen.dart';
+import '../../features/admin_dashboard/presentation/template_editor_screen.dart';
 import '../../features/manager/screens/manager_reports_screen.dart';
 import '../../features/manager/screens/user_management_screen.dart';
 import '../../features/settings/presentation/sync_settings_screen.dart';
@@ -210,6 +212,34 @@ GoRouter goRouter(Ref ref) {
         path: '/admin-dashboard',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const AdminDashboardScreen(),
+      ),
+      GoRoute(
+        path: '/admin/campaigns',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AdminCampaignsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/tasks',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AdminTasksScreen(),
+      ),
+      GoRoute(
+        path: '/admin/users',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AdminUsersScreen(),
+      ),
+      GoRoute(
+        path: '/admin/templates',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AdminTemplatesScreen(),
+      ),
+      GoRoute(
+        path: '/admin/templates/:id',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          return TemplateEditorScreen(templateId: id);
+        },
       ),
     ],
   );

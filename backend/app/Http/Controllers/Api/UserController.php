@@ -54,4 +54,37 @@ class UserController extends Controller
             'data' => $users,
         ]);
     }
+
+    /**
+     * Remove the specified user from storage.
+     */
+    public function destroy(Request $request, $id)
+    {
+        $currentUser = $request->user();
+
+        // Only Super Admin or Manager can delete users
+        if (!$currentUser->hasRole(['super_admin', 'manager'])) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $user = User::find($id);
+
+        if (!$user) {
+            return response()->json(['message' => 'User not found'], 404);
+        }
+
+        // Prevent deleting self
+        if ($user->id === $currentUser->id) {
+            return response()->json(['message' => 'Cannot delete yourself'], 400);
+        }
+
+        // Prevent Manager from deleting Super Admin
+        if ($currentUser->hasRole('manager') && $user->hasRole('super_admin')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $user->delete();
+
+        return response()->json(['message' => 'User deleted successfully']);
+    }
 }

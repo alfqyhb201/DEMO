@@ -16,7 +16,7 @@ class WizardStepObjectives extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final objectives = _getObjectivesForType(state.type);
+    final objectives = state.objectiveDetails.values.toList();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -85,10 +85,10 @@ class WizardStepObjectives extends StatelessWidget {
     );
   }
 
-  Widget _buildObjectiveCard(BuildContext context, Map<String, String> obj) {
-    final isSelected = state.selectedObjectives.contains(obj['id']);
+  Widget _buildObjectiveCard(BuildContext context, WizardObjective obj) {
+    final isSelected = state.selectedObjectives.contains(obj.id);
     // Use available tasks from state, or empty if not selected/initialized
-    final availableTasks = state.availableSubTasks[obj['id']] ?? [];
+    final availableTasks = state.availableSubTasks[obj.id] ?? [];
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
@@ -128,14 +128,14 @@ class WizardStepObjectives extends StatelessWidget {
               ),
             ),
             title: Text(
-              obj['title']!,
+              obj.title,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: isSelected ? AppColors.jabaliBlue : Colors.black,
               ),
             ),
-            subtitle: Text(obj['desc']!),
-            onTap: () => notifier.toggleObjective(obj['id']!),
+            subtitle: Text(obj.description),
+            onTap: () => notifier.toggleObjective(obj.id),
           ),
           if (isSelected) ...[
             const Divider(height: 1),
@@ -160,7 +160,7 @@ class WizardStepObjectives extends StatelessWidget {
                     ),
                   ...availableTasks.map((taskTitle) {
                     final selectedSubTasks =
-                        state.selectedSubTasks[obj['id']] ?? [];
+                        state.selectedSubTasks[obj.id] ?? [];
                     final isTaskSelected = selectedSubTasks.contains(taskTitle);
 
                     return Container(
@@ -184,7 +184,7 @@ class WizardStepObjectives extends StatelessWidget {
                           value: isTaskSelected,
                           activeColor: AppColors.jabaliBlue,
                           onChanged: (val) {
-                            notifier.toggleSubTask(obj['id']!, taskTitle);
+                            notifier.toggleSubTask(obj.id, taskTitle);
                           },
                         ),
                         title: Text(
@@ -207,13 +207,9 @@ class WizardStepObjectives extends StatelessWidget {
                           ),
                           onSelected: (value) {
                             if (value == 'edit') {
-                              _showEditTaskDialog(
-                                context,
-                                obj['id']!,
-                                taskTitle,
-                              );
+                              _showEditTaskDialog(context, obj.id, taskTitle);
                             } else if (value == 'delete') {
-                              notifier.deleteSubTask(obj['id']!, taskTitle);
+                              notifier.deleteSubTask(obj.id, taskTitle);
                             }
                           },
                           itemBuilder: (context) => [
@@ -253,7 +249,7 @@ class WizardStepObjectives extends StatelessWidget {
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () {
-                      _showAddCustomTaskDialog(context, obj['id']!);
+                      _showAddCustomTaskDialog(context, obj.id);
                     },
                     icon: const Icon(Icons.add, size: 16),
                     label: const Text('إضافة مهمة مخصصة'),
@@ -350,96 +346,6 @@ class WizardStepObjectives extends StatelessWidget {
   }
 
   // Removed _getDefaultTasksForObjective as it is now handled by the notifier
-
-  List<Map<String, String>> _getObjectivesForType(CampaignType type) {
-    switch (type) {
-      case CampaignType.field_marketing:
-        return [
-          {
-            'id': 'discover_new_clients',
-            'title': 'اكتشاف عملاء جدد',
-            'desc': 'مسح ميداني لمناطق جديدة',
-          },
-          {
-            'id': 'visit_current_clients',
-            'title': 'زيارة عملاء حاليين',
-            'desc': 'متابعة دورية للعملاء',
-          },
-          {
-            'id': 'distribute_flyers',
-            'title': 'توزيع دعايات',
-            'desc': 'نشر مواد إعلانية في المنطقة',
-          },
-          {
-            'id': 'measure_signage',
-            'title': 'أخذ قياسات لوحات',
-            'desc': 'رفع مقاسات لتركيب لوحات',
-          },
-        ];
-      case CampaignType.telemarketing:
-        return [
-          {
-            'id': 'contact_by_location',
-            'title': 'تواصل حسب الموقع',
-            'desc': 'الاتصال بعملاء في منطقة محددة',
-          },
-          {
-            'id': 'contact_inactive',
-            'title': 'تنشيط عملاء خاملين',
-            'desc': 'الاتصال بمن لم يطلب منذ فترة',
-          },
-          {
-            'id': 'product_launch_call',
-            'title': 'تسويق منتج جديد',
-            'desc': 'تعريف العملاء بمنتجات جديدة',
-          },
-        ];
-      case CampaignType.digital_marketing:
-        return [
-          {
-            'id': 'mass_messaging',
-            'title': 'رسائل جماعية',
-            'desc': 'SMS / WhatsApp لقائمة عملاء',
-          },
-          {
-            'id': 'whatsapp_bot',
-            'title': 'بوت واتساب',
-            'desc': 'تفعيل الرد الآلي للحملة',
-          },
-          {
-            'id': 'paid_ads',
-            'title': 'إعلانات ممولة',
-            'desc': 'إدارة حملات فيسبوك/انستجرام',
-          },
-        ];
-      case CampaignType.sales:
-        return [
-          {
-            'id': 'data_entry',
-            'title': 'تحديث بيانات',
-            'desc': 'تحديث بيانات العملاء والموقع',
-          },
-          {
-            'id': 'client_feedback',
-            'title': 'جمع توصيات',
-            'desc': 'استبيان رضا العملاء',
-          },
-        ];
-      case CampaignType.advertising:
-        return [
-          {
-            'id': 'install_signage',
-            'title': 'تركيب لوحات',
-            'desc': 'تركيب لوحات إعلانية للعملاء',
-          },
-          {
-            'id': 'maintenance',
-            'title': 'صيانة',
-            'desc': 'صيانة اللوحات الموجودة',
-          },
-        ];
-    }
-  }
 
   String _getTypeLabel(CampaignType type) {
     switch (type) {

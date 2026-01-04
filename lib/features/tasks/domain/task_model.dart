@@ -1,3 +1,4 @@
+import '../../campaigns/domain/campaign_model.dart';
 import 'task_checkpoint_model.dart';
 
 class Task {
@@ -11,9 +12,15 @@ class Task {
   final int? campaignId;
   final int? clientId;
   final String? createdByType;
-  final List<dynamic>? requiredActions;
+  final List<int>? targetClientIds;
   final String? assignedTo;
   final List<TaskCheckpoint> checkpoints;
+  final String? type;
+  final DateTime? startDate;
+  final DateTime? completedAt;
+  final int? createdById;
+  final Map<String, dynamic>? actionConfig;
+  final Campaign? campaign;
 
   Task({
     required this.id,
@@ -28,8 +35,24 @@ class Task {
     this.assignedTo,
     this.checkpoints = const [],
     this.createdByType,
-    this.requiredActions,
+    this.targetClientIds,
+    this.type,
+    this.startDate,
+    this.completedAt,
+    this.createdById,
+    this.actionConfig,
+    this.campaign,
   });
+
+  String? get actionType {
+    if (actionConfig != null) {
+      return actionConfig!['type'];
+    }
+    return null;
+  }
+
+  bool get isMultiClient =>
+      targetClientIds != null && targetClientIds!.isNotEmpty;
 
   factory Task.fromJson(Map<String, dynamic> json) {
     return Task(
@@ -61,9 +84,27 @@ class Task {
                 .toList()
           : [],
       createdByType: json['created_by_type'],
-      requiredActions: json['required_actions'] is List
-          ? json['required_actions']
+      targetClientIds: json['targets'] != null
+          ? (json['targets'] as List).map((e) => e['client_id'] as int).toList()
           : [],
+      type: json['type'],
+      startDate: json['start_date'] != null
+          ? DateTime.parse(json['start_date'])
+          : null,
+      completedAt: json['completed_at'] != null
+          ? DateTime.parse(json['completed_at'])
+          : null,
+      createdById: json['created_by_id'] != null
+          ? (json['created_by_id'] is int
+                ? json['created_by_id']
+                : int.tryParse(json['created_by_id'].toString()))
+          : null,
+      actionConfig: json['action_config'] is Map<String, dynamic>
+          ? json['action_config']
+          : null,
+      campaign: json['campaign'] is Map<String, dynamic>
+          ? Campaign.fromJson(json['campaign'])
+          : null,
     );
   }
 
@@ -81,7 +122,12 @@ class Task {
       'assigned_to': assignedTo,
       'checkpoints': checkpoints.map((e) => e.toJson()).toList(),
       'created_by_type': createdByType,
-      'required_actions': requiredActions,
+      'type': type,
+      'start_date': startDate?.toIso8601String(),
+      'completed_at': completedAt?.toIso8601String(),
+      'created_by_id': createdById,
+      'action_config': actionConfig,
+      'campaign': campaign?.toJson(),
     };
   }
 
@@ -98,7 +144,13 @@ class Task {
     String? assignedTo,
     List<TaskCheckpoint>? checkpoints,
     String? createdByType,
-    List<dynamic>? requiredActions,
+    List<int>? targetClientIds,
+    String? type,
+    DateTime? startDate,
+    DateTime? completedAt,
+    int? createdById,
+    Map<String, dynamic>? actionConfig,
+    Campaign? campaign,
   }) {
     return Task(
       id: id ?? this.id,
@@ -113,7 +165,13 @@ class Task {
       assignedTo: assignedTo ?? this.assignedTo,
       checkpoints: checkpoints ?? this.checkpoints,
       createdByType: createdByType ?? this.createdByType,
-      requiredActions: requiredActions ?? this.requiredActions,
+      targetClientIds: targetClientIds ?? this.targetClientIds,
+      type: type ?? this.type,
+      startDate: startDate ?? this.startDate,
+      completedAt: completedAt ?? this.completedAt,
+      createdById: createdById ?? this.createdById,
+      actionConfig: actionConfig ?? this.actionConfig,
+      campaign: campaign ?? this.campaign,
     );
   }
 }

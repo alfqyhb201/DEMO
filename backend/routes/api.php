@@ -34,9 +34,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('tasks/{id}', [\App\Http\Controllers\Api\TaskController::class, 'show']);
     Route::post('tasks/{id}/checkpoints/{checkpointId}', [\App\Http\Controllers\Api\TaskController::class, 'completeCheckpoint']);
     Route::post('tasks/{id}/force-complete', [\App\Http\Controllers\Api\TaskController::class, 'forceComplete']);
+    Route::post('tasks/{id}/complete-action', [\App\Http\Controllers\Api\TaskController::class, 'completeAction']);
+    Route::get('clients/{clientId}/active-tasks', [\App\Http\Controllers\Api\TaskController::class, 'getClientTasks']);
 
-    // Admin Dashboard
-    Route::get('admin/dashboard-stats', [\App\Http\Controllers\Api\AdminDashboardController::class, 'getStats']);
+    // Admin Panel (Super Admin Only)
+    Route::group(['prefix' => 'admin', 'middleware' => ['role:super_admin']], function () {
+        Route::get('dashboard-stats', [\App\Http\Controllers\Api\AdminController::class, 'getDashboardStats']);
+        Route::get('campaigns', [\App\Http\Controllers\Api\AdminController::class, 'getCampaigns']);
+        Route::get('tasks', [\App\Http\Controllers\Api\AdminController::class, 'getTasks']);
+        Route::get('users', [\App\Http\Controllers\Api\AdminController::class, 'getUsers']);
+
+        // Templates Management
+        Route::apiResource('templates', \App\Http\Controllers\Api\AdminTemplateController::class);
+        Route::post('templates/{id}/objectives', [\App\Http\Controllers\Api\AdminTemplateController::class, 'storeObjective']);
+        Route::put('templates/{id}/objectives/{objectiveId}', [\App\Http\Controllers\Api\AdminTemplateController::class, 'updateObjective']);
+        Route::delete('templates/{id}/objectives/{objectiveId}', [\App\Http\Controllers\Api\AdminTemplateController::class, 'destroyObjective']);
+    });
 
     // Activities
     Route::post('activities', [\App\Http\Controllers\Api\ActivityController::class, 'store']);

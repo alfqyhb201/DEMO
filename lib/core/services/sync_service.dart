@@ -609,21 +609,30 @@ class SyncService {
         profileImage: drift.Value(item['profile_image']),
         images: drift.Value(
           item['images'] is List
-              ? (item['images'] as List).cast<String>()
+              ? (item['images'] as List)
+                    .where((e) => e != null)
+                    .map((e) => e.toString())
+                    .toList()
               : (item['images'] != null
                     ? List<String>.from(jsonDecode(item['images']))
                     : []),
         ),
         imagesInside: drift.Value(
           item['images_inside'] is List
-              ? (item['images_inside'] as List).cast<String>()
+              ? (item['images_inside'] as List)
+                    .where((e) => e != null)
+                    .map((e) => e.toString())
+                    .toList()
               : (item['images_inside'] != null
                     ? List<String>.from(jsonDecode(item['images_inside']))
                     : []),
         ),
         imagesOutside: drift.Value(
           item['images_outside'] is List
-              ? (item['images_outside'] as List).cast<String>()
+              ? (item['images_outside'] as List)
+                    .where((e) => e != null)
+                    .map((e) => e.toString())
+                    .toList()
               : (item['images_outside'] != null
                     ? List<String>.from(jsonDecode(item['images_outside']))
                     : []),
@@ -632,7 +641,10 @@ class SyncService {
         shopName: drift.Value(item['shop_name']),
         shopPhones: drift.Value(
           item['shop_phones'] is List
-              ? (item['shop_phones'] as List).cast<String>()
+              ? (item['shop_phones'] as List)
+                    .where((e) => e != null)
+                    .map((e) => e.toString())
+                    .toList()
               : (item['shop_phones'] != null
                     ? List<String>.from(jsonDecode(item['shop_phones']))
                     : []),
@@ -640,7 +652,10 @@ class SyncService {
         ownerName: drift.Value(item['owner_name']),
         ownerPhones: drift.Value(
           item['owner_phones'] is List
-              ? (item['owner_phones'] as List).cast<String>()
+              ? (item['owner_phones'] as List)
+                    .where((e) => e != null)
+                    .map((e) => e.toString())
+                    .toList()
               : (item['owner_phones'] != null
                     ? List<String>.from(jsonDecode(item['owner_phones']))
                     : []),
@@ -681,7 +696,10 @@ class SyncService {
         workshopType: drift.Value(item['workshop_type']),
         installedSparePartsTypes: drift.Value(
           item['installed_spare_parts_types'] is List
-              ? (item['installed_spare_parts_types'] as List).cast<String>()
+              ? (item['installed_spare_parts_types'] as List)
+                    .where((e) => e != null)
+                    .map((e) => e.toString())
+                    .toList()
               : (item['installed_spare_parts_types'] != null
                     ? List<String>.from(
                         jsonDecode(item['installed_spare_parts_types']),
@@ -731,7 +749,10 @@ class SyncService {
         ),
         photos: drift.Value(
           item['photos'] is List
-              ? (item['photos'] as List).cast<String>()
+              ? (item['photos'] as List)
+                    .where((e) => e != null)
+                    .map((e) => e.toString())
+                    .toList()
               : (item['photos'] != null
                     ? List<String>.from(jsonDecode(item['photos']))
                     : []),

@@ -97,39 +97,50 @@ class RolesAndPermissionsSeeder extends Seeder
 
         // Create roles and assign permissions
 
-        // 1. General Manager - المدير العام
-        $generalManager = Role::create(['name' => 'general_manager']);
-        $generalManager->givePermissionTo(Permission::all());
+        // 1. Super Admin (Developer/Owner) - تحكم كامل
+        $superAdmin = Role::create(['name' => 'super_admin']);
+        $superAdmin->givePermissionTo(Permission::all());
 
-        // 2. System Admin - مدير النظام
-        $systemAdmin = Role::create(['name' => 'system_admin']);
-        $systemAdmin->givePermissionTo([
+        // 2. Manager (Operational Manager) - مدير تشغيلي
+        $manager = Role::create(['name' => 'manager']);
+        $manager->givePermissionTo([
+            // Users (View only, no role management)
             'users.view',
             'users.create',
             'users.update',
-            'users.manage_roles',
+
+            // Clients (Full access)
             'clients.view_all',
             'clients.create',
             'clients.update_all',
             'clients.delete',
+
+            // Campaigns (Full access)
             'campaigns.view',
             'campaigns.create',
             'campaigns.update',
             'campaigns.delete',
-            'reports.view_all',
-            'reports.export',
-            'settings.view',
-            'settings.update',
+            'campaigns.manage',
+
+            // Tasks (Full access)
             'tasks.view_all',
             'tasks.create',
             'tasks.update',
             'tasks.delete',
+
+            // Reports (View and Export)
+            'reports.view_all',
+            'reports.export',
+
+            // Branches & Agents
             'branches.view',
             'branches.create',
             'branches.update',
             'agents.view',
             'agents.create',
             'agents.update',
+
+            // Assets & Evaluations
             'ad_assets.view',
             'ad_assets.create',
             'ad_assets.update',

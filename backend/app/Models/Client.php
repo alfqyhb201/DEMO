@@ -158,4 +158,11 @@ class Client extends Model
         {
                 return $this->hasMany(ClientEmployee::class);
         }
+
+        public function assignedTasks()
+        {
+                return $this->belongsToMany(Task::class, 'marketing_task_targets', 'client_id', 'task_id')
+                        ->withPivot('status', 'completed_at')
+                        ->withTimestamps();
+        }
 }

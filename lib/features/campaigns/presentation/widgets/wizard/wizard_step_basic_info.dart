@@ -352,77 +352,10 @@ class _WizardStepBasicInfoState extends State<WizardStepBasicInfo> {
   }
 
   void _showTemplateSelectionDialog(BuildContext context) {
-    // Mock Templates
-    final templates = [
-      CampaignTemplate(
-        id: 'tpl_1',
-        name: 'توزيع في صنعاء',
-        description: 'خطة توزيع شاملة لمنطقة صنعاء والمناطق المجاورة',
-        icon: '🚛',
-        type: CampaignType.field_marketing,
-        defaultObjectives: ['distribute_flyers', 'visit_current_clients'],
-        defaultStartDate: DateTime.now(),
-        defaultEndDate: DateTime.now().add(const Duration(days: 7)),
-        defaultEmployees: [],
-        defaultTasks: [
-          WizardTask(
-            id: 't1',
-            title: 'توزيع في شارع حدة',
-            description: 'توزيع بروشورات في المحلات التجارية',
-            checkpoints: [
-              {'title': 'توزيع 500 نسخة', 'isChecked': false},
-            ],
-          ),
-        ],
-      ),
-      CampaignTemplate(
-        id: 'tpl_2',
-        name: 'إطلاق منتج في تعز',
-        description: 'حملة ترويجية لإطلاق المنتج الجديد في محافظة تعز',
-        icon: '🚀',
-        type: CampaignType.field_marketing,
-        defaultObjectives: ['discover_new_clients', 'measure_signage'],
-        defaultStartDate: DateTime.now().add(const Duration(days: 2)),
-        defaultEndDate: DateTime.now().add(const Duration(days: 10)),
-        defaultEmployees: [],
-        defaultTasks: [
-          WizardTask(
-            id: 't2',
-            title: 'زيارة كبار العملاء',
-            description: 'عرض المنتج الجديد على الموزعين الرئيسيين',
-            checkpoints: [
-              {'title': 'زيارة 10 عملاء', 'isChecked': false},
-            ],
-          ),
-        ],
-      ),
-      CampaignTemplate(
-        id: 'tpl_3',
-        name: 'حملة رمضان - الحديدة',
-        description: 'تنشيط المبيعات الموسمية في الحديدة',
-        icon: '🌙',
-        type: CampaignType.sales,
-        defaultObjectives: ['contact_inactive', 'mass_messaging'],
-        defaultStartDate: DateTime.now(),
-        defaultEndDate: DateTime.now().add(const Duration(days: 30)),
-        defaultEmployees: [],
-        defaultTasks: [
-          WizardTask(
-            id: 't3',
-            title: 'رسائل واتساب جماعية',
-            description: 'إرسال عروض رمضان للعملاء',
-            checkpoints: [
-              {'title': 'إرسال 1000 رسالة', 'isChecked': false},
-            ],
-          ),
-        ],
-      ),
-    ];
-
     showDialog(
       context: context,
       builder: (context) => TemplateSelectionDialog(
-        templates: templates,
+        templates: widget.state.availableTemplates,
         notifier: widget.notifier,
       ),
     );

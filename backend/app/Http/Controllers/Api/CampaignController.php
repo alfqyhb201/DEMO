@@ -171,6 +171,60 @@ class CampaignController extends Controller
     }
 
     /**
+     * Update the specified campaign in storage.
+     */
+    public function update(Request $request, $id)
+    {
+        $campaign = Campaign::find($id);
+
+        if (!$campaign) {
+            return response()->json(['message' => 'Campaign not found'], 404);
+        }
+
+        // Check authorization (creator or super_admin)
+        if ($request->user()->id !== $campaign->creator_id && !$request->user()->hasRole('super_admin')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'type' => 'sometimes|required|string',
+            'start_date' => 'sometimes|required|date',
+            'end_date' => 'sometimes|required|date|after_or_equal:start_date',
+            'description' => 'nullable|string',
+            'status' => 'sometimes|required|string',
+        ]);
+
+        $campaign->update($validated);
+
+        return response()->json([
+            'message' => 'Campaign updated successfully',
+            'data' => $campaign
+        ]);
+    }
+
+    /**
+     * Remove the specified campaign from storage.
+     */
+    public function destroy(Request $request, $id)
+    {
+        $campaign = Campaign::find($id);
+
+        if (!$campaign) {
+            return response()->json(['message' => 'Campaign not found'], 404);
+        }
+
+        // Check authorization
+        if ($request->user()->id !== $campaign->creator_id && !$request->user()->hasRole('super_admin')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $campaign->delete();
+
+        return response()->json(['message' => 'Campaign deleted successfully']);
+    }
+
+    /**
      * Get campaign statistics.
      */
     public function statistics($id)
