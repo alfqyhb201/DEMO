@@ -1,212 +1,59 @@
-# نظام الجبلي الميداني 📱
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-تطبيق Flutter احترافي لإدارة المسوقين الميدانيين في شركة الجبلي للتجارة.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-## 🌟 المميزات الرئيسية
+## About Laravel
 
-### ✅ الشاشات المكتملة (15 شاشة)
-1. **Splash Screen** - شاشة البداية المتحركة
-2. **Login Screen** - تسجيل الدخول مع التحقق
-3. **Home Screen** - الشاشة الرئيسية مع الإحصائيات
-4. **Customers Screen** - قائمة العملاء مع البحث والفلاتر
-5. **Customer Form** - نموذج إضافة عميل متعدد التبويبات
-6. **Tasks Screen** - إدارة المهام مع التبويبات
-7. **Reports Screen** - التقارير والإحصائيات
-8. **Campaigns** - عرض الحملات التسويقية
-9. **Campaign Details** - تفاصيل الحملة
-10. **Profile Screen** - الملف الشخصي
-11. **Settings Screen** - الإعدادات
-12. **Notifications** - الإشعارات
-13. **Help & Support** - المساعدة والدعم
-14. **Activity Log** - سجل النشاطات
-15. **Custom Drawer** - القائمة الجانبية
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-### 🎨 التصميم
-- ✅ ثيمين: الأصلي + ثيم الجبلي
-- ✅ ألوان العلامة التجارية (أحمر، أزرق، رمادي، ذهبي)
-- ✅ Material Design 3
-- ✅ أنيميشن سلس في كل مكان
-- ✅ شريط تنقل سفلي متحرك
-- ✅ واجهة احترافية ومتجاوبة
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-### 🌐 اللغة والتوطين
-- ✅ دعم كامل للغة العربية
-- ✅ دعم RTL (من اليمين لليسار)
-- ✅ خط Tajawal المدمج
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-### 📊 البيانات
-- ✅ 3 حملات تسويقية
-- ✅ 5 عملاء
-- ✅ 5 مهام
-- ✅ 5 نشاطات
-- ✅ إحصائيات وتقارير كاملة
+## Learning Laravel
 
-## 🚀 التشغيل
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
 
-### المتطلبات
-```bash
-Flutter SDK: >=3.0.0
-Dart SDK: >=3.0.0
-```
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-### التثبيت
-```bash
-# تحميل المكتبات
-flutter pub get
+## Laravel Sponsors
 
-# توليد الملفات
-flutter pub run build_runner build --delete-conflicting-outputs
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-# تشغيل التطبيق
-flutter run
-```
+### Premium Partners
 
-## 📁 هيكل المشروع
+- **[Vehikl](https://vehikl.com)**
+- **[Tighten Co.](https://tighten.co)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Redberry](https://redberry.international/laravel-development)**
+- **[Active Logic](https://activelogic.com)**
 
-```
-lib/
-├── core/
-│   ├── constants/
-│   │   └── app_colors.dart          # ألوان التطبيق
-│   ├── layout/
-│   │   ├── main_layout.dart         # التخطيط الرئيسي
-│   │   └── custom_drawer.dart       # القائمة الجانبية
-│   ├── router/
-│   │   └── app_router.dart          # التوجيه
-│   ├── theme/
-│   │   └── app_theme.dart           # الثيمات
-│   └── widgets/
-│       ├── animated_bottom_nav.dart # شريط التنقل
-│       └── common_widgets.dart      # مكونات مشتركة
-├── features/
-│   ├── auth/
-│   │   └── presentation/
-│   │       ├── splash_screen.dart
-│   │       └── login_screen.dart
-│   ├── home/
-│   │   ├── domain/
-│   │   └── presentation/
-│   │       ├── home_screen.dart
-│   │       ├── notifications_screen.dart
-│   │       └── widgets/
-│   ├── customers/
-│   │   ├── domain/
-│   │   │   └── customer_model.dart
-│   │   └── presentation/
-│   │       ├── customers_screen.dart
-│   │       └── customer_form_screen.dart
-│   ├── tasks/
-│   │   ├── domain/
-│   │   │   └── task_model.dart
-│   │   └── presentation/
-│   │       └── tasks_screen.dart
-│   ├── campaigns/
-│   │   ├── domain/
-│   │   │   └── campaign_model.dart
-│   │   └── presentation/
-│   │       ├── campaign_details_screen.dart
-│   │       └── widgets/
-│   ├── reports/
-│   │   └── presentation/
-│   │       └── reports_screen.dart
-│   ├── profile/
-│   │   └── presentation/
-│   │       └── profile_screen.dart
-│   ├── settings/
-│   │   └── presentation/
-│   │       └── settings_screen.dart
-│   ├── help/
-│   │   └── presentation/
-│   │       └── help_support_screen.dart
-│   └── activity/
-│       └── presentation/
-│           └── activity_log_screen.dart
-└── main.dart
-```
+## Contributing
 
-## 🎯 الميزات التقنية
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-### State Management
-- ✅ Riverpod
+## Code of Conduct
 
-### Navigation
-- ✅ GoRouter مع ShellRoute
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-### Code Generation
-- ✅ Freezed
-- ✅ JSON Serializable
-- ✅ Riverpod Generator
+## Security Vulnerabilities
 
-### Database (جاهز للتطبيق)
-- ✅ Drift (SQLite)
-- ✅ Secure Storage
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-### Network
-- ✅ Dio
+## License
 
-### Utilities
-- ✅ Intl (التواريخ والأرقام)
-- ✅ Image Picker
-- ✅ Camera
-- ✅ Geolocator
-- ✅ Connectivity Plus
-
-## 🎨 الألوان
-
-### الثيم الأصلي
-- Primary: `#1E3A8A` (أزرق داكن)
-- Success: `#16A34A` (أخضر)
-- Warning: `#F59E0B` (برتقالي)
-- Danger: `#EF4444` (أحمر)
-
-### ثيم الجبلي
-- Jabali Blue: `#004FB2`
-- Jabali Red: `#A01E20`
-- Jabali Grey: `#57544A`
-- Jabali Gold: `#D4AF37`
-
-## 📱 لقطات الشاشة
-
-التطبيق يحتوي على:
-- شاشة بداية متحركة
-- تسجيل دخول احترافي
-- لوحة تحكم تفاعلية
-- قوائم قابلة للبحث والفلترة
-- نماذج متعددة التبويبات
-- رسوم بيانية وإحصائيات
-- أنيميشن سلس
-
-## 🔄 الحالة الحالية
-
-✅ **مكتمل 100%**
-- جميع الشاشات تعمل
-- التصميم احترافي
-- البيانات الوهمية جاهزة
-- التنقل سلس
-- لا توجد أخطاء
-
-## 📝 ملاحظات
-
-### للتطوير المستقبلي
-1. ربط API حقيقي
-2. تفعيل قاعدة البيانات المحلية
-3. إضافة المزامنة التلقائية
-4. تفعيل الخرائط
-5. إضافة الكاميرا لالتقاط الصور
-6. تفعيل الإشعارات Push
-
-### الاختبار
-```bash
-# دخول سريع للتجربة
-- استخدم زر "دخول سريع كمسوق ميداني" في شاشة تسجيل الدخول
-```
-
-## 👨‍💻 المطور
-
-شركة الجبلي للتجارة
-الإصدار: 1.0.0
-تاريخ الإصدار: 23 نوفمبر 2025
-
----
-
-**ملاحظة**: هذا التطبيق جاهز للاستخدام والعرض التوضيحي. جميع البيانات المعروضة هي بيانات وهمية للتجربة.
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
